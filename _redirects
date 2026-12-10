@@ -1,0 +1,11 @@
+# v6 — 깔끔한 주소와 언어별 404
+/                      /index.html     200
+/en/                   /en/index.html  200
+/privacy               /privacy.html   200
+/terms                 /terms.html     200
+/en/privacy            /en/privacy.html 200
+/en/terms              /en/terms.html   200
+
+# 언어별 404 (없는 주소만)
+/en/*                  /en/404.html    404
+/*                     /404.html       404

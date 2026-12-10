@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>입항 통보·고객사별 안내문 자동 분배 — 선박 대리점 데모 | 아키테크</title>
+<meta name="description" content="입항 통보를 붙여넣으면 선박 정보를 읽어 고객사별 안내문과 서류 체크리스트를 만들어 주는 데모 툴. 브라우저에서만 동작합니다.">
+<style>
+:root{--ink:#191F28;--ink2:#4E5968;--ink3:#6B7684;--line:#E5E8EB;--soft:#F7F8FA;--accent:#E84A08;--accent-soft:#FFF1EA;--ok:#0F7A54;--ok-soft:#E7F5EE;--warn:#9A5B00;--warn-soft:#FFF4E2;--bad:#B3311F;--bad-soft:#FDECEA;--r:20px}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font-family:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif;font-size:16px;line-height:1.6;letter-spacing:-.01em;word-break:keep-all;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+h1,h2,h3,p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;height:60px;padding:0 20px;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:16.5px;letter-spacing:-.03em}
+.mark{width:22px;height:22px;border-radius:7px;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:13px;font-weight:800}
+.demo-tag{font-size:11px;font-weight:800;color:var(--accent);background:var(--accent-soft);border-radius:6px;padding:2px 6px;letter-spacing:.04em}
+.toplink{font-size:14.5px;font-weight:700;color:var(--ink2)}
+.toplink:hover{color:var(--accent)}
+.wrap{max-width:1000px;margin:0 auto;padding:0 20px 72px}
+.hero{padding:40px 0 26px}
+.eyebrow{display:inline-block;font-size:13px;font-weight:800;color:var(--accent);background:var(--accent-soft);border-radius:100px;padding:5px 12px;margin-bottom:14px;letter-spacing:0}
+h1{font-size:34px;line-height:1.28;font-weight:800;letter-spacing:-.035em}
+.lead{margin-top:14px;font-size:16.5px;color:var(--ink2);max-width:720px}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.badges span{font-size:12.5px;font-weight:700;color:var(--ink3);background:var(--soft);border:1px solid var(--line);border-radius:100px;padding:5px 11px}
+.panel{border:1px solid var(--line);border-radius:var(--r);padding:20px;background:#fff}
+.panel+.panel{margin-top:16px}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.panel-head h2{font-size:17px;font-weight:800;letter-spacing:-.02em}
+.hint{font-size:13.5px;color:var(--ink3);margin-bottom:12px}
+textarea{width:100%;min-height:230px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--soft);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'Nanum Gothic Coding',monospace;font-size:13px;line-height:1.7;color:var(--ink);resize:vertical}
+textarea:focus{outline:2px solid #FFC7AC;border-color:var(--accent);background:#fff}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:12px;border:1px solid transparent;padding:11px 18px;font-size:15px;font-weight:800;letter-spacing:-.02em;transition:transform .12s,background .15s}
+.btn:active{transform:scale(.98)}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:#C93F03}
+.btn-dark{background:var(--ink);color:#fff}
+.btn-dark:hover{background:#000}
+.btn-ghost{background:#fff;border-color:var(--line);color:var(--ink2)}
+.btn-ghost:hover{border-color:#C9CFD6;color:var(--ink)}
+.file{display:inline-flex;align-items:center;gap:6px;border:1px dashed #C9CFD6;border-radius:12px;padding:10px 14px;font-size:14px;font-weight:700;color:var(--ink3);cursor:pointer}
+.file:hover{border-color:var(--accent);color:var(--accent)}
+.file input{display:none}
+.spacer{flex:1}
+.error{margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--bad-soft);color:var(--bad);font-size:14px;font-weight:700}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0}
+.kpi{border:1px solid var(--line);border-radius:16px;padding:14px 16px;background:#fff}
+.kpi small{display:block;font-size:12.5px;font-weight:700;color:var(--ink3)}
+.kpi b{display:block;margin-top:4px;font-size:23px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.kpi b em{font-style:normal;font-size:14px;font-weight:800;color:var(--ink3);margin-left:2px}
+.kpi.alert{border-color:#F3C9C3;background:var(--bad-soft)}
+.kpi.alert b{color:var(--bad)}
+.vessel{border:1px solid var(--line);border-radius:16px;padding:18px;background:var(--soft)}
+.vessel h3{font-size:15px;font-weight:800;color:var(--ink3);letter-spacing:0}
+.vessel .name{font-size:22px;font-weight:800;letter-spacing:-.03em;margin-top:4px}
+.vgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:16px}
+.vgrid div small{display:block;font-size:12px;font-weight:700;color:var(--ink3)}
+.vgrid div span{font-size:14.5px;font-weight:700}
+.msgcard{border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:12px}
+.msghead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.msghead b{font-size:16px;font-weight:800;letter-spacing:-.02em}
+.tag{font-size:12px;font-weight:800;border-radius:100px;padding:3px 9px;background:var(--soft);color:var(--ink3);border:1px solid var(--line)}
+.tag.ok{background:var(--ok-soft);color:var(--ok);border-color:#BFE3D2}
+.tag.warn{background:var(--warn-soft);color:var(--warn);border-color:#F0D9B5}
+.tag.bad{background:var(--bad-soft);color:var(--bad);border-color:#F3C9C3}
+.msg{margin:0;padding:14px;border-radius:12px;background:var(--soft);border:1px solid var(--line);white-space:pre-wrap;font-family:'Pretendard Variable',Pretendard,-apple-system,'Apple SD Gothic Neo',sans-serif;font-size:14px;line-height:1.75;color:var(--ink)}
+.copy{margin-left:auto;border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 12px;font-size:13px;font-weight:800;color:var(--ink2)}
+.copy:hover{border-color:var(--accent);color:var(--accent)}
+.docs{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:12px}
+.docs label{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;color:var(--ink2);font-weight:600;cursor:pointer}
+.docs input{width:16px;height:16px;accent-color:var(--accent)}
+.docs .sent{font-weight:800;color:var(--ink);border-left:1px solid var(--line);padding-left:16px}
+.foot{margin-top:28px;padding-top:18px;border-top:1px solid var(--line);font-size:13px;color:var(--ink3);line-height:1.7}
+.nav-demos{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.nav-demos a{font-size:13.5px;font-weight:700;color:var(--ink2);border:1px solid var(--line);border-radius:100px;padding:8px 13px}
+.nav-demos a:hover{border-color:var(--accent);color:var(--accent)}
+.nav-demos a[aria-current]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);background:var(--ink);color:#fff;font-size:14px;font-weight:700;padding:11px 18px;border-radius:12px;opacity:0;pointer-events:none;transition:.22s;z-index:60}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media (max-width:760px){
+  h1{font-size:26px}
+  .hero{padding:28px 0 20px}
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .vgrid{grid-template-columns:repeat(2,1fr)}
+  .panel{padding:16px}
+  .msg{font-size:13.5px}
+  .lead{font-size:15.5px}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="https://akitech.kr"><span class="mark">A</span> 아키테크 <span class="demo-tag">DEMO</span></a>
+  <a class="toplink" href="https://akitech.kr/#pricing">이런 툴 만들기 →</a>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <p class="eyebrow">선박 대리점 · 입항 통보</p>
+    <h1>입항 통보 한 통,<br>고객사별 안내문은 자동으로.</h1>
+    <p class="lead">입항 통보 내용을 붙여넣으면 선박명·ETA·화물·선원 정보를 읽어서, 고객사마다 필요한 안내문과 서류 체크리스트를 만들어 줍니다. 예전에 손으로 다시 쓰던 그 작업입니다.</p>
+    <div class="badges">
+      <span>설치 없음</span><span>입력한 내용은 브라우저 밖으로 전송되지 않음</span><span>샘플 데이터로 바로 체험</span>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>1. 입항 통보 붙여넣기</h2>
+      <button class="btn btn-primary" id="sampleBtn">샘플 데이터로 바로 체험</button>
+    </div>
+    <p class="hint">메일 본문을 그대로 붙여넣어도 됩니다. <b>선박명 / ETA / 입항항 / 화물</b> 같은 항목을 <code>항목: 값</code> 형태로 읽고, <code>[고객사]</code> 아래 줄을 <code>고객사 | 업무 | 필요서류 | 담당자</code> 순서로 읽습니다.</p>
+    <textarea id="input" spellcheck="false" placeholder="선박명: MV HANSA STETTIN&#10;항차: 245E&#10;ETA: 2026-12-11 04:30&#10;입항항: 인천 북항 3부두&#10;화물: 자동차부품 120 TEU&#10;&#10;[고객사]&#10;한성로지스 | 수출 선적 | 선하증권(B/L), 패킹리스트, 상업송장 | 김민수 과장"></textarea>
+    <div class="row">
+      <label class="file">파일 열기 (.txt)<input type="file" id="file" accept=".txt,.csv,.md,text/plain"></label>
+      <span class="spacer"></span>
+      <button class="btn btn-ghost" id="clearBtn">지우기</button>
+      <button class="btn btn-dark" id="runBtn">안내문 만들기</button>
+    </div>
+    <p class="error" id="error" hidden></p>
+  </section>
+
+  <section id="result" hidden>
+    <div class="kpis" id="kpis"></div>
+    <div class="vessel" id="vessel"></div>
+    <div class="panel" style="margin-top:16px">
+      <div class="panel-head">
+        <h2>2. 고객사별 안내문</h2>
+        <div class="row" style="margin:0">
+          <button class="btn btn-ghost" id="copyAll">전체 복사</button>
+          <button class="btn btn-ghost" id="download">TXT로 저장</button>
+        </div>
+      </div>
+      <p class="hint">서류를 받았으면 체크하세요. 화면 위 숫자가 바로 바뀝니다. (이 화면을 닫으면 체크 상태는 사라집니다)</p>
+      <div id="cards"></div>
+    </div>
+  </section>
+
+  <p class="foot">
+    이 화면은 아키테크가 만든 <b>자체 구축 데모 툴</b>입니다. 실제 고객사 자료가 아니라 예시 데이터로 동작을 보여 드리는 것이고, 입력한 내용은 서버로 보내지 않고 이 브라우저 안에서만 처리합니다.<br>
+    실제 업무에서는 사장님 회사 양식·고객사 목록·서류 규칙에 맞춰 새로 만들어 드립니다.
+  </p>
+  <nav class="nav-demos" aria-label="다른 업종 데모">
+    <a href="tool-1-shipping.html" aria-current="page">선박 대리점</a>
+    <a href="tool-2-forwarding.html">포워딩</a>
+    <a href="tool-3-customs.html">관세사</a>
+    <a href="tool-4-warehouse.html">창고·내륙운송</a>
+    <a href="index.html">포트폴리오 전체</a>
+  </nav>
+</main>
+<div class="toast" id="toast">복사했습니다</div>
+
+<script>
+const SAMPLE = `선박명: MV HANSA STETTIN
+항차: 245E
+모선항: 부산
+입항항: 인천 북항 3부두
+ETA: 2026-12-11 04:30
+ETD: 2026-12-11 22:00
+총톤수: 18,500
+선원: 21
+화물: 자동차부품 120 TEU / 냉동화물 20 FEU
+대리점: 한빛해운대리점
+연락: 032-000-0000
+서류마감: 2026-12-10 18:00
+
+[고객사]
+한성로지스 | 수출 선적 | 선하증권(B/L), 패킹리스트, 상업송장 | 김민수 과장
+대성통상 | 수입 통관 | 도착통지서, 화물목록, 원산지증명 | 박지훈 대리
+동원테크 | 수출 선적 | 선하증권(B/L), 패킹리스트, 위험물신고서 | 이수진 주임
+세경글로벌 | 환적 | 선하증권(B/L), 화물목록 | 최윤아 사원`;
+
+const KEYMAP = {
+  '선박명':'vessel','선명':'vessel','모선명':'vessel','vessel':'vessel','ship':'vessel',
+  '항차':'voyage','voyage':'voyage','voy':'voyage',
+  'eta':'eta','입항예정':'eta','입항예정일시':'eta','도착예정':'eta','입항일시':'eta',
+  'etd':'etd','출항예정':'etd','출항':'etd',
+  '입항항':'berth','접안':'berth','부두':'berth','berth':'berth','입항지':'berth','항구':'berth',
+  '화물':'cargo','cargo':'cargo','화물내역':'cargo',
+  '선원':'crew','crew':'crew','승선인원':'crew','선원수':'crew',
+  '총톤수':'gt','gt':'gt',
+  '대리점':'agent','agent':'agent','선박대리점':'agent',
+  '연락':'contact','연락처':'contact','담당':'contact','tel':'contact',
+  '서류마감':'deadline','서류마감일':'deadline','마감':'deadline'
+};
+
+function normalizeKey(k){
+  return String(k).toLowerCase().replace(/\s+/g,'').replace(/[():\[\]]/g,'');
+}
+
+function parseNotice(text){
+  const out = {fields:{}, customers:[], warnings:[]};
+  const lines = String(text).replace(/\u00A0/g,' ').split(/\r?\n/);
+  let inCustomers = false;
+  let pending = 0;
+  for (const raw of lines){
+    const line = raw.trim();
+    if (!line) continue;
+    if (/^\[?(고객사|거래처|customers?)\]?$/i.test(line)){ inCustomers = true; continue; }
+    if (!inCustomers){
+      const m = line.match(/^([^:：]{2,12})\s*[:：]\s*(.+)$/);
+      if (m){
+        const key = KEYMAP[normalizeKey(m[1])];
+        if (key){ out.fields[key] = m[2].trim(); continue; }
+      }
+      if (line.startsWith('- ') || line.startsWith('· ')) continue;
+      pending++;
+    } else {
+      const parts = line.split(/\s*[|｜\t]\s*/).map(s=>s.trim()).filter(Boolean);
+      if (parts.length < 1) continue;
+      const name = parts[0];
+      if (!name) continue;
+      const docs = parts[2] ? parts[2].split(/[,、]|\s+\/\s+/).map(s=>s.trim()).filter(Boolean) : [];
+      out.customers.push({
+        name,
+        work: parts[1] || '',
+        docs,
+        manager: parts[3] || '',
+        contact: parts[4] || ''
+      });
+    }
+  }
+  if (pending >= 3) out.warnings.push('읽지 못한 줄이 ' + pending + '개 있습니다. "항목: 값" 형태인지 확인하세요.');
+  return out;
+}
+
+function parseETA(v){
+  if (!v) return null;
+  const m = String(v).match(/(\d{4})[-./](\d{1,2})[-./](\d{1,2})(?:\s+(\d{1,2}):(\d{2}))?/);
+  if (!m) return null;
+  return new Date(+m[1], +m[2]-1, +m[3], m[4]?+m[4]:0, m[5]?+m[5]:0);
+}
+
+function fmtDate(d){
+  if (!d) return '';
+  const p = n => String(n).padStart(2,'0');
+  return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+
+function remainText(eta){
+  if (!eta) return {main:'-', sub:'ETA 미입력'};
+  const now = new Date();
+  let diff = eta - now;
+  const past = diff < 0;
+  diff = Math.abs(diff);
+  const h = Math.floor(diff/3600000);
+  const d = Math.floor(h/24);
+  const hh = h % 24;
+  if (past) return {main:'입항 완료', sub:'기록된 ETA 지남'};
+  const main = d > 0 ? 'D-' + d + (hh ? ' ' + hh + '시간' : '') : hh + '시간 남음';
+  return {main, sub:'ETA ' + fmtDate(eta)};
+}
+
+let state = null;
+
+function esc(s){
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function buildMessage(f, c){
+  const L = [];
+  L.push((c.manager ? c.manager + '님' : c.name + ' 담당자님') + ',');
+  L.push('');
+  const title = [f.vessel, f.voyage ? '(' + f.voyage + '항차)' : ''].filter(Boolean).join(' ');
+  L.push((title || '(선박명 미확인)') + ' 입항 안내드립니다.');
+  L.push('');
+  if (f.berth) L.push('· 입항항: ' + f.berth);
+  if (f.eta) L.push('· ETA: ' + (f.eta));
+  if (f.etd) L.push('· ETD: ' + f.etd);
+  if (f.cargo) L.push('· 화물: ' + f.cargo);
+  if (f.crew) L.push('· 선원: ' + f.crew + '명');
+  if (c.work) L.push('· 담당 업무: ' + c.work);
+  if (c.docs.length) L.push('· 필요 서류 ' + c.docs.length + '건: ' + c.docs.join(', '));
+  L.push('');
+  if (f.deadline) L.push('서류는 ' + f.deadline + '까지 회신 부탁드립니다.');
+  else L.push('서류는 입항 전까지 회신 부탁드립니다.');
+  L.push('문의: ' + (f.agent || '대리점') + (f.contact ? ' (' + f.contact + ')' : ''));
+  return L.join('\n');
+}
+
+function render(){
+  const r = state;
+  document.getElementById('result').hidden = false;
+  const eta = parseETA(r.fields.eta);
+  const remain = remainText(eta);
+  const docTotal = r.customers.reduce((n,c)=>n+c.docs.length,0);
+  const noDoc = r.customers.filter(c=>!c.docs.length).length;
+
+  document.getElementById('kpis').innerHTML = [
+    `<div class="kpi"><small>통보 선박</small><b>1<em>척</em></b></div>`,
+    `<div class="kpi"><small>입항까지</small><b style="font-size:20px">${esc(remain.main)}</b></div>`,
+    `<div class="kpi"><small>고객사</small><b>${r.customers.length}<em>곳</em></b></div>`,
+    `<div class="kpi ${noDoc?'alert':''}"><small>필요 서류</small><b>${docTotal}<em>건</em></b></div>`
+  ].join('');
+
+  const f = r.fields;
+  const vrows = [
+    ['항차', f.voyage || '-'],
+    ['입항항', f.berth || '-'],
+    ['화물', f.cargo || '-'],
+    ['서류 마감', f.deadline || '-'],
+    ['대리점', f.agent || '-']
+  ];
+  document.getElementById('vessel').innerHTML =
+    '<h3>입항 정보</h3>' +
+    '<div class="name">' + esc(f.vessel || '(선박명 미확인)') + '</div>' +
+    '<div class="vgrid">' + vrows.map(([k,v]) =>
+      '<div><small>' + esc(k) + '</small><span>' + esc(v) + '</span></div>').join('') + '</div>';
+
+  document.getElementById('cards').innerHTML = r.customers.map((c,i)=>{
+    const docs = c.docs.map((d,j)=>
+      `<label><input type="checkbox" class="doc-check" data-c="${i}"> ${esc(d)}</label>`).join('') ||
+      '<span class="tag warn">필요 서류가 입력되지 않았습니다</span>';
+    return `<article class="msgcard">
+      <div class="msghead">
+        <b>${esc(c.name)}</b>
+        ${c.work ? '<span class="tag">' + esc(c.work) + '</span>' : ''}
+        <span class="tag" id="prog-${i}">서류 0/${c.docs.length}</span>
+        <button class="copy" data-copy="${i}">복사</button>
+      </div>
+      <pre class="msg" id="msg-${i}">${esc(buildMessage(f,c))}</pre>
+      <div class="docs">${docs}
+        <label class="sent"><input type="checkbox" class="sent-check" data-c="${i}"> 안내문 발송함</label>
+      </div>
+    </article>`;
+  }).join('');
+
+  bindChecks();
+  document.getElementById('result').scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+function bindChecks(){
+  document.querySelectorAll('.doc-check').forEach(cb=>{
+    cb.addEventListener('change', ()=>{
+      const c = +cb.dataset.c;
+      const total = state.customers[c].docs.length;
+      const done = document.querySelectorAll(`.doc-check[data-c="${c}"]:checked`).length;
+      const p = document.getElementById('prog-' + c);
+      p.textContent = `서류 ${done}/${total}`;
+      p.className = 'tag ' + (done === total && total > 0 ? 'ok' : 'warn');
+    });
+  });
+}
+
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('on');
+  clearTimeout(t._t);
+  t._t = setTimeout(()=>t.classList.remove('on'), 1600);
+}
+
+function copyText(text){
+  const done = ()=>toast('복사했습니다');
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done).catch(()=>fallbackCopy(text, done));
+  } else fallbackCopy(text, done);
+}
+function fallbackCopy(text, done){
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand('copy'); done(); }
+  catch(e){ toast('복사가 막혀 있습니다. 문장을 직접 선택해 주세요'); }
+  ta.remove();
+}
+
+function run(){
+  const err = document.getElementById('error');
+  err.hidden = true;
+  const text = document.getElementById('input').value;
+  if (!text.trim()){
+    err.textContent = '입항 통보 내용을 붙여넣거나 "샘플 데이터로 바로 체험"을 눌러 주세요.';
+    err.hidden = false;
+    return;
+  }
+  const parsed = parseNotice(text);
+  if (!parsed.fields.vessel && parsed.customers.length === 0){
+    err.textContent = '읽을 수 있는 내용이 없습니다. "선박명: MV ○○"처럼 항목과 값을 적어 주세요.';
+    err.hidden = false;
+    return;
+  }
+  if (!parsed.customers.length){
+    err.textContent = '[고객사] 아래에 "고객사명 | 업무 | 필요서류 | 담당자" 형식으로 한 줄씩 적어 주세요.';
+    err.hidden = false;
+    return;
+  }
+  state = parsed;
+  render();
+  if (parsed.warnings.length) toast(parsed.warnings[0]);
+}
+
+document.getElementById('sampleBtn').addEventListener('click', ()=>{
+  document.getElementById('input').value = SAMPLE;
+  run();
+});
+document.getElementById('runBtn').addEventListener('click', run);
+document.getElementById('clearBtn').addEventListener('click', ()=>{
+  document.getElementById('input').value = '';
+  document.getElementById('result').hidden = true;
+});
+document.getElementById('file').addEventListener('change', e=>{
+  const f = e.target.files[0];
+  if (!f) return;
+  const fr = new FileReader();
+  fr.onload = ()=>{ document.getElementById('input').value = fr.result; run(); };
+  fr.readAsText(f, 'utf-8');
+});
+document.addEventListener('click', e=>{
+  const btn = e.target.closest('[data-copy]');
+  if (btn){
+    const i = +btn.dataset.copy;
+    copyText(document.getElementById('msg-' + i).textContent);
+  }
+});
+document.getElementById('copyAll').addEventListener('click', ()=>{
+  const all = state.customers.map((c,i)=>
+    '■ ' + c.name + '\n' + document.getElementById('msg-' + i).textContent
+  ).join('\n\n------------------------------\n\n');
+  copyText(all);
+});
+document.getElementById('download').addEventListener('click', ()=>{
+  const all = state.customers.map((c,i)=>
+    '■ ' + c.name + '\n' + document.getElementById('msg-' + i).textContent
+  ).join('\n\n------------------------------\n\n');
+  const blob = new Blob(['\uFEFF' + all], {type:'text/plain;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = '입항안내문_' + (state.fields.vessel || 'vessel').replace(/\s+/g,'_') + '.txt';
+  a.click();
+  URL.revokeObjectURL(a.href);
+});
+</script>
+</body>
+</html>

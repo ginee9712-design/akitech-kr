@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>입출고·배차·정산 통합 대시보드 — 창고·내륙운송 데모 | 아키테크</title>
+<meta name="description" content="입고·출고·배차 표를 붙여넣으면 재고를 합산하고 미정산·차액을 찾아 주는 데모 툴. 정산 요약표를 CSV로 내려받을 수 있습니다.">
+<style>
+:root{--ink:#191F28;--ink2:#4E5968;--ink3:#6B7684;--line:#E5E8EB;--soft:#F7F8FA;--accent:#E84A08;--accent-soft:#FFF1EA;--ok:#0F7A54;--ok-soft:#E7F5EE;--warn:#9A5B00;--warn-soft:#FFF4E2;--bad:#B3311F;--bad-soft:#FDECEA;--r:20px}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font-family:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif;font-size:16px;line-height:1.6;letter-spacing:-.01em;word-break:keep-all;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+h1,h2,h3,p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;height:60px;padding:0 20px;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:16.5px;letter-spacing:-.03em}
+.mark{width:22px;height:22px;border-radius:7px;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:13px;font-weight:800}
+.demo-tag{font-size:11px;font-weight:800;color:var(--accent);background:var(--accent-soft);border-radius:6px;padding:2px 6px;letter-spacing:.04em}
+.toplink{font-size:14.5px;font-weight:700;color:var(--ink2)}
+.toplink:hover{color:var(--accent)}
+.wrap{max-width:1060px;margin:0 auto;padding:0 20px 72px}
+.hero{padding:40px 0 26px}
+.eyebrow{display:inline-block;font-size:13px;font-weight:800;color:var(--accent);background:var(--accent-soft);border-radius:100px;padding:5px 12px;margin-bottom:14px}
+h1{font-size:34px;line-height:1.28;font-weight:800;letter-spacing:-.035em}
+.lead{margin-top:14px;font-size:16.5px;color:var(--ink2);max-width:740px}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.badges span{font-size:12.5px;font-weight:700;color:var(--ink3);background:var(--soft);border:1px solid var(--line);border-radius:100px;padding:5px 11px}
+.panel{border:1px solid var(--line);border-radius:var(--r);padding:20px;background:#fff}
+.panel+.panel{margin-top:16px}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.panel-head h2{font-size:17px;font-weight:800;letter-spacing:-.02em}
+.hint{font-size:13.5px;color:var(--ink3);margin-bottom:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.field label{display:block;font-size:13px;font-weight:800;color:var(--ink2);margin-bottom:6px}
+.field label em{font-style:normal;color:var(--ink3);font-weight:600}
+textarea{width:100%;min-height:180px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--soft);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'Nanum Gothic Coding',monospace;font-size:12.5px;line-height:1.7;color:var(--ink);resize:vertical}
+textarea:focus{outline:2px solid #FFC7AC;border-color:var(--accent);background:#fff}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:12px;border:1px solid transparent;padding:11px 18px;font-size:15px;font-weight:800;letter-spacing:-.02em;transition:transform .12s,background .15s}
+.btn:active{transform:scale(.98)}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:#C93F03}
+.btn-dark{background:var(--ink);color:#fff}
+.btn-dark:hover{background:#000}
+.btn-ghost{background:#fff;border-color:var(--line);color:var(--ink2)}
+.btn-ghost:hover{border-color:#C9CFD6;color:var(--ink)}
+.spacer{flex:1}
+.error{margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--bad-soft);color:var(--bad);font-size:14px;font-weight:700}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin:16px 0}
+.kpi{border:1px solid var(--line);border-radius:16px;padding:14px 16px;background:#fff}
+.kpi small{display:block;font-size:12.5px;font-weight:700;color:var(--ink3)}
+.kpi b{display:block;margin-top:4px;font-size:21px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.kpi b em{font-style:normal;font-size:13px;font-weight:800;color:var(--ink3);margin-left:2px}
+.kpi.alert{border-color:#F3C9C3;background:var(--bad-soft)}
+.kpi.alert b{color:var(--bad)}
+.kpi.money b{font-size:18px}
+.sub{font-size:15px;font-weight:800;letter-spacing:-.02em;margin:20px 0 10px}
+.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:14px}
+table{border-collapse:collapse;width:100%;min-width:720px;font-size:13.5px}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+th{background:var(--soft);font-size:12.5px;font-weight:800;color:var(--ink3)}
+tr:last-child td{border-bottom:0}
+td.num{text-align:right;font-variant-numeric:tabular-nums}
+tr.total td{background:var(--soft);font-weight:800}
+.tag{display:inline-block;font-size:11.5px;font-weight:800;border-radius:100px;padding:3px 9px;background:var(--soft);color:var(--ink3);border:1px solid var(--line)}
+.tag.ok{background:var(--ok-soft);color:var(--ok);border-color:#BFE3D2}
+.tag.warn{background:var(--warn-soft);color:var(--warn);border-color:#F0D9B5}
+.tag.bad{background:var(--bad-soft);color:var(--bad);border-color:#F3C9C3}
+.note{margin-top:14px;padding:14px;border-radius:12px;background:var(--soft);border:1px solid var(--line);font-size:14px;line-height:1.7;color:var(--ink2)}
+.note b{color:var(--ink)}
+.foot{margin-top:28px;padding-top:18px;border-top:1px solid var(--line);font-size:13px;color:var(--ink3);line-height:1.7}
+.nav-demos{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.nav-demos a{font-size:13.5px;font-weight:700;color:var(--ink2);border:1px solid var(--line);border-radius:100px;padding:8px 13px}
+.nav-demos a:hover{border-color:var(--accent);color:var(--accent)}
+.nav-demos a[aria-current]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);background:var(--ink);color:#fff;font-size:14px;font-weight:700;padding:11px 18px;border-radius:12px;opacity:0;pointer-events:none;transition:.22s;z-index:60}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media (max-width:860px){.grid3{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:760px){h1{font-size:26px}.hero{padding:28px 0 20px}.panel{padding:16px}.lead{font-size:15.5px}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="https://akitech.kr"><span class="mark">A</span> 아키테크 <span class="demo-tag">DEMO</span></a>
+  <a class="toplink" href="https://akitech.kr/#pricing">이런 툴 만들기 →</a>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <p class="eyebrow">창고 · 내륙운송</p>
+    <h1>엑셀 세 개를 오가던 일,<br>한 화면에서 끝냅니다.</h1>
+    <p class="lead">입고·출고·배차 표를 붙여넣으면 품목별 재고를 합산하고, 정산이 안 된 배차와 금액이 안 맞는 건을 찾아냅니다. 요약표는 CSV로 바로 내려받습니다.</p>
+    <div class="badges">
+      <span>엑셀 복사·붙여넣기 그대로</span><span>브라우저 안에서만 처리</span><span>샘플 데이터로 바로 체험</span>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>1. 세 가지 표 붙여넣기</h2>
+      <button class="btn btn-primary" id="sampleBtn">샘플 데이터로 바로 체험</button>
+    </div>
+    <p class="hint">첫 줄은 항목 이름입니다. 엑셀에서 복사한 탭, 쉼표, 세로선 모두 읽습니다. 첫 칸에만 붙여넣어도 <b>[입고] [출고] [배차]</b> 표시가 있으면 나눠서 읽습니다.</p>
+    <div class="grid3">
+      <div class="field">
+        <label>입고 <em>· 들어온 수량</em></label>
+        <textarea id="ta1" spellcheck="false" placeholder="일자	SKU	품명	수량"></textarea>
+      </div>
+      <div class="field">
+        <label>출고 <em>· 나간 수량</em></label>
+        <textarea id="ta2" spellcheck="false" placeholder="일자	SKU	수량	거래처"></textarea>
+      </div>
+      <div class="field">
+        <label>배차·정산 <em>· 운임/청구/입금</em></label>
+        <textarea id="ta3" spellcheck="false" placeholder="일자	차량	구간	운임	청구금액	입금액"></textarea>
+      </div>
+    </div>
+    <div class="row">
+      <span class="spacer"></span>
+      <button class="btn btn-ghost" id="clearBtn">지우기</button>
+      <button class="btn btn-dark" id="runBtn">합산하기</button>
+    </div>
+    <p class="error" id="error" hidden></p>
+  </section>
+
+  <section id="result" hidden>
+    <div class="kpis" id="kpis"></div>
+    <div class="panel">
+      <div class="panel-head">
+        <h2>2. 품목별 재고</h2>
+        <button class="btn btn-ghost" id="csvBtn">정산 요약표 CSV</button>
+      </div>
+      <div class="tablewrap"><table id="stockTable"></table></div>
+      <div id="stockNote"></div>
+      <p class="sub">3. 배차·정산</p>
+      <div class="tablewrap"><table id="billTable"></table></div>
+      <div id="billNote"></div>
+    </div>
+  </section>
+
+  <p class="foot">
+    아키테크가 만든 <b>자체 구축 데모 툴</b>입니다. 예시 데이터로 동작을 보여 드리며, 입력 내용은 서버로 보내지 않습니다.<br>
+    실제 업무에서는 사장님 창고의 품번 규칙·운송사 정산 방식에 맞춰 새로 만들어 드립니다.
+  </p>
+  <nav class="nav-demos" aria-label="다른 업종 데모">
+    <a href="tool-1-shipping.html">선박 대리점</a>
+    <a href="tool-2-forwarding.html">포워딩</a>
+    <a href="tool-3-customs.html">관세사</a>
+    <a href="tool-4-warehouse.html" aria-current="page">창고·내륙운송</a>
+    <a href="index.html">포트폴리오 전체</a>
+  </nav>
+</main>
+<div class="toast" id="toast">복사했습니다</div>
+
+<script>
+const SAMPLE1 = `일자	SKU	품명	수량
+2026-12-05	SKU-1001	무선이어폰 A1	120
+2026-12-05	SKU-1002	충전기 C타입	300
+2026-12-06	SKU-1001	무선이어폰 A1	80
+2026-12-06	SKU-1003	케이스 실리콘	500`;
+
+const SAMPLE2 = `일자	SKU	수량	거래처
+2026-12-07	SKU-1001	60	대성통상
+2026-12-08	SKU-1002	120	한성물산
+2026-12-09	SKU-1001	95	세경글로벌
+2026-12-09	SKU-1003	480	동원테크`;
+
+const SAMPLE3 = `일자	차량	구간	운임	청구금액	입금액
+2026-12-07	12가3456	부천→시화	180,000	200,000	200,000
+2026-12-08	34나5678	인천→평택	150,000	150,000	0
+2026-12-09	56다7890	부천→안산	120,000	140,000	140,000
+2026-12-09	78라1234	시화→부천	0	90,000	0`;
+
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function detectDelim(line){
+  const t=(line.match(/\t/g)||[]).length,p=(line.match(/\|/g)||[]).length,c=(line.match(/,/g)||[]).length;
+  if(t>=p&&t>=c&&t>0)return '\t'; if(p>=c&&p>0)return '|'; return ',';
+}
+function parseTable(text){
+  const lines=String(text).replace(/\u00A0/g,' ').split(/\r?\n/).filter(l=>l.trim()!=='');
+  if(!lines.length)return {headers:[],rows:[]};
+  const d=detectDelim(lines[0]);
+  const headers=lines[0].split(d).map(s=>s.trim());
+  const rows=lines.slice(1).map(l=>{
+    const cells=l.split(d).map(s=>s.trim());
+    const o={}; headers.forEach((h,i)=>o[h]=cells[i]!==undefined?cells[i]:''); return o;
+  }).filter(r=>Object.values(r).some(v=>v!==''));
+  return {headers,rows};
+}
+function norm(s){return String(s||'').toLowerCase().replace(/\s+/g,'');}
+const SYN={
+  date:['일자','날짜','date','작업일'],
+  sku:['sku','품번','코드','제품코드','상품코드'],
+  name:['품명','제품명','상품명','item','품목'],
+  qty:['수량','개수','qty','입고수량','출고수량'],
+  partner:['거래처','고객사','납품처','partner'],
+  car:['차량','차량번호','기사','차번','vehicle'],
+  route:['구간','노선','구간/경로','route'],
+  freight:['운임','운송료','freight'],
+  bill:['청구금액','청구','bill','invoice'],
+  paid:['입금액','입금','수금','paid']
+};
+function findKey(headers,names){
+  for(const h of headers){const n=norm(h); for(const nm of names){ if(n===norm(nm)) return h; }}
+  for(const h of headers){const n=norm(h); for(const nm of names){ const nn=norm(nm); if(nn.length>=2&&n.includes(nn)) return h; }}
+  return null;
+}
+function buildMap(headers,keys){const m={};for(const k of keys)m[k]=findKey(headers,SYN[k]);return m;}
+function get(row,map,k){const h=map[k];return h?String(row[h]||'').trim():'';}
+function parseMoney(s){
+  if(s==null)return null;
+  const t=String(s).replace(/[₩,\s원]/g,'').replace(/[^\d.-]/g,'');
+  if(t===''||t==='-')return null;
+  const n=Number(t); return isFinite(n)?n:null;
+}
+function parseQty(s){
+  const m=String(s||'').replace(/[, ]/g,'').match(/-?\d+(\.\d+)?/);
+  return m?Number(m[0]):0;
+}
+function won(n){return n==null?'-':Math.round(n).toLocaleString('ko-KR')+'원';}
+function num(n){return (n==null?0:n).toLocaleString('ko-KR');}
+
+function splitSections(text){
+  const out={};
+  const parts=String(text).split(/^\s*\[([^\]]+)\]\s*$/m);
+  if(parts.length<3)return null;
+  for(let i=1;i<parts.length;i+=2){
+    const name=parts[i].trim(), body=parts[i+1]||'';
+    if(/입고/.test(name)) out.inb=body.trim();
+    else if(/출고/.test(name)) out.out=body.trim();
+    else if(/배차|정산/.test(name)) out.bill=body.trim();
+  }
+  return out.inb?out:null;
+}
+
+function run(){
+  const err=document.getElementById('error'); err.hidden=true;
+  let t1=document.getElementById('ta1').value, t2=document.getElementById('ta2').value, t3=document.getElementById('ta3').value;
+  if(!t1.trim()&&!t3.trim()){ err.textContent='표를 붙여넣거나 "샘플 데이터로 바로 체험"을 눌러 주세요.'; err.hidden=false; return; }
+  const sp=splitSections(t1);
+  if(sp&&!t2.trim()){
+    t1=sp.inb; t2=sp.out||''; t3=sp.bill||t3;
+    document.getElementById('ta1').value=t1;
+    document.getElementById('ta2').value=t2;
+    if(sp.bill) document.getElementById('ta3').value=sp.bill;
+  }
+  const I=parseTable(t1), O=parseTable(t2), B=parseTable(t3);
+  if(!I.rows.length && !B.rows.length){
+    err.textContent='줄을 읽지 못했습니다. 첫 줄에 항목 이름을 넣어 주세요.';
+    err.hidden=false; return;
+  }
+  const mi=buildMap(I.headers,['date','sku','name','qty']);
+  const mo=buildMap(O.headers,['date','sku','name','qty','partner']);
+  const mb=buildMap(B.headers,['date','car','route','freight','bill','paid']);
+
+  // 재고
+  const stock={};
+  I.rows.forEach(r=>{
+    const key=get(r,mi,'sku')||get(r,mi,'name')||'(품번 없음)';
+    if(!stock[key]) stock[key]={sku:key,name:get(r,mi,'name')||'',in:0,out:0};
+    stock[key].in += parseQty(get(r,mi,'qty'));
+    if(!stock[key].name) stock[key].name=get(r,mi,'name')||'';
+  });
+  O.rows.forEach(r=>{
+    const key=get(r,mo,'sku')||get(r,mo,'name')||'(품번 없음)';
+    if(!stock[key]) stock[key]={sku:key,name:get(r,mo,'name')||'',in:0,out:0};
+    stock[key].out += parseQty(get(r,mo,'qty'));
+    if(!stock[key].name) stock[key].name=get(r,mo,'name')||'';
+  });
+  const stockRows=Object.values(stock);
+  const over=stockRows.filter(s=>s.in-s.out<0);
+
+  // 배차/정산
+  const billRows=B.rows.map(r=>{
+    const freight=parseMoney(get(r,mb,'freight'));
+    const bill=parseMoney(get(r,mb,'bill'));
+    const paid=parseMoney(get(r,mb,'paid'))||0;
+    const gap=(bill!=null&&freight!=null&&freight!==0)?bill-freight:null;
+    const due=bill!=null?bill-paid:null;
+    let flag='ok', text='정산 완료';
+    if(due!=null&&due>0){ flag= due===bill?'bad':'warn'; text='미정산'; }
+    if(freight==null||freight===0){ flag= flag==='ok'?'warn':flag; text= text==='정산 완료'?'운임 미입력':'미정산·운임 확인'; }
+    return {date:get(r,mb,'date'),car:get(r,mb,'car'),route:get(r,mb,'route'),
+      freight,bill,paid,gap,due,flag,text};
+  });
+  const freightSum=billRows.reduce((n,r)=>n+(r.freight||0),0);
+  const billSum=billRows.reduce((n,r)=>n+(r.bill||0),0);
+  const paidSum=billRows.reduce((n,r)=>n+(r.paid||0),0);
+  const dueSum=billRows.reduce((n,r)=>n+(r.due||0),0);
+  const gapRows=billRows.filter(r=>r.gap!==null&&r.gap!==0);
+  const dueRows=billRows.filter(r=>r.due>0);
+  const noFreight=billRows.filter(r=>r.freight==null||r.freight===0);
+
+  state={stockRows,billRows,freightSum,billSum,paidSum,dueSum};
+
+  const inSum=stockRows.reduce((n,s)=>n+s.in,0);
+  const outSum=stockRows.reduce((n,s)=>n+s.out,0);
+  const stockSum=inSum-outSum;
+
+  document.getElementById('result').hidden=false;
+  document.getElementById('kpis').innerHTML=[
+    `<div class="kpi"><small>품목</small><b>${stockRows.length}<em>개</em></b></div>`,
+    `<div class="kpi"><small>재고 합계</small><b>${num(stockSum)}<em>개</em></b></div>`,
+    `<div class="kpi ${over.length?'alert':''}"><small>과출고(재고 마이너스)</small><b>${over.length}<em>건</em></b></div>`,
+    `<div class="kpi ${dueSum>0?'alert':''} money"><small>미정산</small><b>${won(dueSum)}</b></div>`,
+    `<div class="kpi money"><small>청구 합계</small><b>${won(billSum)}</b></div>`
+  ].join('');
+
+  document.getElementById('stockTable').innerHTML=
+    '<thead><tr><th>품번</th><th>품명</th><th>입고</th><th>출고</th><th>재고</th><th>상태</th></tr></thead><tbody>'+
+    stockRows.map(s=>{
+      const q=s.in-s.out;
+      return `<tr><td><b>${esc(s.sku)}</b></td><td>${esc(s.name||'-')}</td>
+        <td class="num">${num(s.in)}</td><td class="num">${num(s.out)}</td>
+        <td class="num"><b>${num(q)}</b></td>
+        <td>${q<0?'<span class="tag bad">과출고 확인</span>':(q===0?'<span class="tag warn">재고 없음</span>':'<span class="tag ok">정상</span>')}</td></tr>`;
+    }).join('')+
+    `<tr class="total"><td colspan="2">합계</td><td class="num">${num(inSum)}</td><td class="num">${num(outSum)}</td><td class="num">${num(stockSum)}</td><td></td></tr></tbody>`;
+
+  document.getElementById('stockNote').innerHTML = over.length ?
+    `<div class="note"><b>과출고 ${over.length}건.</b> 출고가 입고보다 많습니다. 전표 누락인지, 이전 재고인지 확인이 필요합니다: ${over.map(s=>esc(s.sku)+'('+num(s.in-s.out)+')').join(', ')}</div>` :
+    `<div class="note">품목별로 <b>입고 − 출고</b>를 계산했습니다. 마이너스 재고는 없습니다.</div>`;
+
+  document.getElementById('billTable').innerHTML=
+    '<thead><tr><th>일자</th><th>차량</th><th>구간</th><th>운임</th><th>청구</th><th>입금</th><th>차액</th><th>미수</th><th>상태</th></tr></thead><tbody>'+
+    billRows.map(r=>`<tr>
+      <td>${esc(r.date||'-')}</td><td>${esc(r.car||'-')}</td><td>${esc(r.route||'-')}</td>
+      <td class="num">${won(r.freight)}</td><td class="num">${won(r.bill)}</td><td class="num">${won(r.paid)}</td>
+      <td class="num">${r.gap===null?'-':(r.gap>0?'+':'')+won(r.gap)}</td>
+      <td class="num ${r.due>0?'':''}">${won(r.due)}</td>
+      <td><span class="tag ${r.flag}">${esc(r.text)}</span></td>
+    </tr>`).join('')+
+    `<tr class="total"><td colspan="3">합계</td><td class="num">${won(freightSum)}</td><td class="num">${won(billSum)}</td><td class="num">${won(paidSum)}</td><td></td><td class="num">${won(dueSum)}</td><td></td></tr></tbody>`;
+
+  document.getElementById('billNote').innerHTML=
+    `<div class="note">` +
+    `<b>미정산 ${dueRows.length}건 · ${won(dueSum)}</b>` +
+    (gapRows.length? `<br>금액 차이(청구 − 운임) ${gapRows.length}건: ` + gapRows.map(r=>esc(r.car||'차량')+' '+(r.gap>0?'+':'')+won(r.gap)).join(', ') : '') +
+    (noFreight.length? `<br>운임이 비어 있는 배차 ${noFreight.length}건: ` + noFreight.map(r=>esc(r.car||'차량')+' '+won(r.bill)).join(', ') : '') +
+    `</div>`;
+
+  document.getElementById('result').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+let state=null;
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),1600);}
+document.getElementById('sampleBtn').addEventListener('click',()=>{
+  document.getElementById('ta1').value=SAMPLE1;
+  document.getElementById('ta2').value=SAMPLE2;
+  document.getElementById('ta3').value=SAMPLE3;
+  run();
+});
+document.getElementById('runBtn').addEventListener('click',run);
+document.getElementById('clearBtn').addEventListener('click',()=>{
+  ['ta1','ta2','ta3'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('result').hidden=true;
+});
+document.getElementById('csvBtn').addEventListener('click',()=>{
+  const L=[];
+  L.push('품목별 재고');
+  L.push(['품번','품명','입고','출고','재고'].join(','));
+  state.stockRows.forEach(s=>L.push([s.sku,s.name,s.in,s.out,s.in-s.out].map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')));
+  L.push('');
+  L.push('배차·정산');
+  L.push(['일자','차량','구간','운임','청구','입금','차액','미수'].join(','));
+  state.billRows.forEach(r=>L.push([r.date,r.car,r.route,r.freight??'',r.bill??'',r.paid,r.gap??'',r.due??''].map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')));
+  const blob=new Blob(['\uFEFF'+L.join('\r\n')],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='입출고_정산_요약.csv';a.click();URL.revokeObjectURL(a.href);
+  toast('CSV로 저장했습니다');
+});
+</script>
+</body>
+</html>

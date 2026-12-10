@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>서류·HS코드 체크와 신고 결과 전달 — 관세사 데모 | 아키테크</title>
+<meta name="description" content="수입 신고 건과 제출 서류를 붙여넣으면 빠진 서류·HS코드 형식·수수료 미수를 자동으로 확인하고 고객사 안내문을 만들어 주는 데모 툴.">
+<style>
+:root{--ink:#191F28;--ink2:#4E5968;--ink3:#6B7684;--line:#E5E8EB;--soft:#F7F8FA;--accent:#E84A08;--accent-soft:#FFF1EA;--ok:#0F7A54;--ok-soft:#E7F5EE;--warn:#9A5B00;--warn-soft:#FFF4E2;--bad:#B3311F;--bad-soft:#FDECEA;--r:20px}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font-family:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif;font-size:16px;line-height:1.6;letter-spacing:-.01em;word-break:keep-all;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+h1,h2,h3,p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;height:60px;padding:0 20px;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:16.5px;letter-spacing:-.03em}
+.mark{width:22px;height:22px;border-radius:7px;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:13px;font-weight:800}
+.demo-tag{font-size:11px;font-weight:800;color:var(--accent);background:var(--accent-soft);border-radius:6px;padding:2px 6px;letter-spacing:.04em}
+.toplink{font-size:14.5px;font-weight:700;color:var(--ink2)}
+.toplink:hover{color:var(--accent)}
+.wrap{max-width:1060px;margin:0 auto;padding:0 20px 72px}
+.hero{padding:40px 0 26px}
+.eyebrow{display:inline-block;font-size:13px;font-weight:800;color:var(--accent);background:var(--accent-soft);border-radius:100px;padding:5px 12px;margin-bottom:14px}
+h1{font-size:34px;line-height:1.28;font-weight:800;letter-spacing:-.035em}
+.lead{margin-top:14px;font-size:16.5px;color:var(--ink2);max-width:740px}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.badges span{font-size:12.5px;font-weight:700;color:var(--ink3);background:var(--soft);border:1px solid var(--line);border-radius:100px;padding:5px 11px}
+.panel{border:1px solid var(--line);border-radius:var(--r);padding:20px;background:#fff}
+.panel+.panel{margin-top:16px}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.panel-head h2{font-size:17px;font-weight:800;letter-spacing:-.02em}
+.hint{font-size:13.5px;color:var(--ink3);margin-bottom:12px}
+textarea{width:100%;min-height:210px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--soft);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'Nanum Gothic Coding',monospace;font-size:12.5px;line-height:1.7;color:var(--ink);resize:vertical}
+textarea:focus{outline:2px solid #FFC7AC;border-color:var(--accent);background:#fff}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:12px;border:1px solid transparent;padding:11px 18px;font-size:15px;font-weight:800;letter-spacing:-.02em;transition:transform .12s,background .15s}
+.btn:active{transform:scale(.98)}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:#C93F03}
+.btn-dark{background:var(--ink);color:#fff}
+.btn-dark:hover{background:#000}
+.btn-ghost{background:#fff;border-color:var(--line);color:var(--ink2)}
+.btn-ghost:hover{border-color:#C9CFD6;color:var(--ink)}
+.spacer{flex:1}
+.error{margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--bad-soft);color:var(--bad);font-size:14px;font-weight:700}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin:16px 0}
+.kpi{border:1px solid var(--line);border-radius:16px;padding:14px 16px;background:#fff}
+.kpi small{display:block;font-size:12.5px;font-weight:700;color:var(--ink3)}
+.kpi b{display:block;margin-top:4px;font-size:22px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.kpi b em{font-style:normal;font-size:13px;font-weight:800;color:var(--ink3);margin-left:2px}
+.kpi.alert{border-color:#F3C9C3;background:var(--bad-soft)}
+.kpi.alert b{color:var(--bad)}
+.kpi.money b{font-size:19px}
+.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:14px}
+table{border-collapse:collapse;width:100%;min-width:860px;font-size:13.5px}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--soft);font-size:12.5px;font-weight:800;color:var(--ink3)}
+tr:last-child td{border-bottom:0}
+td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.mid{white-space:nowrap}
+.tag{display:inline-block;font-size:11.5px;font-weight:800;border-radius:100px;padding:3px 9px;background:var(--soft);color:var(--ink3);border:1px solid var(--line);white-space:nowrap;margin:1px 2px 1px 0}
+.tag.ok{background:var(--ok-soft);color:var(--ok);border-color:#BFE3D2}
+.tag.warn{background:var(--warn-soft);color:var(--warn);border-color:#F0D9B5}
+.tag.bad{background:var(--bad-soft);color:var(--bad);border-color:#F3C9C3}
+.miss{color:var(--bad);font-weight:700}
+.msgcard{border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:12px}
+.msghead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.msghead b{font-size:15.5px;font-weight:800;letter-spacing:-.02em}
+.msg{margin:0;padding:14px;border-radius:12px;background:var(--soft);border:1px solid var(--line);white-space:pre-wrap;font-size:14px;line-height:1.75;color:var(--ink)}
+.copy{margin-left:auto;border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 12px;font-size:13px;font-weight:800;color:var(--ink2)}
+.copy:hover{border-color:var(--accent);color:var(--accent)}
+.foot{margin-top:28px;padding-top:18px;border-top:1px solid var(--line);font-size:13px;color:var(--ink3);line-height:1.7}
+.nav-demos{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.nav-demos a{font-size:13.5px;font-weight:700;color:var(--ink2);border:1px solid var(--line);border-radius:100px;padding:8px 13px}
+.nav-demos a:hover{border-color:var(--accent);color:var(--accent)}
+.nav-demos a[aria-current]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);background:var(--ink);color:#fff;font-size:14px;font-weight:700;padding:11px 18px;border-radius:12px;opacity:0;pointer-events:none;transition:.22s;z-index:60}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media (max-width:860px){.kpis{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:760px){h1{font-size:26px}.hero{padding:28px 0 20px}.panel{padding:16px}.lead{font-size:15.5px}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="https://akitech.kr"><span class="mark">A</span> 아키테크 <span class="demo-tag">DEMO</span></a>
+  <a class="toplink" href="https://akitech.kr/#pricing">이런 툴 만들기 →</a>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <p class="eyebrow">관세사 · 관세법인</p>
+    <h1>신고 끝나고 남는 전화,<br>안내문과 체크리스트로 줄입니다.</h1>
+    <p class="lead">접수 건과 제출 서류를 붙여넣으면, 품목에 따라 빠진 서류를 짚고 HS코드 형식을 확인한 뒤 고객사에 보낼 결과 안내문을 만들어 줍니다. 수수료와 미수도 한 표에 모입니다.</p>
+    <div class="badges">
+      <span>서류 누락 자동 확인</span><span>브라우저 안에서만 처리</span><span>샘플 데이터로 바로 체험</span>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>1. 접수 건 붙여넣기</h2>
+      <button class="btn btn-primary" id="sampleBtn">샘플 데이터로 바로 체험</button>
+    </div>
+    <p class="hint">첫 줄은 항목 이름입니다. 엑셀에서 복사한 탭, 쉼표, 세로선 모두 읽습니다. 서류는 <b>쉼표</b>로 구분해 한 칸에 적으세요.<br>
+      <b>참고:</b> 법령상 필요한 서류는 품목·요건에 따라 달라집니다. 이 화면은 놓친 서류를 짚어 주는 <b>체크리스트</b>이고, 최종 판단은 담당자가 합니다.</p>
+    <textarea id="input" spellcheck="false" placeholder="접수번호	고객사	품명	HS코드	제출서류	신고상태	수수료	입금액&#10;IM-1201	한성물산	비타민C 정	2936.27-0000	상업송장,패킹리스트,성분표,한글표시사항	승인	180000	180000"></textarea>
+    <div class="row">
+      <span class="spacer"></span>
+      <button class="btn btn-ghost" id="clearBtn">지우기</button>
+      <button class="btn btn-dark" id="runBtn">확인하기</button>
+    </div>
+    <p class="error" id="error" hidden></p>
+  </section>
+
+  <section id="result" hidden>
+    <div class="kpis" id="kpis"></div>
+    <div class="panel">
+      <div class="panel-head">
+        <h2>2. 건별 체크 결과</h2>
+        <button class="btn btn-ghost" id="csvBtn">CSV로 저장</button>
+      </div>
+      <div class="tablewrap"><table id="table"></table></div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h2>3. 고객사 안내문</h2></div>
+      <p class="hint">빠진 서류가 있으면 요청 문장이 함께 들어갑니다. 보내기 전에 한 번 읽어 보세요.</p>
+      <div id="cards"></div>
+    </div>
+  </section>
+
+  <p class="foot">
+    아키테크가 만든 <b>자체 구축 데모 툴</b>입니다. 예시 데이터로 동작을 보여 드리며, 입력 내용은 서버로 보내지 않습니다.<br>
+    실제 업무에서는 사장님 사무소의 서류 규칙·품목 코드·수수료 체계에 맞춰 새로 만들어 드립니다.
+  </p>
+  <nav class="nav-demos" aria-label="다른 업종 데모">
+    <a href="tool-1-shipping.html">선박 대리점</a>
+    <a href="tool-2-forwarding.html">포워딩</a>
+    <a href="tool-3-customs.html" aria-current="page">관세사</a>
+    <a href="tool-4-warehouse.html">창고·내륙운송</a>
+    <a href="index.html">포트폴리오 전체</a>
+  </nav>
+</main>
+<div class="toast" id="toast">복사했습니다</div>
+
+<script>
+const SAMPLE = `접수번호	고객사	품명	HS코드	제출서류	신고상태	수수료	입금액
+IM-1201	한성물산	비타민C 정	2936.27-1000	상업송장,패킹리스트,선하증권(B/L),성분표,한글표시사항	승인	180,000	180,000
+IM-1202	대성통상	무선이어폰	8518.30-1000	상업송장,패킹리스트,KC인증서	심사	220,000	0
+IM-1203	동원테크	면 티셔츠	6109.10-1000	상업송장,패킹리스트,원산지증명	보류	150,000	0
+IM-1204	세경글로벌	샴푸	3305.10-1000	상업송장,패킹리스트	접수	160,000	0
+IM-1205	한성물산	산업용 베어링	8482.1000	상업송장,패킹리스트,선하증권(B/L),원산지증명	승인	190,000	190,000`;
+
+const COMMON = [
+  {name:'상업송장', keys:['상업송장','인보이스','invoice',' commercial']},
+  {name:'패킹리스트', keys:['패킹','packing']},
+  {name:'선하증권(B/L)', keys:['선하증권','b/l','bill of lading']}
+];
+
+const CATEGORY = [
+  {test:['비타민','영양제','건강기능','식품','과자','음료','커피','조미','소스','차'],
+   docs:[{name:'수입식품 신고(식품위생)', keys:['식품','검사','수입신고']},
+         {name:'성분표', keys:['성분']},
+         {name:'한글표시사항', keys:['한글','표시']}]},
+  {test:['화장품','샴푸','크림','로션','세럼','마스크팩','치약','립'],
+   docs:[{name:'화장품 수입신고', keys:['화장품','수입신고']},
+         {name:'성분표', keys:['성분']},
+         {name:'한글표시사항', keys:['한글','표시']}]},
+  {test:['이어폰','충전기','전자','가전','무선','블루투스','led','모니터','노트북','케이블'],
+   docs:[{name:'KC 인증서', keys:['kc','인증']},
+         {name:'전파인증(해당 시)', keys:['전파']}]},
+  {test:['티셔츠','의류','원단','셔츠','바지','양말','모자','섬유'],
+   docs:[{name:'섬유 품질표시', keys:['품질','섬유']},
+         {name:'혼용률', keys:['혼용']}]},
+  {test:['목재','가구','합판','원목','나무'],
+   docs:[{name:'식물검역증', keys:['검역']}]},
+  {test:['페인트','접착제','용제','화학'],
+   docs:[{name:'MSDS·화학물질 확인', keys:['msds','화학']}]}
+];
+
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function detectDelim(line){
+  const t=(line.match(/\t/g)||[]).length,p=(line.match(/\|/g)||[]).length,c=(line.match(/,/g)||[]).length;
+  if(t>=p&&t>=c&&t>0)return '\t'; if(p>=c&&p>0)return '|'; return ',';
+}
+function parseTable(text){
+  const lines=String(text).replace(/\u00A0/g,' ').split(/\r?\n/).filter(l=>l.trim()!=='');
+  if(!lines.length)return {headers:[],rows:[]};
+  const d=detectDelim(lines[0]);
+  const headers=lines[0].split(d).map(s=>s.trim());
+  const rows=lines.slice(1).map(l=>{
+    const cells=l.split(d).map(s=>s.trim());
+    const o={}; headers.forEach((h,i)=>o[h]=cells[i]!==undefined?cells[i]:''); return o;
+  }).filter(r=>Object.values(r).some(v=>v!==''));
+  return {headers,rows};
+}
+function norm(s){return String(s||'').toLowerCase().replace(/\s+/g,'');}
+const SYN={
+  id:['접수번호','건번호','번호','의뢰번호','no','id'],
+  customer:['고객사','거래처','화주','고객','customer'],
+  item:['품명','품목','제품명','item','description'],
+  hs:['hs코드','hs','hsk','hs code','세번'],
+  docs:['제출서류','서류','첨부','docs','documents'],
+  status:['신고상태','상태','진행','status'],
+  fee:['수수료','보수','fee'],
+  paid:['입금액','입금','수금','paid']
+};
+function findKey(headers,names){
+  for(const h of headers){const n=norm(h); for(const nm of names){ if(n===norm(nm)) return h; }}
+  for(const h of headers){const n=norm(h); for(const nm of names){ const nn=norm(nm); if(nn.length>=2&&n.includes(nn)) return h; }}
+  return null;
+}
+function buildMap(headers,keys){const m={};for(const k of keys)m[k]=findKey(headers,SYN[k]);return m;}
+function get(row,map,k){const h=map[k];return h?String(row[h]||'').trim():'';}
+function parseMoney(s){
+  if(s==null)return null;
+  const t=String(s).replace(/[₩,\s원]/g,'').replace(/[^\d.-]/g,'');
+  if(t===''||t==='-')return null;
+  const n=Number(t); return isFinite(n)?n:null;
+}
+function won(n){return n==null?'-':Math.round(n).toLocaleString('ko-KR')+'원';}
+
+function hasDoc(docs, keys){
+  const all = docs.toLowerCase().replace(/\s+/g,'');
+  return keys.some(k=>all.includes(k.toLowerCase().replace(/\s+/g,'')));
+}
+
+function checkItem(r, m){
+  const name = get(r,m,'item');
+  const submitted = get(r,m,'docs').split(/[,、]|\s+\/\s+/).map(s=>s.trim()).filter(Boolean);
+  const required = [];
+  COMMON.forEach(d=>{ if(!hasDoc(submitted.join(','), d.keys)) required.push(d.name); });
+  let catName = '';
+  for (const c of CATEGORY){
+    if (c.test.some(k=>name.toLowerCase().includes(k))){
+      catName = c.test.find(k=>name.toLowerCase().includes(k));
+      c.docs.forEach(d=>{ if(!hasDoc(submitted.join(','), d.keys)) required.push(d.name); });
+      break;
+    }
+  }
+  const hsRaw = get(r,m,'hs');
+  const digits = hsRaw.replace(/[^\d]/g,'');
+  let hsState = 'ok', hsNote = '10자리 확인';
+  if (!hsRaw){ hsState='bad'; hsNote='HS코드 없음'; }
+  else if (digits.length === 10){
+    if (digits.slice(6) === '0000'){ hsState='warn'; hsNote='세번(10자리) 확인 필요'; }
+    else hsNote = '10자리 정상';
+  } else if (digits.length === 6){ hsState='warn'; hsNote='6자리만 있음 · 10자리 확인'; }
+  else if (digits.length === 0){ hsState='bad'; hsNote='숫자 없음'; }
+  else { hsState='warn'; hsNote=digits.length+'자리 · 확인 필요'; }
+
+  const status = get(r,m,'status') || '미정';
+  const fee = parseMoney(get(r,m,'fee'));
+  const paid = parseMoney(get(r,m,'paid')) || 0;
+  const due = fee == null ? null : fee - paid;
+  let stFlag = '';
+  if (/승인|완료|수리/.test(status)) stFlag='ok';
+  else if (/보류|반려|취하/.test(status)) stFlag='bad';
+  else if (/심사|검사|진행/.test(status)) stFlag='warn';
+  return {id:get(r,m,'id')||'-', customer:get(r,m,'customer'), item:name,
+    hsRaw, hsState, hsNote, submitted, missing:required, status, stFlag, fee, paid, due, catName};
+}
+
+function run(){
+  const err=document.getElementById('error'); err.hidden=true;
+  const text=document.getElementById('input').value;
+  if(!text.trim()){ err.textContent='접수 건 표를 붙여넣거나 "샘플 데이터로 바로 체험"을 눌러 주세요.'; err.hidden=false; return; }
+  const T=parseTable(text);
+  if(!T.rows.length){ err.textContent='줄을 읽지 못했습니다. 첫 줄에 항목 이름을 넣어 주세요.'; err.hidden=false; return; }
+  const m=buildMap(T.headers,['id','customer','item','hs','docs','status','fee','paid']);
+  if(!m.item){ err.textContent='품명 항목을 찾지 못했습니다. 첫 줄에 "품명"을 넣어 주세요.'; err.hidden=false; return; }
+
+  const items=T.rows.map(r=>checkItem(r,m));
+  state=items;
+
+  const approved=items.filter(i=>i.stFlag==='ok').length;
+  const hold=items.filter(i=>i.stFlag==='bad').length;
+  const missingItems=items.filter(i=>i.missing.length);
+  const feeSum=items.reduce((n,i)=>n+(i.fee||0),0);
+  const dueSum=items.reduce((n,i)=>n+(i.due||0),0);
+
+  document.getElementById('result').hidden=false;
+  document.getElementById('kpis').innerHTML=[
+    `<div class="kpi"><small>접수 건</small><b>${items.length}<em>건</em></b></div>`,
+    `<div class="kpi"><small>승인·완료</small><b>${approved}<em>건</em></b></div>`,
+    `<div class="kpi ${hold?'alert':''}"><small>보류·반려</small><b>${hold}<em>건</em></b></div>`,
+    `<div class="kpi ${missingItems.length?'alert':''}"><small>서류 미비</small><b>${missingItems.length}<em>건</em></b></div>`,
+    `<div class="kpi money"><small>수수료 합계</small><b>${won(feeSum)}</b></div>`
+  ].join('');
+
+  document.getElementById('table').innerHTML=
+    '<thead><tr><th>접수번호</th><th>고객사</th><th>품명</th><th>HS코드</th><th>신고상태</th><th>빠진 서류</th><th>수수료</th><th>미수</th></tr></thead><tbody>'+
+    items.map(i=>`<tr>
+      <td><b>${esc(i.id)}</b></td>
+      <td class="mid">${esc(i.customer||'-')}</td>
+      <td>${esc(i.item||'-')}${i.catName?'<div class="tag">'+esc(i.catName)+' 품목</div>':''}</td>
+      <td class="mid">${esc(i.hsRaw||'-')} <span class="tag ${i.hsState}">${esc(i.hsNote)}</span></td>
+      <td class="mid"><span class="tag ${i.stFlag||''}">${esc(i.status)}</span></td>
+      <td>${i.missing.length?i.missing.map(d=>'<span class="tag bad">'+esc(d)+'</span>').join(''):'<span class="tag ok">없음</span>'}</td>
+      <td class="num">${won(i.fee)}</td>
+      <td class="num ${i.due>0?'miss':''}">${won(i.due)}</td>
+    </tr>`).join('')+'</tbody>';
+
+  document.getElementById('cards').innerHTML=items.map((i,ix)=>{
+    const L=[];
+    L.push(`${i.customer||'고객사'} 담당자님,`);
+    L.push('');
+    L.push(`${i.id} ${i.item||''} 수입신고 건 안내드립니다.`);
+    L.push('');
+    L.push('· HS코드: ' + (i.hsRaw||'미기재') + (i.hsState!=='ok'?'  ('+i.hsNote+')':''));
+    L.push('· 신고 상태: ' + i.status);
+    if (i.missing.length){
+      L.push('');
+      L.push('아래 서류가 아직 확인되지 않았습니다.');
+      i.missing.forEach(d=>L.push('  - ' + d));
+      L.push('회신 주시면 바로 반영하겠습니다.');
+    } else {
+      L.push('· 서류: 제출하신 서류로 확인 완료');
+    }
+    if (i.fee != null){
+      L.push('');
+      L.push('· 수수료: ' + won(i.fee) + (i.due>0 ? ' (미수 ' + won(i.due) + ')' : ' (입금 확인)'));
+    }
+    L.push('');
+    L.push('문의 주시면 확인해 드리겠습니다. 감사합니다.');
+    return `<article class="msgcard">
+      <div class="msghead">
+        <b>${esc(i.customer||'고객사')} · ${esc(i.id)}</b>
+        <span class="tag ${i.stFlag||''}">${esc(i.status)}</span>
+        ${i.missing.length?'<span class="tag bad">서류 '+i.missing.length+'건 미비</span>':'<span class="tag ok">서류 완료</span>'}
+        <button class="copy" data-i="${ix}">복사</button>
+      </div>
+      <pre class="msg" id="msg-${ix}">${esc(L.join('\n'))}</pre>
+    </article>`;
+  }).join('');
+
+  document.getElementById('result').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+let state=[];
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),1600);}
+function copyText(text){
+  const done=()=>toast('복사했습니다');
+  if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done).catch(()=>fb(text,done));
+  else fb(text,done);
+}
+function fb(text,done){const ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done();}catch(e){toast('복사가 막혀 있습니다');}ta.remove();}
+
+document.getElementById('sampleBtn').addEventListener('click',()=>{document.getElementById('input').value=SAMPLE;run();});
+document.getElementById('runBtn').addEventListener('click',run);
+document.getElementById('clearBtn').addEventListener('click',()=>{document.getElementById('input').value='';document.getElementById('result').hidden=true;});
+document.addEventListener('click',e=>{const b=e.target.closest('.copy');if(b)copyText(document.getElementById('msg-'+b.dataset.i).textContent);});
+document.getElementById('csvBtn').addEventListener('click',()=>{
+  const head=['접수번호','고객사','품명','HS코드','HS확인','신고상태','빠진서류','수수료','입금','미수'];
+  const rows=state.map(i=>[i.id,i.customer,i.item,i.hsRaw,i.hsNote,i.status,i.missing.join(' / '),i.fee??'',i.paid??'',i.due??'']);
+  const csv=[head,...rows].map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\r\n');
+  const blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='신고건_체크표.csv';a.click();URL.revokeObjectURL(a.href);
+});
+</script>
+</body>
+</html>

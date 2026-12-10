@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://akitech.kr/sitemap.xml
