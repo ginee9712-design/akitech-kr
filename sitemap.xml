@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://akitech.kr/</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
     <xhtml:link rel="alternate" hreflang="ko" href="https://akitech.kr/"/>
@@ -11,7 +11,7 @@
   </url>
   <url>
     <loc>https://akitech.kr/terms.html</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-11</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
     <xhtml:link rel="alternate" hreflang="ko" href="https://akitech.kr/terms.html"/>
@@ -19,7 +19,7 @@
   </url>
   <url>
     <loc>https://akitech.kr/privacy.html</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-11</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
     <xhtml:link rel="alternate" hreflang="ko" href="https://akitech.kr/privacy.html"/>
@@ -27,7 +27,7 @@
   </url>
   <url>
     <loc>https://akitech.kr/en/</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="ko" href="https://akitech.kr/"/>
@@ -36,7 +36,7 @@
   </url>
   <url>
     <loc>https://akitech.kr/en/terms.html</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-11</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.2</priority>
     <xhtml:link rel="alternate" hreflang="ko" href="https://akitech.kr/terms.html"/>
@@ -44,7 +44,7 @@
   </url>
   <url>
     <loc>https://akitech.kr/en/privacy.html</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-11</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.2</priority>
     <xhtml:link rel="alternate" hreflang="ko" href="https://akitech.kr/privacy.html"/>
