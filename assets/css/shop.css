@@ -60,9 +60,11 @@ h1{font-size:clamp(28px,6.4vw,42px);line-height:1.24;font-weight:800;letter-spac
 .btn-outline{background:#fff;border-color:var(--line2);color:var(--ink)}
 .btn-outline:hover{border-color:#C6CDD4;background:var(--soft)}
 .btn-block{width:100%}
+.btn[hidden]{display:none!important}
 .btn-lg{height:58px;font-size:17.5px;border-radius:16px}
 .cta-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
 .cta-row .btn{flex:1 1 200px}
+@media(min-width:760px){.cta-row .btn{flex:0 1 auto;min-width:236px}}
 
 /* sections */
 section{margin-top:38px}
