@@ -29,6 +29,7 @@
 
   function formUrl(planLabel) {
     var u = new URL(FORM);
+    u.searchParams.set("usp", "pp_url");
     u.searchParams.set("embedded", "true");
     if (productLabel) u.searchParams.set(ENTRY_PRODUCT, productLabel);
     if (planLabel) u.searchParams.set(ENTRY_PLAN, planLabel);
@@ -58,18 +59,22 @@
     }
     if (altLink) altLink.href = formUrl(planLabel);
 
-    // 페이앱 링크가 있으면 즉시 결제 버튼 노출
+    // 페이앱 링크가 있으면 즉시 결제 버튼을 그 자리에서 만들어 붙입니다
     var url = links[slug + "-" + planKey];
-    if (payBtn) {
-      if (url) {
-        payBtn.href = url;
-        payBtn.textContent = "카드로 결제 " + amountFull + "원";
-        payBtn.hidden = false;
-        if (statusEl) {
-          statusEl.innerHTML = '<b>카드 결제 가능</b> 결제 후 아래 주문서를 남겨 주세요(제작 범위 확인용). 링크는 페이앱 결제창으로 열립니다.';
-        }
-      } else {
-        payBtn.hidden = true;
+    if (url) {
+      if (!payBtn) {
+        payBtn = document.createElement("a");
+        payBtn.setAttribute("data-pay-now", "1");
+        payBtn.setAttribute("data-track", "pay-now");
+        payBtn.className = "btn btn-primary btn-lg btn-block";
+        payBtn.style.margin = "0 0 14px";
+        if (statusEl && statusEl.parentNode) statusEl.parentNode.insertBefore(payBtn, statusEl);
+        else box.querySelector(".body").insertBefore(payBtn, box.querySelector(".formframe"));
+      }
+      payBtn.href = url;
+      payBtn.textContent = "카드로 결제 " + amountFull + "원 (부가세 포함)";
+      if (statusEl) {
+        statusEl.innerHTML = '<b>카드 결제 가능</b> 결제하신 뒤 아래 주문서를 남겨 주세요. 링크는 페이앱 결제창으로 열립니다.';
       }
     }
     first = false;
