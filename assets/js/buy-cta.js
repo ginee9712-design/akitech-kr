@@ -51,8 +51,8 @@
         var s = document.createElement("a");
         s.href = "/buy/";
         s.setAttribute("data-buy-sticky", "1");
-        s.textContent = "가격 보기";
-        s.style.cssText = "display:inline-flex;align-items:center;height:48px;padding:0 14px;border-radius:8px;border:1px solid #DCE1E6;font-size:14px;font-weight:700;color:#191F28;text-decoration:none;white-space:nowrap";
+        s.textContent = "툴 가격";
+        s.style.cssText = "display:inline-flex;align-items:center;height:48px;padding:0 12px;border-radius:8px;border:1px solid #DCE1E6;font-size:14px;font-weight:700;color:#191F28;text-decoration:none;white-space:nowrap";
         sticky.parentNode.insertBefore(s, sticky);
       }
     }
