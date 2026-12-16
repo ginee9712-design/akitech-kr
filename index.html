@@ -502,6 +502,25 @@ form.inq>p{font-size:14.5px;line-height:1.72;margin-bottom:30px}
   .demo-top{grid-template-columns:1fr}
   .demo-video{width:100%;max-width:340px;margin:0 auto}
 }
+
+/* ---------- 체험단 신청 ---------- */
+#apply{background:radial-gradient(820px 460px at 88% 0%,rgba(255,201,77,.1),transparent 62%),linear-gradient(180deg,var(--bg),#081426 55%,var(--bg));border-top:1px solid var(--line)}
+.apply-badge{display:inline-flex;align-items:center;gap:10px;border:1px solid rgba(255,201,77,.5);color:#ffc94d;border-radius:999px;padding:9px 18px;font-size:13.5px;font-weight:800;letter-spacing:.04em}
+.apply-badge i{width:8px;height:8px;border-radius:50%;background:#ffc94d;flex:none}
+.apply-steps{margin-top:36px;border-top:1px solid var(--line2)}
+.apply-steps li{list-style:none;display:flex;gap:18px;padding:18px 2px;border-bottom:1px solid var(--line);align-items:baseline}
+.apply-steps b{font-family:Archivo,sans-serif;color:#ffc94d;font-size:13px;letter-spacing:.16em;flex:none}
+.apply-steps div{font-weight:700;font-size:16px;line-height:1.6}
+.apply-steps div span{display:block;font-weight:400;color:var(--mut);font-size:14px;margin-top:2px}
+.field input{width:100%;background:#060d1a;border:1px solid var(--line2);color:#fff;padding:15px 16px;font:inherit;font-size:15px;border-radius:0}
+.field input:focus{outline:1px solid var(--acc);border-color:var(--acc)}
+.field input.err,.field textarea.err{border-color:#ff7a7a;outline:1px solid #ff7a7a}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:560px){.field-row{grid-template-columns:1fr}}
+.apply-note{margin-top:16px;color:var(--dim);font-size:13px;line-height:1.7}
+.header-apply{margin-left:6px;background:#ffc94d;color:#231a02;padding:10px 18px;font-size:13px;font-weight:800;display:inline-flex;align-items:center;min-height:40px;transition:.25s}
+.header-apply:hover{background:#fff}
+@media(max-width:1080px){.header-apply{display:none}}
 </style>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-34XQ0ZLS5S"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag("js",new Date());gtag("config","G-34XQ0ZLS5S")</script></head>
 <body>
@@ -516,11 +535,12 @@ form.inq>p{font-size:14.5px;line-height:1.72;margin-bottom:30px}
       <a href="#demo">DEMO</a><a href="#about">ABOUT</a><a href="#consulting">AI CONSULTING</a><a href="#solutions">AI SOLUTIONS</a>
       <a href="#projects">PROJECTS</a><a href="#technology">TECHNOLOGY</a><a href="#insights">INSIGHTS</a><a href="#contact">CONTACT</a>
     </nav>
+    <a class="header-apply" href="#apply">체험 신청</a>
     <a class="cafe-btn" href="https://cafe.naver.com/archionai" target="_blank" rel="noopener">네이버 카페 ↗</a>
     <button class="burger" id="burger" aria-label="메뉴 열기" aria-expanded="false"><span></span><span></span><span></span></button>
   </div>
   <nav class="mobile-menu" aria-label="모바일 메뉴">
-    <a href="#demo">DEMO <i>솔루션 시연</i></a><a href="#about">ABOUT <i>소개</i></a><a href="#consulting">AI CONSULTING <i>컨설팅</i></a>
+    <a href="#apply">APPLY <i>체험단 신청</i></a><a href="#demo">DEMO <i>솔루션 시연</i></a><a href="#about">ABOUT <i>소개</i></a><a href="#consulting">AI CONSULTING <i>컨설팅</i></a>
     <a href="#solutions">AI SOLUTIONS <i>솔루션</i></a><a href="#projects">PROJECTS <i>포트폴리오</i></a>
     <a href="#technology">TECHNOLOGY <i>기술</i></a><a href="#insights">INSIGHTS <i>인사이트</i></a>
     <a href="#contact">CONTACT <i>문의</i></a>
@@ -538,7 +558,7 @@ form.inq>p{font-size:14.5px;line-height:1.72;margin-bottom:30px}
     <h1><span class="thin">소상공인을 위한 AI,</span><br /><span class="brand">ARCHIUP</span>이<br />설계합니다</h1>
     <p class="hero-sub">해운 메일도, 가게 주문도.<br />반복되는 정리는 ARCHIUP이 맡습니다.</p>
     <div class="hero-cta">
-      <a class="btn btn-solid" href="#contact">상담 시작하기 →</a>
+      <a class="btn btn-solid" href="#apply">체험 신청하기 →</a>
       <a class="btn btn-ghost" href="#demo">솔루션 시연 보기 ↓</a>
     </div>
   </div>
@@ -643,6 +663,56 @@ Best regards, Capt. Kim</textarea>
         <button class="sol-copy" id="smbCopy" type="button">결과 복사하기</button>
       </div>
     </article>
+  </div>
+</section>
+
+<!-- 체험단 신청 -->
+<section id="apply">
+  <div class="wrap">
+    <div class="contact-grid">
+      <div class="reveal">
+        <p class="apply-badge"><i></i>반복 업무 자동화 체험단 · 5곳 모집 중</p>
+        <p class="contact-big" style="margin-top:28px">우리 가게 반복 업무,<br /><span class="hl">먼저 체험</span>해 보세요.</p>
+        <p class="contact-sub">신청서를 작성해 제출하면 바로 접수됩니다. 연락처는 공개되지 않고 ARCHIUP만 확인합니다. 반복 업무 하나를 골라, 실제로 시간이 줄어드는지 함께 확인합니다.</p>
+        <ul class="apply-steps">
+          <li><b>STEP 1</b><div>신청서 작성<span>가게와 가장 반복되는 업무를 적어 주세요</span></div></li>
+          <li><b>STEP 2</b><div>제출하면 접수 완료<span>카페에 올릴 필요 없이, 이 페이지에서 바로 접수됩니다</span></div></li>
+          <li><b>STEP 3</b><div>체험 진행<span>확인 후 연락드려, 업무 하나를 골라 자동화해 봅니다</span></div></li>
+        </ul>
+      </div>
+      <form class="inq reveal" id="applyForm" novalidate method="post" target="applySink"
+            action="https://docs.google.com/forms/d/e/1FAIpQLSc-voYc1xRh8EudDT7ssQr6K6GFyB-8ttSY3E1Q7qtkD-vkuw/formResponse">
+        <h3>체험단 신청서</h3>
+        <p>* 표시 항목만 채우면 신청할 수 있어요.</p>
+        <div class="field-row">
+          <div class="field"><label for="aStore">가게 · 회사명 *</label>
+            <input id="aStore" name="entry.1805870303" type="text" placeholder="예) ○○카페" autocomplete="organization" /></div>
+          <div class="field"><label for="aBiz">업종</label>
+            <select id="aBiz" name="entry.212967053"><option>카페·음식점</option><option>뷰티·미용</option><option>온라인 셀러</option><option>동네 상점·서비스</option><option>해운·물류</option><option>기타</option></select></div>
+        </div>
+        <div class="field-row">
+          <div class="field"><label for="aName">담당자 이름</label>
+            <input id="aName" name="entry.1861990726" type="text" placeholder="예) 김사장" autocomplete="name" /></div>
+          <div class="field"><label for="aContact">연락처 *</label>
+            <input id="aContact" name="entry.484388593" type="text" placeholder="전화번호 또는 카카오톡 ID" autocomplete="tel" /></div>
+        </div>
+        <div class="field"><label for="aTask">가장 반복되는 업무 *</label>
+          <textarea id="aTask" name="entry.901965413" placeholder="예) 카톡·스마트스토어·쿠팡 주문을 매일 엑셀에 옮겨 적어요."></textarea></div>
+        <div class="field-row">
+          <div class="field"><label for="aHours">그 업무에 쓰는 시간</label>
+            <select id="aHours" name="entry.999742805"><option>하루 30분 미만</option><option>하루 30분~1시간</option><option selected>하루 1~2시간</option><option>하루 2시간 이상</option></select></div>
+          <div class="field"><label for="aTime">연락 가능한 시간</label>
+            <select id="aTime" name="entry.1173757396"><option>오전</option><option>오후</option><option>저녁</option><option>언제든 가능</option></select></div>
+        </div>
+        <div class="inq-btns">
+          <button type="submit" class="btn btn-solid" id="applyBtn">체험 신청 제출하기 →</button>
+        </div>
+        <p class="inq-msg" id="applyMsg" aria-live="polite"></p>
+        <p class="apply-note">제출한 내용은 ARCHIUP만 확인하며, 연락처는 체험 안내에만 사용합니다.
+          제출이 안 되면 <a href="https://docs.google.com/forms/d/e/1FAIpQLSc-voYc1xRh8EudDT7ssQr6K6GFyB-8ttSY3E1Q7qtkD-vkuw/viewform" target="_blank" rel="noopener" style="color:var(--acc);text-decoration:underline;text-underline-offset:3px">신청서 페이지에서 직접 작성</a>해 주세요.</p>
+        <iframe name="applySink" id="applySink" title="신청 접수" hidden></iframe>
+      </form>
+    </div>
   </div>
 </section>
 
@@ -892,6 +962,7 @@ Best regards, Capt. Kim</textarea>
         <p class="contact-big">우리 가게의 AI,<br /><span class="hl">설계부터</span> 시작하세요.</p>
         <p class="contact-sub">업종과 고민을 남겨 주시면, 어디부터 바꿀 수 있는지 설계 관점에서 답해 드립니다. 가벼운 질문도 환영합니다.</p>
         <div class="contact-links">
+          <a href="#apply">체험단 신청하기 <span>APPLY →</span></a>
           <a href="https://cafe.naver.com/archionai" target="_blank" rel="noopener">네이버 카페 ARCHIUP <span>CAFE.NAVER.COM/ARCHIONAI ↗</span></a>
           <a href="#consulting">AI 컨설팅 과정 보기 <span>PROCESS →</span></a>
           <a href="#solutions">솔루션 살펴보기 <span>SOLUTIONS →</span></a>
@@ -1102,6 +1173,44 @@ Best regards, Capt. Kim</textarea>
       else dv.pause();
     });
   }
+
+  // 체험단 신청서 — 구글 폼으로 바로 접수 (연락처 비공개)
+  var applyForm=document.getElementById('applyForm'),
+      applyBtn=document.getElementById('applyBtn'),
+      applyMsg=document.getElementById('applyMsg'),
+      applySink=document.getElementById('applySink'),
+      applySent=false;
+  ['aStore','aContact','aTask'].forEach(function(id){
+    document.getElementById(id).addEventListener('input',function(){this.classList.remove('err');});
+  });
+  applyForm.addEventListener('submit',function(e){
+    var req=[['aStore','가게 · 회사명'],['aContact','연락처'],['aTask','가장 반복되는 업무']];
+    var missing=[];
+    req.forEach(function(r){
+      var el=document.getElementById(r[0]);
+      var bad=!el.value.trim();
+      el.classList.toggle('err',bad);
+      if(bad) missing.push(r[1]);
+    });
+    if(missing.length){
+      e.preventDefault();
+      applyMsg.textContent=missing.join(', ')+' 항목을 채워 주세요.';
+      document.getElementById(req.filter(function(r){return !document.getElementById(r[0]).value.trim();})[0][0]).focus();
+      return;
+    }
+    applySent=true;
+    applyBtn.disabled=true;
+    applyBtn.textContent='접수 중이에요…';
+    applyMsg.textContent='';
+  });
+  applySink.addEventListener('load',function(){
+    if(!applySent) return;
+    applySent=false;
+    applyForm.reset();
+    applyBtn.disabled=false;
+    applyBtn.textContent='체험 신청 제출하기 →';
+    applyMsg.textContent='신청이 접수됐어요. 확인 후 연락드릴게요.';
+  });
 
   // inquiry copy
   document.getElementById('copyBtn').addEventListener('click',function(){
