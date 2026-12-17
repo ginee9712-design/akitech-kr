@@ -6,8 +6,8 @@
   "use strict";
 
   var FORM = "https://docs.google.com/forms/d/e/1FAIpQLSfM_UTTQ7vfhGdqiKv18uNJ7_7QlIthUV4WlmZBaBPLMr0pIQ/viewform";
-  var ENTRY_PRODUCT = "entry.1788389197";
-  var ENTRY_PLAN = "entry.769040309";
+  var ENTRY_PRODUCT = "entry.992109637";
+  var ENTRY_PLAN = "entry.356426185";
 
   var box = document.querySelector("[data-order-box]");
   if (!box) return;
