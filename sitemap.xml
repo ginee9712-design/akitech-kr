@@ -51,6 +51,7 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://akitech.kr/en/privacy.html"/>
   </url>
   <url><loc>https://akitech.kr/tools/</loc><lastmod>2026-12-17</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://akitech.kr/tools/all.html</loc><lastmod>2026-12-17</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://akitech.kr/tools/tool-1-shipping.html</loc><lastmod>2026-12-17</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://akitech.kr/tools/tool-2-forwarding.html</loc><lastmod>2026-12-17</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://akitech.kr/tools/tool-3-customs.html</loc><lastmod>2026-12-17</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
