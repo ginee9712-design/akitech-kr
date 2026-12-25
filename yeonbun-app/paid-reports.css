@@ -63,6 +63,7 @@
 .rp-bullets li::marker{color:var(--pink)}
 .rp-act{margin:10px 0 0;font-size:13.5px;font-weight:800;color:var(--pink-deep);line-height:1.6}
 .rp-tiny{margin:8px 2px 0;font-size:11.5px;color:var(--muted);line-height:1.55}
+.rp-dw-agenote{margin:-2px 2px 12px;font-size:11.5px;color:var(--pink-deep);font-weight:700}
 
 /* ---------- 1분 요약 ---------- */
 .rp-sum-grid{display:grid;gap:8px}
@@ -169,7 +170,15 @@
 .rp-couple-go{min-height:50px;font-size:15.5px;margin-top:2px}
 .rp-error{margin:8px 0 0;font-size:12.5px;color:#D95F33;font-weight:700}
 
-/* ---------- 무료 결과 화면에 붙는 '샘플 보기' 버튼 ---------- */
+/* ---------- 무료 결과 화면에 붙는 '샘플 보기' 보조 텍스트 링크 ---------- */
+.rp-sample-link{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:5px;width:100%;min-height:40px;margin:2px 0 0;padding:8px 6px;
+  border:0;background:none;color:var(--pink-deep);font-family:inherit;font-size:12.5px;font-weight:800;line-height:1.45;letter-spacing:-.01em;cursor:pointer;text-align:center;word-break:keep-all}
+.rp-sample-link span{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;text-decoration-color:rgba(242,61,99,.45)}
+.rp-sample-link small{font-size:11px;font-weight:600;color:var(--muted);letter-spacing:0}
+.rp-sample-link:active{opacity:.6}
+.bundle-card .rp-sample-link{color:#FFE2A8}
+.bundle-card .rp-sample-link span{text-decoration-color:rgba(255,226,168,.5)}
+/* 보고서 내부(패키지 목록)의 샘플 보기 버튼 */
 .rp-sample-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:100%;min-height:48px;margin:0 0 9px;
   border:1.8px dashed var(--pink);border-radius:999px;background:#fff;color:var(--pink-deep);font-family:inherit;font-size:14px;font-weight:900;cursor:pointer;padding:6px 12px;line-height:1.3}
 .rp-sample-btn small{font-size:10.5px;font-weight:700;color:var(--muted)}

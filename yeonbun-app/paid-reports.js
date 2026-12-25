@@ -1328,6 +1328,8 @@
     var cur = dw.currentIndex >= 0 ? dw.list[dw.currentIndex] : null;
     var next = cur ? (dw.list[dw.currentIndex + 1] || null) : dw.list[0];
 
+    html += '<p class="rp-tiny rp-dw-agenote">※ 대운 나이 (올해 연도 기준 · 만나이 ±1) — 해(year) 기준</p>';
+
     html += '<section class="rp-sec"><div class="rp-sum-grid">'
       + '<div class="rp-sum"><span>🔄 지금 대운</span><b>' + (cur ? cur.startAge + '세 ' + cur.gz + ' (' + cur.startYear + '~' + cur.endYear + ')' : '첫 대운 전') + '</b><small>' + dw.reason + '</small></div>'
       + '<div class="rp-sum"><span>⏭ 다음 전환</span><b>' + (next ? next.startYear + '년 · ' + next.startAge + '세 ' + next.gz : '—') + '</b><small>' + (cur ? '교운기 ' + next.startYear + '년 전후' : '첫 대운 시작') + '</small></div>'
@@ -1357,7 +1359,7 @@
       html += dwRowHtml(dw, x, x.n === dw.currentIndex, !!cur && x.n === dw.currentIndex + 1);
     });
     html += '</div>';
-    html += '<p class="rp-tiny">대운 나이는 해(year) 기준(올해 연도 − 태어난 해)이에요. 세는나이·만 나이에 따라 1살 차이가 날 수 있어요.</p>';
+    html += '<p class="rp-tiny">대운 나이는 해(year) 기준(올해 연도 − 태어난 해)이에요. (올해 연도 기준 · 만나이 ±1)</p>';
     html += '</section>';
 
     /* 03 — 지금 나의 대운 */
@@ -1912,18 +1914,16 @@
     var cards = document.querySelectorAll("[data-pay-card]");
     for (var i = 0; i < cards.length; i++) {
       var card = cards[i];
-      if (card.querySelector(".rp-sample-btn")) continue;
+      if (card.querySelector(".rp-sample-link")) continue;
       var key = normalizeProductKey(card.getAttribute("data-pay-card"));
       if (!key) continue;
-      var pb = card.querySelector("[data-product]");
       var isMain = (key === "full1000");
       var btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "rp-sample-btn" + (isMain ? "" : " rp-sample-btn-sm");
+      btn.className = "rp-sample-link";
       btn.setAttribute("data-rp-sample", key);
-      btn.innerHTML = isMain ? '<span>샘플 보기</span><small>결제 전에 데모 사주로 퀄리티만 미리 보기</small>' : '<span>샘플 보기 →</span>';
-      if (pb && pb.parentNode === card) card.insertBefore(btn, pb);
-      else card.appendChild(btn);
+      btn.innerHTML = isMain ? '<span>샘플 보기 →</span><small>결제 전 데모 사주로 미리 보기</small>' : '<span>샘플 보기 →</span>';
+      card.appendChild(btn);
     }
   }
   function attach() {

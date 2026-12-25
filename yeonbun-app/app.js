@@ -1042,6 +1042,7 @@
           + '<p class="dw-now-sub">첫 대운이 시작되기 전이에요. 이 시기는 월주의 기운으로 봐요.</p>';
       }
       html += '<p class="dw-meta">' + dw.reason + ' · 대운수 ' + dw.daeunsu + '세 (출생~' + dw.jieqi.name + ' ' + dw.days.toFixed(1) + '일 ÷ 3 = ' + dw.exactYears.toFixed(1) + '년)</p>';
+      html += '<p class="dw-age-note">※ 대운 나이 (올해 연도 기준 · 만나이 ±1) — 해(year) 기준</p>';
       html += '</article></section>';
     }
 
@@ -1063,16 +1064,16 @@
       + "</div>";
 
     html += '<div class="pay-grid">'
-      + '<article class="card pay-mini pay-mini-wide" data-pay-card="daewoon1000"><div class="pay-mini-head"><span class="pay-mini-badge">NEW</span><h3>내 10년 대운 풀이</h3></div><p>지금 대운 · 다음 전환 나이 · 10년마다 바뀌는 대운 타임라인</p><p class="pay-mini-price">1,000<span>원</span></p><button type="button" class="btn-outline" data-product="daewoon1000">1,000원으로 열기</button></article>'
-      + '<article class="card pay-mini" data-pay-card="love1000"><h3>연애·결혼 집중 풀이</h3><p>내 연애 패턴 · 2027 이상형 · 만남 경로</p><p class="pay-mini-price">1,000<span>원</span></p><button type="button" class="btn-outline" data-product="love1000">1,000원으로 열기</button></article>'
-      + '<article class="card pay-mini" data-pay-card="couple1000"><h3>2인 궁합 정밀 리포트</h3><p>두 사람 오행·일주 합충 · 궁합 점수</p><p class="pay-mini-price">1,000<span>원</span></p><button type="button" class="btn-outline" data-product="couple1000">1,000원으로 열기</button></article>'
+      + '<article class="card pay-mini pay-mini-wide" data-pay-card="daewoon1000"><div class="pay-mini-head"><span class="pay-mini-badge">NEW</span><h3>내 10년 대운 풀이</h3></div><p class="pay-mini-desc">지금 대운 · 다음 전환 나이<br>10년마다 바뀌는 대운 타임라인</p><p class="pay-mini-price">1,000<span>원</span></p><button type="button" class="cta-buy" data-product="daewoon1000">1,000원으로 열기</button></article>'
+      + '<article class="card pay-mini" data-pay-card="love1000"><h3>연애·결혼 집중 풀이</h3><p class="pay-mini-desc">내 연애 패턴<br>2027 이상형 · 만남 경로</p><p class="pay-mini-price">1,000<span>원</span></p><button type="button" class="cta-buy" data-product="love1000">1,000원으로 열기</button></article>'
+      + '<article class="card pay-mini" data-pay-card="couple1000"><h3>2인 궁합 정밀 리포트</h3><p class="pay-mini-desc">두 사람 오행·일주 합충<br>궁합 점수</p><p class="pay-mini-price">1,000<span>원</span></p><button type="button" class="cta-buy" data-product="couple1000">1,000원으로 열기</button></article>'
       + "</div>";
 
     html += '<div class="card bundle-card" data-pay-card="bundle2900">'
       + '<div class="bundle-head"><span class="pay-badge">전체 패키지</span><span class="bundle-save">4종 4,000원 → 2,900원</span></div>'
       + '<h3>신년운세 + 대운 + 연애·결혼 + 2인 궁합</h3>'
       + '<p>네 가지 리포트를 한 번에 — 1,000원씩 따로 열면 4,000원, 전체 패키지는 2,900원이에요.</p>'
-      + '<button type="button" class="btn-outline" data-product="bundle2900">2,900원으로 열기</button>'
+      + '<button type="button" class="cta-buy cta-buy-bundle" data-product="bundle2900">2,900원으로 열기</button>'
       + "</div>";
     html += "</section>";
 
