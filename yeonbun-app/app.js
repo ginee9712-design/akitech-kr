@@ -880,9 +880,9 @@
       + "</article>";
     html += "</section>";
 
-    /* ===== 2027 정미년 핵심 4가지 ===== */
+    /* ===== 2027년, 핵심만 딱 4가지 ===== */
     html += '<section class="sec" aria-label="2027 정미년 핵심">';
-    html += '<h2 class="sec-title">2027 정미년 핵심 4가지 <span class="sec-sub">붉은 양의 해 · 정미(丁未)</span></h2>';
+    html += '<h2 class="sec-title">2027년, 핵심만 딱 4가지 <span class="sec-sub">붉은 양의 해 · 정미(丁未)</span></h2>';
     html += '<div class="luck-grid">';
 
     html += '<article class="card luck-card"><div class="luck-icon" aria-hidden="true">💘</div><h3>① 연애·결혼운</h3>'
@@ -930,11 +930,11 @@
 
     /* ===== 공유 ===== */
     html += '<section class="sec share-sec" aria-label="공유하기">'
-      + '<h2 class="sec-title">결과 공유하기</h2>'
-      + '<p class="share-sub">내 일주 카드를 이미지로 저장하거나, 링크를 복사해 친구에게 보여주세요.</p>'
+      + '<h2 class="sec-title">친구한테 자랑하기</h2>'
+      + '<p class="share-sub">내 일주 카드 저장하거나 링크 복사해서 바로 보내기.</p>'
       + '<div class="share-row">'
-      + '<button type="button" class="btn-share" id="btn-save-card">🖼 결과 카드 저장 (PNG)</button>'
-      + '<button type="button" class="btn-share" id="btn-copy-link">🔗 링크 복사</button>'
+      + '<button type="button" class="btn-share" id="btn-save-card">결과 카드 저장</button>'
+      + '<button type="button" class="btn-share" id="btn-copy-link">링크 복사</button>'
       + "</div></section>";
 
     $("result-body").innerHTML = html;
