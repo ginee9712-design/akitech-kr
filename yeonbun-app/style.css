@@ -1,4 +1,4 @@
-/* 연분 사주 v5 (마스코트·말풍선 제거) — v4 기반 — 밝은 크림·연분홍 + 코랄 핑크, 포스텔러식 귀여운 톤 */
+/* 천원복채 v5 — 밝은 크림·복채 핑크 톤 */
 :root{
   --bg:#FFF7F3; --bg2:#FFE9EE; --card:#FFFFFF;
   --ink:#3A2A32; --ink-soft:#5C4750; --muted:#9A7E88;
@@ -136,7 +136,7 @@ select:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(
 .luck-foot{font-size:12.5px!important;color:var(--muted)!important;margin:0!important;padding-top:9px;border-top:2px dashed var(--pink-line);line-height:1.58!important}
 .luck-foot.warn{color:#D95F33!important}
 
-/* 990원 잠금 */
+/* 1,000원 천원복채 리포트 */
 .pay-card{position:relative;margin:0 0 13px;padding:21px 19px 18px;border:2px solid var(--pink);border-radius:28px;background:linear-gradient(165deg,#fff,#FFE9EE);overflow:hidden;box-shadow:0 16px 36px rgba(242,61,99,.2)}
 .pay-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
 .pay-badge{font-size:12px;font-weight:900;color:#fff;background:var(--pink);border-radius:999px;padding:5px 12px}
@@ -220,3 +220,34 @@ select:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(
 .card-h{box-shadow:inset 0 -10px 0 var(--pink-soft);display:inline-block;padding:0 3px}
 .pay-card::after{content:"";position:absolute;top:14px;right:16px;width:26px;height:26px;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 21s-8-5.3-8-11a4.6 4.6 0 0 1 8-3.1A4.6 4.6 0 0 1 20 10c0 5.7-8 11-8 11z' fill='%23FF5C7A'/></svg>") center/contain no-repeat;transform:rotate(10deg);opacity:.9}
 .ilju-tag{box-shadow:inset 0 -11px 0 #FFD9E2;display:inline-block;padding:0 3px}
+
+
+/* ===== 천원복채: 10년 대운 무료 카드 ===== */
+.dw-free{padding:18px 17px 15px;background:linear-gradient(165deg,#fff,#FFF3E6 70%,#FFE9EE);border:1.5px solid var(--pink-line)}
+.dw-eyebrow{margin:0 0 5px;font-size:12px;font-weight:900;color:var(--pink-deep);letter-spacing:.01em}
+.dw-now{margin:0 0 8px;font-size:24px;font-weight:900;color:var(--ink);letter-spacing:-.03em;line-height:1.25}
+.dw-now em{font-style:normal;color:var(--pink-deep);background:var(--pink-soft);border-radius:10px;padding:1px 8px}
+.dw-now small{display:inline-block;font-size:12.5px;font-weight:700;color:var(--muted);margin-left:4px;letter-spacing:0}
+.dw-now-sub{margin:0 0 10px;font-size:14px;color:var(--ink-soft);line-height:1.65}
+.dw-next{margin:0 0 8px;padding:10px 12px;border-radius:14px;background:#fff;border:1.5px dashed var(--pink-line);font-size:13.5px;font-weight:700;color:var(--ink-soft);line-height:1.5}
+.dw-next b{color:var(--pink-deep)}
+.dw-meta{margin:0;padding-top:9px;border-top:2px dashed var(--pink-line);font-size:11.5px;color:var(--muted);line-height:1.55}
+
+/* ===== 천원복채: 1,000원 리포트 4종 ===== */
+.pay-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin:0 0 12px}
+.pay-mini{margin:0;padding:15px 14px 13px;display:flex;flex-direction:column;min-width:0}
+.pay-mini-wide{grid-column:1/-1;background:linear-gradient(165deg,#fff,#FFF1E4 75%,#FFE9EE);border:1.5px solid var(--pink)}
+.pay-mini-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.pay-mini-badge{display:inline-block;font-size:10.5px;font-weight:900;color:#fff;background:var(--pink-deep);border-radius:999px;padding:3px 8px;transform:rotate(-2deg)}
+.pay-mini h3{margin:0 0 6px;font-size:15.5px;font-weight:900;color:var(--ink);line-height:1.35;letter-spacing:-.02em}
+.pay-mini p{margin:0 0 9px;font-size:12.5px;color:var(--muted);line-height:1.5}
+.pay-mini-price{margin-top:auto!important;font-size:22px;font-weight:900;color:var(--pink-deep)!important;line-height:1.1}
+.pay-mini-price span{font-size:13px;font-weight:800;margin-left:1px}
+.bundle-card{margin:0 0 6px;padding:16px 16px 14px;background:linear-gradient(160deg,#2A1A13,#3A2418);border:0;color:#F8E9D6;box-shadow:0 14px 30px rgba(42,26,19,.28)}
+.bundle-card h3{margin:6px 0 6px;font-size:16.5px;font-weight:900;color:#FFE2A8;letter-spacing:-.02em;line-height:1.4}
+.bundle-card p{margin:0 0 11px;font-size:12.8px;line-height:1.6;color:#E8D6BE}
+.bundle-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.bundle-save{font-size:12px;font-weight:900;color:#FFE2A8;background:rgba(255,226,168,.16);border-radius:999px;padding:4px 10px}
+.bundle-card .btn-outline{background:#FFE2A8;border-color:#FFE2A8;color:#2A1A13;margin-top:0}
+
+.pay-card .pay-lock{margin-right:26px}

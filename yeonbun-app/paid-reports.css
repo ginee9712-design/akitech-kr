@@ -1,0 +1,216 @@
+/* ============================================================
+   천원복채 — 복채 리포트 스타일 (v5 토큰 위에 얹는 확장)
+   · 1,000원 4종: 신년운세 / 내 10년 대운 / 연애·결혼 / 2인 궁합 · 전체 패키지 2,900원
+   · 기존 style.css(v5)의 :root 변수(--pink, --ink, --pink-soft …)를 그대로 사용
+   ============================================================ */
+
+/* ---------- 오버레이 리포트 화면 ---------- */
+.rp-screen{position:fixed;inset:0;z-index:60;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  background:
+    radial-gradient(90% 340px at 85% -60px,#FFD9E2 0%,rgba(255,217,226,0) 70%),
+    radial-gradient(80% 300px at 0% 220px,#FFEAD9 0%,rgba(255,234,217,0) 70%),
+    linear-gradient(180deg,#FFF9F5 0%,#FFE9EE 130%);}
+.rp-screen[hidden]{display:none!important}
+.rp-topbar{position:sticky;top:0;z-index:8;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;
+  background:rgba(255,247,243,.93);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--pink-line)}
+.rp-close-btn{flex:0 0 auto}
+.rp-topbar-t{font-size:15px;font-weight:900;letter-spacing:-.02em;color:var(--pink);white-space:nowrap}
+.rp-topbar-badge{flex:0 0 auto;font-size:11px;font-weight:900;color:#fff;background:var(--pink);border-radius:999px;padding:5px 10px;white-space:nowrap}
+.rp-page{max-width:520px;margin:0 auto;padding:14px 16px 70px}
+
+/* ---------- 히어로 ---------- */
+.rp-hero{position:relative;overflow:hidden;background:linear-gradient(160deg,#fff,#FFE6EC 60%,#FFDDE7);
+  border:1.5px solid var(--pink-line);border-radius:28px;padding:22px 18px 18px;margin:0 0 12px;box-shadow:0 14px 34px rgba(242,61,99,.18)}
+.rp-hero::after{content:"";position:absolute;right:-34px;top:-34px;width:120px;height:120px;border-radius:50%;background:rgba(255,92,122,.12)}
+.rp-hero.is-sample{background:linear-gradient(160deg,#fff,#FFF1E4 60%,#FFE6EC)}
+.rp-ribbon{display:inline-block;font-size:11.5px;font-weight:900;color:var(--pink-deep);background:#fff;border:1.5px dashed var(--pink);border-radius:999px;padding:4px 11px;margin-bottom:10px;transform:rotate(-1.5deg)}
+.rp-ribbon-paid{background:var(--pink);color:#fff;border-style:solid}
+.rp-hero-eyebrow{margin:0 0 6px;font-size:12.5px;font-weight:800;color:var(--pink-deep);letter-spacing:.02em}
+.rp-hero-title{margin:0 0 8px;font-size:30px;line-height:1.16;font-weight:900;letter-spacing:-.035em;color:var(--ink)}
+.rp-hero-sub{margin:0 0 12px;font-size:14px;color:var(--ink-soft);line-height:1.55;font-weight:600}
+.rp-hero-who{margin:0 0 12px;font-size:13px;color:var(--muted);font-weight:700}
+.rp-pair{display:flex;align-items:stretch;gap:8px;margin-top:6px;position:relative;z-index:1}
+.rp-pair-p{flex:1;background:#fff;border:1.5px solid var(--pink-line);border-radius:16px;padding:10px 11px;min-width:0}
+.rp-pair-p span{display:inline-block;font-size:11px;font-weight:900;color:#fff;background:var(--pink);border-radius:8px;padding:1px 7px;margin-bottom:4px}
+.rp-pair-p b{display:block;font-size:13.5px;color:var(--ink);line-height:1.35}
+.rp-pair-p small{display:block;font-size:11.5px;color:var(--muted);margin-top:2px}
+.rp-pair-x{align-self:center;font-size:18px;font-weight:900;color:var(--pink)}
+
+.rp-sample-note{margin:0 0 12px;padding:10px 13px;background:#FFF1E4;border:1.5px dashed #FFC9A8;border-radius:16px;font-size:12.5px;line-height:1.55;color:var(--ink-soft)}
+.rp-sample-note b{color:var(--pink-deep)}
+
+/* ---------- 섹션 ---------- */
+.rp-sec{margin:0 0 22px}
+.rp-sec-head{display:flex;gap:10px;align-items:flex-start;margin:0 2px 12px}
+.rp-sec-no{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-width:38px;height:38px;padding:0 6px;border-radius:14px;
+  background:var(--pink);color:#fff;font-size:15px;font-weight:900;letter-spacing:-.02em;transform:rotate(-2deg);box-shadow:3px 3px 0 var(--pink-soft)}
+.rp-sec-ht{flex:1;min-width:0}
+.rp-sec-t{margin:0;font-size:20px;font-weight:900;letter-spacing:-.03em;color:var(--ink);line-height:1.32}
+.rp-sec-sub{margin:3px 0 0;font-size:12.5px;color:var(--muted);line-height:1.5}
+.rp-unlock{display:inline-block;margin-top:6px;font-size:11px;font-weight:900;color:#fff;background:var(--pink-deep);border-radius:999px;padding:4px 10px}
+
+.rp-card{background:#fff;border:1px solid var(--pink-line);border-radius:22px;padding:16px 16px 14px;margin:0 0 12px;box-shadow:var(--shadow)}
+.rp-change{background:linear-gradient(165deg,#fff,#FFEFF2)}
+.rp-h3{margin:0 0 8px;font-size:16px;font-weight:900;color:var(--ink);letter-spacing:-.02em;line-height:1.42}
+.rp-p{margin:0 0 10px;font-size:14.5px;color:var(--ink-soft);line-height:1.72}
+.rp-p:last-child{margin-bottom:0}
+.rp-p b{color:var(--ink)}
+.rp-lead{margin:0 4px 12px;font-size:14.5px;color:var(--ink-soft);line-height:1.65}
+.rp-lead b{color:var(--pink-deep)}
+.rp-quote{margin:2px 0 12px;padding:12px 14px;border-left:4px solid var(--pink);background:var(--pink-soft);border-radius:0 16px 16px 0;font-size:14px;font-weight:700;color:var(--ink);line-height:1.62}
+.rp-fact{margin:10px 0 0;font-size:12.5px;color:var(--ink);background:var(--cream);border-radius:14px;padding:10px 12px;line-height:1.58}
+.rp-bullets{margin:0;padding:0 0 0 18px;font-size:13.5px;color:var(--ink-soft);line-height:1.65;display:grid;gap:5px}
+.rp-bullets li::marker{color:var(--pink)}
+.rp-act{margin:10px 0 0;font-size:13.5px;font-weight:800;color:var(--pink-deep);line-height:1.6}
+.rp-tiny{margin:8px 2px 0;font-size:11.5px;color:var(--muted);line-height:1.55}
+
+/* ---------- 1분 요약 ---------- */
+.rp-sum-grid{display:grid;gap:8px}
+.rp-sum{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 10px;background:#fff;border:1.5px solid var(--pink-line);border-radius:16px;padding:10px 13px;box-shadow:var(--shadow)}
+.rp-sum span{font-size:12px;font-weight:800;color:var(--muted);grid-column:1/2}
+.rp-sum b{font-size:14.5px;font-weight:900;color:var(--ink);grid-column:1/2;line-height:1.4}
+.rp-sum small{grid-column:2/3;grid-row:1/3;font-size:11px;color:var(--pink-deep);font-weight:700;text-align:right;max-width:132px;line-height:1.4}
+
+/* ---------- 12개월 타임라인 ---------- */
+.rp-timeline{display:grid;gap:8px}
+.rp-mo{display:flex;gap:10px;background:#fff;border:1.5px solid var(--pink-line);border-radius:18px;padding:11px 12px}
+.rp-mo-m{flex:0 0 54px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;border-radius:12px;padding:6px 2px;background:var(--bg2);color:var(--ink-soft);text-align:center}
+.rp-mo-m b{font-size:17px;font-weight:900;line-height:1.1;color:var(--ink)}
+.rp-mo-m span{font-size:11px;font-weight:800}
+.rp-mo-m small{font-size:9.5px;color:var(--muted);margin-top:2px;line-height:1.2}
+.rp-mo-c{flex:1;min-width:0}
+.rp-mo-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:3px}
+.rp-tag{display:inline-block;font-size:10.5px;font-weight:900;border-radius:999px;padding:3px 8px;line-height:1.3}
+.rp-tag.top{background:var(--pink);color:#fff}
+.rp-tag.good{background:#E6F6EB;color:#2E8B4F}
+.rp-tag.warn{background:#FFEBDD;color:#D95F33}
+.rp-tag.calm{background:var(--bg2);color:var(--ink-soft)}
+.rp-mo-gz{font-size:10.5px;color:var(--muted);font-weight:700}
+.rp-mo-t{margin:0;font-size:12.5px;line-height:1.6;color:var(--ink-soft)}
+.rp-mo.is-top{border-color:var(--pink);background:linear-gradient(160deg,#fff,#FFE9EE);box-shadow:0 8px 20px rgba(255,92,122,.16)}
+.rp-mo.is-top .rp-mo-m{background:var(--pink);color:#fff}
+.rp-mo.is-top .rp-mo-m b{color:#fff}
+.rp-mo.is-top .rp-mo-m small{color:#FFE1E8}
+.rp-mo.is-warn{border-color:#FFC9A8;background:#FFF7F1}
+.rp-mo.is-warn .rp-mo-m{background:#FFB38F;color:#fff}
+.rp-mo.is-warn .rp-mo-m b{color:#fff}
+.rp-mo.is-warn .rp-mo-m small{color:#FFF1E4}
+
+/* ---------- TOP / 조심 / 경로 카드 ---------- */
+.rp-top-card,.rp-warn-card,.rp-route-card{background:#fff;border:1.5px solid var(--pink-line);border-radius:20px;padding:14px 14px 12px;margin:0 0 11px;box-shadow:var(--shadow)}
+.rp-top-card{border-color:var(--pink);background:linear-gradient(165deg,#fff,#FFEEF2)}
+.rp-top-head,.rp-warn-head{display:flex;align-items:flex-start;gap:9px;margin-bottom:8px}
+.rp-rank{flex:0 0 auto;font-size:11px;font-weight:900;color:#fff;background:var(--pink);border-radius:10px;padding:5px 8px;transform:rotate(-2deg);white-space:nowrap}
+.rp-top-m{display:block;font-size:15.5px;font-weight:900;color:var(--ink);line-height:1.35}
+.rp-top-gz{display:block;font-size:11.5px;color:var(--muted);margin-top:2px;line-height:1.45;font-weight:600}
+.rp-warn-card{border-color:#FFC9A8;background:#FFF8F2}
+.rp-warn-badge{flex:0 0 auto;font-size:11px;font-weight:900;color:#fff;background:#FF8A66;border-radius:10px;padding:5px 8px;white-space:nowrap}
+.rp-fix{margin-top:8px;background:#fff;border:1.5px dashed #FFC9A8;border-radius:14px;padding:10px 12px}
+.rp-fix>b{display:block;font-size:12.5px;color:#D95F33;margin-bottom:4px}
+.rp-warn-mini{background:#FFF8F2;border:1.5px solid #FFC9A8;border-radius:16px;padding:11px 13px;margin:0 0 9px;font-size:13px;color:var(--ink-soft);line-height:1.55}
+.rp-warn-mini b{display:block;font-size:14px;color:var(--ink);margin-bottom:2px}
+.rp-warn-mini span{display:block;margin-bottom:5px;font-size:12.5px}
+
+.rp-note-box{background:#F4FBF6;border:1.5px solid #BFE6CB;border-radius:16px;padding:11px 13px;margin:0 0 10px}
+.rp-note-box b{display:block;font-size:13px;color:#2E8B4F;margin-bottom:2px}
+.rp-note-box p{margin:0;font-size:12.5px;line-height:1.6;color:var(--ink-soft)}
+
+/* ---------- 결정 시기 ---------- */
+.rp-decide-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.rp-decide-list li{font-size:13.5px;line-height:1.62;color:var(--ink-soft);border-radius:14px;padding:10px 12px}
+.rp-decide-list li.ok{background:#EAF7EE}
+.rp-decide-list li.hold{background:#FFF0EA}
+.rp-decide-list b{color:var(--ink)}
+
+/* ---------- 한 줄 처방 ---------- */
+.rp-rx{margin:0 0 10px;padding:18px 17px;border-radius:24px;background:linear-gradient(150deg,var(--pink),var(--pink-deep));color:#fff;box-shadow:0 14px 30px rgba(242,61,99,.32)}
+.rp-rx-tag{display:block;font-size:11.5px;font-weight:800;opacity:.92;margin-bottom:6px;letter-spacing:.02em}
+.rp-rx b{display:block;font-size:17px;line-height:1.55;font-weight:900;letter-spacing:-.02em;word-break:keep-all}
+
+/* ---------- 3단 콤보 · 상황별 · 스크립트 ---------- */
+.rp-steps{display:grid;gap:8px;margin:0 0 10px}
+.rp-step{background:#fff;border:1.5px solid var(--pink-line);border-radius:18px;padding:12px 14px}
+.rp-step-no{display:inline-block;font-size:11px;font-weight:900;color:var(--pink-deep);background:var(--pink-soft);border-radius:999px;padding:3px 9px;margin-bottom:6px}
+.rp-step p{margin:0;font-size:13.5px;line-height:1.65;color:var(--ink-soft)}
+.rp-signal-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.rp-script{margin-top:12px;background:var(--cream);border-radius:16px;padding:12px 14px;font-size:13px;line-height:1.6;color:var(--ink)}
+.rp-script b{display:block;margin-bottom:4px;color:var(--pink-deep)}
+.rp-script ol{margin:0;padding-left:18px;display:grid;gap:2px}
+
+/* ---------- 두 사람 카드 / 미니 카드 ---------- */
+.rp-two-cards{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:0 0 12px}
+.rp-mini{background:#fff;border:1.5px solid var(--pink-line);border-radius:18px;padding:12px 12px 10px;min-width:0;box-shadow:var(--shadow)}
+.rp-mini>span{display:inline-block;font-size:10.5px;font-weight:900;color:var(--pink-deep);background:var(--pink-soft);border-radius:999px;padding:3px 8px;margin-bottom:6px}
+.rp-mini>b{display:block;font-size:15px;font-weight:900;color:var(--ink);line-height:1.3;margin-bottom:5px}
+.rp-mini p{margin:0 0 5px;font-size:11.8px;line-height:1.55;color:var(--ink-soft)}
+.rp-mini-elems{color:var(--muted)!important;font-size:11px!important}
+.rp-mini-hi{margin:6px 0 0!important;font-size:11px!important;font-weight:800;color:var(--pink-deep)!important;background:var(--pink-soft);border-radius:10px;padding:5px 7px;line-height:1.4!important}
+
+/* ---------- 궁합 점수 ---------- */
+.rp-score-card{padding:16px 15px;margin:0 0 12px}
+.rp-score{display:flex;align-items:center;gap:14px}
+.rp-score-ring{flex:0 0 auto;width:102px;height:102px;border-radius:50%;background:conic-gradient(var(--pink) calc(var(--p, 50) * 1%), #FFE1E8 0);display:flex;align-items:center;justify-content:center}
+.rp-score-in{width:82px;height:82px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 2px 8px rgba(255,92,122,.12)}
+.rp-score-in b{font-size:32px;font-weight:900;color:var(--pink-deep);letter-spacing:-.04em;line-height:1}
+.rp-score-in span{font-size:12px;font-weight:800;color:var(--pink-deep);margin-left:2px}
+.rp-score-txt{flex:1;min-width:0}
+.rp-grade{display:inline-block;font-size:14px;font-weight:900;color:var(--ink);line-height:1.35;margin-bottom:4px}
+.rp-score-txt p{margin:0 0 8px;font-size:12.5px;color:var(--ink-soft);line-height:1.5}
+.rp-score-tags{display:flex;flex-wrap:wrap;gap:5px}
+.rp-score-tags .chip{font-size:10.5px;padding:4px 8px}
+
+/* ---------- 두 사람 입력 (궁합 프리뷰 UI) ---------- */
+.rp-couple-form .rp-person{margin:0 0 10px;background:var(--bg2);border-radius:16px;padding:10px 11px}
+.rp-person-tag{margin-bottom:6px}
+.rp-person-tag b{font-size:12px;font-weight:900;color:var(--pink-deep)}
+.rp-date-row{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:6px;margin-bottom:6px}
+.rp-opt-row{display:grid;grid-template-columns:1.5fr 1fr;gap:6px}
+.rp-couple-form select{height:42px;font-size:13.5px;border-radius:12px;padding:0 8px;padding-right:24px;background-position:right 8px center;background-size:10px 7px;font-weight:700}
+.rp-couple-go{min-height:50px;font-size:15.5px;margin-top:2px}
+.rp-error{margin:8px 0 0;font-size:12.5px;color:#D95F33;font-weight:700}
+
+/* ---------- 무료 결과 화면에 붙는 '샘플 보기' 버튼 ---------- */
+.rp-sample-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:100%;min-height:48px;margin:0 0 9px;
+  border:1.8px dashed var(--pink);border-radius:999px;background:#fff;color:var(--pink-deep);font-family:inherit;font-size:14px;font-weight:900;cursor:pointer;padding:6px 12px;line-height:1.3}
+.rp-sample-btn small{font-size:10.5px;font-weight:700;color:var(--muted)}
+.rp-sample-btn-sm{min-height:36px;font-size:12px;margin:0 0 6px;padding:5px 8px;border-width:1.5px}
+.rp-sample-btn:active{transform:translateY(1px)}
+
+/* ---------- 궁합 싸움포인트 · 규칙 ---------- */
+.rp-fight li{margin-bottom:2px}
+.rp-rules ol{margin:0;padding-left:19px;font-size:13.5px;color:var(--ink-soft);line-height:1.65;display:grid;gap:5px}
+.rp-rules li::marker{color:var(--pink);font-weight:900}
+
+/* ---------- 푸터 ---------- */
+.rp-foot{margin:18px 4px 0;padding:16px 0 6px;border-top:1.5px dashed var(--pink-line);font-size:11.5px;color:var(--muted);line-height:1.65}
+.rp-foot p{margin:0 0 6px}
+.rp-foot b{color:var(--ink-soft)}
+
+@media(min-width:720px){.rp-page{max-width:560px}}
+
+
+/* ---------- 1,000원 내 10년 대운 풀이 ---------- */
+.rp-dw-list{display:grid;gap:8px;margin:0 0 8px}
+.rp-dw-row{display:flex;gap:10px;background:#fff;border:1.5px solid var(--pink-line);border-radius:18px;padding:11px 12px}
+.rp-dw-age{flex:0 0 58px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:12px;padding:6px 2px;background:var(--bg2);color:var(--ink-soft);text-align:center}
+.rp-dw-age b{font-size:16px;font-weight:900;line-height:1.1;color:var(--ink)}
+.rp-dw-age small{font-size:9.5px;color:var(--muted);margin-top:3px;line-height:1.2}
+.rp-dw-body{flex:1;min-width:0}
+.rp-dw-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:3px}
+.rp-dw-gz{font-size:17px;font-weight:900;color:var(--ink);letter-spacing:-.02em;line-height:1.2}
+.rp-dw-gz small{font-size:12px;font-weight:700;color:var(--muted);margin-left:2px}
+.rp-dw-tg{margin:0 0 2px;font-size:12px;color:var(--pink-deep);font-weight:800;line-height:1.45}
+.rp-dw-line{margin:0;font-size:12.5px;color:var(--ink-soft);line-height:1.55}
+.rp-dw-row.is-current{border-color:var(--pink);background:linear-gradient(160deg,#fff,#FFE9EE);box-shadow:0 8px 20px rgba(255,92,122,.16)}
+.rp-dw-row.is-current .rp-dw-age{background:var(--pink);color:#fff}
+.rp-dw-row.is-current .rp-dw-age b{color:#fff}
+.rp-dw-row.is-current .rp-dw-age small{color:#FFE1E8}
+.rp-dw-row.is-next{border-color:#FFC9A8;background:#FFF7F1}
+.rp-dw-row.is-next .rp-dw-age{background:#FFB38F;color:#fff}
+.rp-dw-row.is-next .rp-dw-age b{color:#fff}
+.rp-dw-row.is-next .rp-dw-age small{color:#FFF1E4}
+.rp-dw-nowhead{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.rp-dw-nowgz{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-width:68px;height:68px;border-radius:20px;background:linear-gradient(150deg,var(--pink),var(--pink-deep));color:#fff;font-size:24px;font-weight:900;letter-spacing:-.03em;box-shadow:0 10px 22px rgba(242,61,99,.3)}
+.rp-dw-nowhead b{display:block;font-size:16px;font-weight:900;color:var(--ink);line-height:1.35}
+.rp-dw-nowhead small{display:block;font-size:12px;color:var(--muted);margin-top:3px;font-weight:600}
+@media(min-width:720px){.rp-dw-list{grid-template-columns:1fr 1fr}}

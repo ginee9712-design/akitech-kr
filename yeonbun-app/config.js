@@ -1,5 +1,5 @@
 /* ============================================================
-   연분 사주 v1 — 배포·결제 설정 파일 (외부 의존성 없음)
+   천원복채 — 배포·결제 설정 파일 (외부 의존성 없음)
    ------------------------------------------------------------
    실결제를 여는 방법 (10초):
      1) 아래 portone.storeId · portone.channelKey 에
@@ -15,6 +15,11 @@ window.YEONBUN_CONFIG = {
   /* "preview" = 결제 준비 중(기본) | "test" = 테스트 키 | "live" = 실결제 */
   mode: "preview",
 
+  brand: {
+    name: "천원복채",
+    tagline: "복채 천 원 · 사주 한 판"
+  },
+
   portone: {
     /* ↓↓↓ 실결제 키를 넣는 곳 (여기만 바꾸면 됨) ↓↓↓ */
     storeId: "",          // 예: "store-xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
@@ -29,35 +34,55 @@ window.YEONBUN_CONFIG = {
   },
 
   products: {
-    /* 메인 상품 — 990원 오픈 특가 */
-    full990: {
-      id: "yeonbun-2027-full",
-      price: 990,
+    /* 대표 상품 — 2027 정미년 신년운세 풀버전 (복채 1,000원) */
+    full1000: {
+      id: "chunwon-2027-full",
+      price: 1000,
       currency: "CURRENCY_KRW",
       payMethod: "CARD",
-      label: "2027 정미년 신년운세 풀버전",
-      orderName: "2027 정미년 연분 사주 신년운세 풀버전 (자동 생성 운세 콘텐츠)",
-      badge: "오픈 특가"
+      label: "2027 정미년 신년운세",
+      orderName: "천원복채 2027 정미년 신년운세 (자동 생성 운세 콘텐츠)",
+      badge: "대표 리포트"
     },
-    /* 보조 업셀 1 */
-    love4900: {
-      id: "yeonbun-2027-love",
-      price: 4900,
+    /* NEW — 내 10년 대운 풀이 (복채 1,000원) */
+    daewoon1000: {
+      id: "chunwon-2027-daewoon",
+      price: 1000,
+      currency: "CURRENCY_KRW",
+      payMethod: "CARD",
+      label: "내 10년 대운 풀이",
+      orderName: "천원복채 내 10년 대운 풀이 (자동 생성 운세 콘텐츠)",
+      badge: "NEW"
+    },
+    /* 연애·결혼 집중 풀이 (복채 1,000원) */
+    love1000: {
+      id: "chunwon-2027-love",
+      price: 1000,
       currency: "CURRENCY_KRW",
       payMethod: "CARD",
       label: "연애·결혼 집중 풀이",
-      orderName: "연분 사주 2027 연애·결혼 집중 풀이 (자동 생성 운세 콘텐츠)",
-      badge: "업셀"
+      orderName: "천원복채 2027 연애·결혼 집중 풀이 (자동 생성 운세 콘텐츠)",
+      badge: "연애·결혼"
     },
-    /* 보조 업셀 2 */
-    couple7900: {
-      id: "yeonbun-2027-couple",
-      price: 7900,
+    /* 2인 궁합 정밀 리포트 (복채 1,000원) */
+    couple1000: {
+      id: "chunwon-2027-couple",
+      price: 1000,
       currency: "CURRENCY_KRW",
       payMethod: "CARD",
       label: "2인 궁합 정밀 리포트",
-      orderName: "연분 사주 2인 궁합 정밀 리포트 (자동 생성 운세 콘텐츠)",
-      badge: "업셀"
+      orderName: "천원복채 2인 궁합 정밀 리포트 (자동 생성 운세 콘텐츠)",
+      badge: "궁합"
+    },
+    /* 전체 패키지 — 4종 묶음 (앵커 상품) */
+    bundle2900: {
+      id: "chunwon-2027-bundle",
+      price: 2900,
+      currency: "CURRENCY_KRW",
+      payMethod: "CARD",
+      label: "전체 패키지 (신년운세+대운+연애·결혼+궁합)",
+      orderName: "천원복채 전체 패키지 4종 (자동 생성 운세 콘텐츠)",
+      badge: "전체 패키지"
     }
   },
 
@@ -66,7 +91,7 @@ window.YEONBUN_CONFIG = {
        확정값을 그대로 옮겼습니다. 변경이 필요하면 여기서만 고치세요.
      · telecomSalesNumber(통신판매업 신고번호)는 아직 확정 전이라 비어 있습니다.
        비어 있으면 앱 푸터에 "통신판매업 신고번호: 준비 중"으로 표시됩니다.
-       990원 유료 판매를 열기 전에 전자상거래법상 표시 항목을 확인해 채우세요. */
+       1,000원 유료 판매를 열기 전에 전자상거래법상 표시 항목을 확인해 채우세요. */
   business: {
     name: "아키테크",
     ceo: "권지연",

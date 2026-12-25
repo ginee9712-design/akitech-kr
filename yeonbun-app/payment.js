@@ -1,5 +1,5 @@
 /* ============================================================
-   연분 사주 v1 — 결제 모듈 (포트원 V2 · PortOne.requestPayment)
+   천원복채 — 결제 모듈 (포트원 V2 · PortOne.requestPayment)
    ------------------------------------------------------------
    · 설정은 config.js(window.YEONBUN_CONFIG) 에서만 읽습니다.
    · mode: "preview" | "test" | "live"
@@ -15,13 +15,18 @@
   var cfg = window.YEONBUN_CONFIG || {};
   var sdkPromise = null;
 
+  /* 예전 상품 키 호환 (990·4,900·7,900 → 1,000원 4종) */
+  var PRODUCT_ALIAS = { full990: "full1000", love4900: "love1000", couple7900: "couple1000" };
+
   function getConfig() {
     return cfg;
   }
 
   function getProduct(productId) {
     var products = (cfg.products || {});
-    return products[productId] || null;
+    if (products[productId]) return products[productId];
+    var alias = PRODUCT_ALIAS[productId];
+    return (alias && products[alias]) ? products[alias] : null;
   }
 
   function status() {
@@ -34,7 +39,7 @@
         mode: mode,
         state: "preview",
         ready: false,
-        message: "결제 준비 중 — 포트원 실연동 키 입력 필요 (미리보기 모드)"
+        message: "결제 심사 진행 중 — 승인 완료 후 바로 열립니다"
       };
     }
     if (!hasKeys) {
@@ -42,7 +47,7 @@
         mode: mode,
         state: "missing_keys",
         ready: false,
-        message: "실결제 키 미입력 — config.js의 portone.storeId · channelKey를 채워 주세요"
+        message: "결제 심사 진행 중 — 승인 완료 후 바로 열립니다"
       };
     }
     if (mode !== "test" && mode !== "live") {
@@ -100,7 +105,7 @@
     } else {
       rand = Date.now().toString(36) + Math.random().toString(36).slice(2, 12);
     }
-    return "yb-" + String(productId).replace(/[^a-z0-9]/gi, "") + "-" + rand.slice(0, 24);
+    return "cw-" + String(productId).replace(/[^a-z0-9]/gi, "") + "-" + rand.slice(0, 24);
   }
 
   /* 결제 시도.

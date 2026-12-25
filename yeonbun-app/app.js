@@ -1,7 +1,8 @@
 /* ============================================================
-   연분 사주 v1 — app.js
+   천원복채 — app.js
    · 만세력 계산(연·월·일·시주 60갑자, 오행 분포, 십성, 천을귀인)
-   · 무료 결과 렌더 · 990원 프리뷰 · 결과 카드 PNG · 링크 복사
+   · 10년 대운 계산(순행·역행, 대운수, 대운 간지)
+   · 무료 결과 렌더 · 1,000원 리포트 4종 프리뷰 · 결과 카드 PNG · 링크 복사
    외부 라이브러리·유료 API 없음 (순수 바이너리 JS)
    ============================================================ */
 (function () {
@@ -202,6 +203,114 @@
     };
   }
 
+  /* ============================================================
+     2-B. 10년 대운 (순행·역행 · 대운수 · 대운 간지)
+     ------------------------------------------------------------
+     · 방향: 연간이 양(甲丙戊庚壬)이고 남성이거나, 음(乙丁己辛癸)이고 여성이면 순행
+             그 반대(양년 여성·음년 남성)면 역행. — 《삼명통회》 陽男陰女 順行 陰男陽女 逆行
+     · 대운수: 순행이면 출생 시각 → 다음 절입, 역행이면 직전 절입 → 출생 시각의
+               날수 ÷ 3 (3일 = 1년). 나머지는 반올림(1일 버림 · 2일 올림).
+     · 대운 간지: 월주에서 순행 +1칸 / 역행 -1칸씩 60갑자 순서로 10년마다.
+     · 절입 시각: 태양 황경 15°·30° 경계를 황경식으로 다시 풀어(이분법) 분 단위를 구함.
+     ============================================================ */
+  var JIEQI_NAMES = ["입춘", "경칩", "청명", "입하", "망종", "소서", "입추", "백로", "한로", "입동", "대설", "소한"];
+  var JIEQI_LON = [315, 345, 15, 45, 75, 105, 135, 165, 195, 225, 255, 285];
+  var MEAN_SUN_DEG_PER_DAY = 0.98564736;
+
+  function gzIndex(stem, branch) {
+    for (var i = 0; i < 60; i++) if (i % 10 === stem && i % 12 === branch) return i;
+    return 0;
+  }
+
+  /* 태양 황경이 targetLon을 지나는 순간(UT JD)을 이분법으로 구한다. */
+  function findJieqiJd(targetLon, jdGuess) {
+    function g(jd) { return mod360(sunLongitude(jd) - targetLon + 180) - 180; }
+    var lo = jdGuess - 3, hi = jdGuess + 3, tries = 0;
+    while (!(g(lo) < 0 && g(hi) > 0) && tries < 10) { lo -= 2; hi += 2; tries++; }
+    for (var it = 0; it < 70; it++) {
+      var mid = (lo + hi) / 2;
+      if (g(mid) < 0) lo = mid; else hi = mid;
+    }
+    return (lo + hi) / 2;
+  }
+
+  function jdToKstParts(jd) {
+    var jdK = jd + 9 / 24;                 // KST = UT+9
+    var jdn = Math.floor(jdK + 0.5);
+    var frac = jdK + 0.5 - jdn;
+    var dt = jdnToDate(jdn);
+    var hours = frac * 24;
+    var h = Math.floor(hours), mi = Math.round((hours - h) * 60);
+    if (mi === 60) { mi = 0; h++; }
+    if (h === 24) { h = 0; var nd = jdnToDate(jdn + 1); dt = nd; }
+    return { y: dt.y, m: dt.m, d: dt.d, h: h, mi: mi };
+  }
+
+  function calcDaewoon(res, nowYear) {
+    var P = res.pillars;
+    if (!P || !res.solar) return null;
+    var yStem = P.year.stem;
+    var yangYear = (yStem % 2) === 0;      // 갑·병·무·경·임 = 양간
+    var isMale = res.gender === "m";
+    var forward = (yangYear && isMale) || (!yangYear && !isMale);
+
+    var hs = (res.hourStart === null || res.hourStart === undefined || res.hourStart === "") ? null : Number(res.hourStart);
+    var repHour = 12;
+    if (hs !== null) repHour = (hs === 0) ? 0.5 : (hs === 23 ? 23.5 : hs + 0.5);
+    var jdB = jdFromKst(res.solar.y, res.solar.m, res.solar.d, repHour);
+    var lam = sunLongitude(jdB);
+    var k = Math.floor(mod360(lam - 315) / 30);          // 현재 월(절입 기준) 인덱스 0=인월…11=축월
+    var jqIdx = forward ? (k + 1) % 12 : k;              // 다음 절입(순행) / 직전 절입(역행)
+    var target = JIEQI_LON[jqIdx];
+    var deg = forward ? mod360(target - lam) : mod360(lam - target);
+    var est = deg / MEAN_SUN_DEG_PER_DAY;
+    var jdJq = findJieqiJd(target, forward ? jdB + est : jdB - est);
+    var days = Math.abs(jdJq - jdB);
+    var exactYears = days / 3;                           // 3일 = 1년
+    var daeunsu = Math.round(exactYears);                // 나머지 반올림 (1일 버림 · 2일 올림)
+    var jq = jdToKstParts(jdJq);
+
+    var mIdx = gzIndex(P.month.stem, P.month.branch);
+    var list = [];
+    for (var n = 0; n < 9; n++) {
+      var gi = mod(mIdx + (forward ? 1 : -1) * (n + 1), 60);
+      var st = gi % 10, br = gi % 12;
+      var startAge = daeunsu + n * 10;
+      list.push({
+        n: n, stem: st, branch: br, gz: gzName(st, br), gzHanja: gzHanja(st, br),
+        startAge: startAge, endAge: startAge + 9,
+        startYear: res.solar.y + startAge, endYear: res.solar.y + startAge + 9,
+        stemTG: tenGodIdx(res.an.dayStem, st),
+        branchTG: tenGodIdx(res.an.dayStem, BRANCH_MAIN_STEM[br]),
+        isCurrent: false
+      });
+    }
+    var nowY = nowYear || kstNow().y;
+    var ageNow = nowY - res.solar.y;
+    var curIdx = Math.floor((ageNow - daeunsu) / 10);
+    if (curIdx < 0) curIdx = -1;
+    if (curIdx > list.length - 1) curIdx = list.length - 1;
+    if (curIdx >= 0) list[curIdx].isCurrent = true;
+
+    return {
+      ok: true,
+      forward: forward,
+      yangYear: yangYear,
+      reason: (yangYear ? "양년(연간 " + STEMS[yStem] + ")" : "음년(연간 " + STEMS[yStem] + ")") + " · " + (isMale ? "남성" : "여성") + " → " + (forward ? "순행" : "역행"),
+      daeunsu: daeunsu,
+      exactYears: exactYears,
+      days: days,
+      jieqi: { idx: jqIdx, name: JIEQI_NAMES[jqIdx], solar: jq, text: jq.y + "." + (jq.m < 10 ? "0" : "") + jq.m + "." + (jq.d < 10 ? "0" : "") + jq.d + " " + (jq.h < 10 ? "0" : "") + jq.h + ":" + (jq.mi < 10 ? "0" : "") + jq.mi },
+      birthYear: res.solar.y,
+      nowYear: nowY,
+      ageNow: ageNow,
+      currentIndex: curIdx,
+      current: curIdx >= 0 ? list[curIdx] : null,
+      next: curIdx >= 0 ? (list[curIdx + 1] || null) : list[0],
+      list: list
+    };
+  }
+
   /* 십성 인덱스: 0 비견 1 겁재 2 식신 3 상관 4 편재 5 정재 6 편관 7 정관 8 편인 9 정인 */
   function tenGodIdx(dayStem, otherStem) {
     var de = STEM_ELEM[dayStem], oe = STEM_ELEM[otherStem];
@@ -283,13 +392,15 @@
       cheonulBranches: CHEONUL[dStem].slice()
     };
 
-    return {
+    var out = {
       ok: true,
       calendar: calendar, inputY: y, inputM: m, inputD: d, leap: !!leap,
       hourStart: hourRaw, gender: gender,
       solar: solar, lunar: lunar,
       pillars: P, an: analyze
     };
+    out.daewoon = calcDaewoon(out);
+    return out;
   }
 
   /* ============================================================
@@ -563,6 +674,13 @@
     gwan: "공식 일·업무가 몰리는 달 — 순서대로 하나씩만.",
     in: "배움이 깊어지는 달 — 자격·공부·휴식에 좋아요."
   };
+  var TG_GROUP_LINE = {
+    bi: "내 힘으로 밀고 나가는 기운 — 동료·친구와의 관계와 자존심이 커지는 10년",
+    sik: "표현·재능이 밖으로 나오는 기운 — 만들고 배우고 보여주는 일이 잘 붙는 10년",
+    jae: "돈과 현실이 움직이는 기운 — 수입·지출·약속이 구체적으로 굴러가는 10년",
+    gwan: "책임과 공식 자리가 붙는 기운 — 일·승진·계약·관계의 이름이 정해지는 10년",
+    in: "배움과 보호가 들어오는 기운 — 자격·문서·휴식과 내편이 생기는 10년"
+  };
   function tgGroup(tg) {
     if (tg === 0 || tg === 1) return "bi";
     if (tg === 2 || tg === 3) return "sik";
@@ -797,7 +915,7 @@
     var todayAdvice = TODAY_ADVICE[tgGroup(todayTG)];
     var monthAdvice = "이번 달(" + now.y + "년 " + now.m + "월 · " + todayP.month.gz + "월)은 " + MONTH_ADVICE[tgGroup(monthTGNow)];
 
-    /* ---- 990원 프리뷰 문구 ---- */
+    /* ---- 1,000원 리포트 프리뷰 문구 ---- */
     var teaser, monthsText = "";
     if (y27.months.length) {
       var m1 = y27.months[0], m2 = y27.months[1];
@@ -816,12 +934,10 @@
     var payStatus = (window.YeonbunPayment && window.YeonbunPayment.status) ? window.YeonbunPayment.status() : { state: "preview", message: "결제 준비 중" };
     var payCap = payStatus.state === "ready"
       ? (payStatus.mode === "live" ? "안전 결제 · 포트원 V2" : "테스트 결제 모드 — 실제 청구되지 않아요")
-      : payStatus.state === "missing_keys"
-        ? "결제 준비 중 — 실연동 키 입력 필요 (config.js)"
-        : "결제 준비 중 — 포트원 실연동 키 입력 필요 (미리보기 모드)";
+      : "결제 심사 진행 중이에요. 승인 완료 후 바로 열립니다.";
     var payBtnLabel = payStatus.state === "ready"
-      ? "990원으로 풀버전 열기 →"
-      : "990원 풀버전 — 결제 준비 중 (미리보기)";
+      ? "1,000원으로 열기 →"
+      : "1,000원으로 열기 — 결제 준비 중";
 
     var html = "";
 
@@ -887,7 +1003,7 @@
 
     html += '<article class="card luck-card"><div class="luck-icon" aria-hidden="true">💘</div><h3>① 연애·결혼운</h3>'
       + "<p>" + y27text.love + "</p>"
-      + '<p class="luck-foot">' + (an.cheonul2027 ? "2027 미(未)년 = 천을귀인 들어오는 해 · " : "") + "인연 기운이 몰리는 달은 990원 풀버전에서 달력으로 확인할 수 있어요.</p>"
+      + '<p class="luck-foot">' + (an.cheonul2027 ? "2027 미(未)년 = 천을귀인 들어오는 해 · " : "") + "인연 기운이 몰리는 달은 1,000원 풀버전에서 달력으로 확인할 수 있어요.</p>"
       + "</article>";
 
     html += '<article class="card luck-card"><div class="luck-icon" aria-hidden="true">💰</div><h3>② 재물·커리어운</h3>'
@@ -906,25 +1022,57 @@
       + "</article>";
     html += "</div></section>";
 
-    /* ===== 990원 프리뷰 ===== */
-    html += '<section class="sec" aria-label="990원 풀버전 프리뷰">';
-    html += '<div class="card pay-card" id="pay-card">'
-      + '<div class="pay-head"><span class="pay-badge">출시 기념 · 오픈 특가</span><span class="pay-lock">🔒 풀버전</span></div>'
-      + '<h2 class="pay-title">2027 정미년 신년운세 풀버전</h2>'
-      + '<p class="pay-price"><span class="price-num">990</span><span class="price-won">원</span><span class="price-note">한 번 결제 · 이 사주 전용 리포트</span></p>'
+    /* ===== 내 10년 대운 (무료 계산 · 1,000원 대운 리포트 티저) ===== */
+    var dw = res.daewoon;
+    if (dw && dw.ok) {
+      var dwCur = dw.currentIndex >= 0 ? dw.list[dw.currentIndex] : null;
+      var dwNext = dw.next;
+      html += '<section class="sec" aria-label="내 10년 대운">';
+      html += '<h2 class="sec-title">내 10년 대운 <span class="sec-sub">순행·역행 · 대운수 실제 계산</span></h2>';
+      html += '<article class="card dw-free">';
+      if (dwCur) {
+        html += '<p class="dw-eyebrow">지금 나의 대운 · ' + dw.ageNow + '세</p>'
+          + '<h3 class="dw-now">' + dwCur.startAge + '세 <em>' + dwCur.gz + '</em> 대운 <small>' + dwCur.startYear + '~' + dwCur.endYear + '년</small></h3>'
+          + '<p class="dw-now-sub">천간 ' + STEMS[dwCur.stem] + ' = ' + TEN_GODS[dwCur.stemTG] + ' · 지지 ' + BRANCHES[dwCur.branch] + ' = ' + TEN_GODS[dwCur.branchTG] + ' — ' + TG_GROUP_LINE[tgGroup(dwCur.branchTG)] + '</p>'
+          + (dwNext ? '<p class="dw-next">다음 전환 · <b>' + dwNext.startYear + '년 ' + dwNext.startAge + '세</b> ' + dwNext.gz + ' 대운</p>' : '');
+      } else {
+        var dwFirst = dw.list[0];
+        html += '<p class="dw-eyebrow">첫 대운 전 · ' + dw.ageNow + '세</p>'
+          + '<h3 class="dw-now">' + dwFirst.startAge + '세 <em>' + dwFirst.gz + '</em> 대운 <small>' + dwFirst.startYear + '년 시작</small></h3>'
+          + '<p class="dw-now-sub">첫 대운이 시작되기 전이에요. 이 시기는 월주의 기운으로 봐요.</p>';
+      }
+      html += '<p class="dw-meta">' + dw.reason + ' · 대운수 ' + dw.daeunsu + '세 (출생~' + dw.jieqi.name + ' ' + dw.days.toFixed(1) + '일 ÷ 3 = ' + dw.exactYears.toFixed(1) + '년)</p>';
+      html += '</article></section>';
+    }
+
+    /* ===== 천원복채 — 1,000원 리포트 4종 ===== */
+    html += '<section class="sec" aria-label="천원복채 1,000원 리포트 4종">';
+    html += '<h2 class="sec-title">천원복채 <span class="sec-sub">복채 천 원 · 사주 전용 리포트 4종</span></h2>';
+    html += '<div class="card pay-card" id="pay-card" data-pay-card="full1000">'
+      + '<div class="pay-head"><span class="pay-badge">대표 리포트</span><span class="pay-lock">🔒 풀버전</span></div>'
+      + '<h2 class="pay-title">2027 정미년 신년운세</h2>'
+      + '<p class="pay-price"><span class="price-num">1,000</span><span class="price-won">원</span><span class="price-note">한 번 결제 · 이 사주 전용 리포트</span></p>'
       + '<p class="pay-teaser">' + teaser + "</p>"
       + '<ul class="locked-list">'
       + '<li><span class="locked-no">1</span><div><p class="locked-title">그 사람과 엇갈린 진짜 이유 — 2027년에 달라지는 지점</p><p class="locked-text blur">마음이 없어서가 아니라, ' + dm.name + "의 " + TEN_GODS[an.monthTG] + " 구조가 만든 그 순간 때문이에요. 2027년엔 이 지점이 이렇게 바뀝니다…</p></div><span class=\"lock-tag\">🔒 잠금</span></li>"
       + '<li><span class="locked-no">2</span><div><p class="locked-title">2027년 인연·변동이 들어오는 정확한 달 캘린더</p><p class="locked-text blur">' + monthsText + " — 어느 달에 변동이 들어오고, 어느 달에 결정해야 하는지 월별로…</p></div><span class=\"lock-tag\">🔒 잠금</span></li>"
       + '<li><span class="locked-no">3</span><div><p class="locked-title">2027년에 특히 조심해야 할 사람 유형과 결정 시기</p><p class="locked-text blur">2027년 당신의 ' + TEN_GODS[an.monthTG] + " 기운이 겹칠 때 — 이런 유형에게 마음을 뺏기면…</p></div><span class=\"lock-tag\">🔒 잠금</span></li>"
       + "</ul>"
-      + '<button type="button" class="cta-gold" id="btn-buy-990" data-product="full990">' + payBtnLabel + "</button>"
+      + '<button type="button" class="cta-gold" id="btn-buy-1000" data-product="full1000">' + payBtnLabel + "</button>"
       + '<p class="pay-cap" id="pay-cap">' + payCap + "</p>"
       + "</div>";
 
-    html += '<div class="upsell-row">'
-      + '<article class="card upsell-card"><h3>연애·결혼 집중 풀이</h3><p>2027년 월별 인연 캘린더 + 결혼 시기</p><p class="upsell-price">4,900원</p><button type="button" class="btn-outline" data-product="love4900" data-upsell="1">준비 중 · 오픈 소식 받기</button></article>'
-      + '<article class="card upsell-card"><h3>2인 궁합 정밀 리포트</h3><p>두 사람 사주로 보는 궁합 · 엇갈린 이유</p><p class="upsell-price">7,900원</p><button type="button" class="btn-outline" data-product="couple7900" data-upsell="1">준비 중 · 오픈 소식 받기</button></article>'
+    html += '<div class="pay-grid">'
+      + '<article class="card pay-mini pay-mini-wide" data-pay-card="daewoon1000"><div class="pay-mini-head"><span class="pay-mini-badge">NEW</span><h3>내 10년 대운 풀이</h3></div><p>지금 대운 · 다음 전환 나이 · 10년마다 바뀌는 대운 타임라인</p><p class="pay-mini-price">1,000<span>원</span></p><button type="button" class="btn-outline" data-product="daewoon1000">1,000원으로 열기</button></article>'
+      + '<article class="card pay-mini" data-pay-card="love1000"><h3>연애·결혼 집중 풀이</h3><p>내 연애 패턴 · 2027 이상형 · 만남 경로</p><p class="pay-mini-price">1,000<span>원</span></p><button type="button" class="btn-outline" data-product="love1000">1,000원으로 열기</button></article>'
+      + '<article class="card pay-mini" data-pay-card="couple1000"><h3>2인 궁합 정밀 리포트</h3><p>두 사람 오행·일주 합충 · 궁합 점수</p><p class="pay-mini-price">1,000<span>원</span></p><button type="button" class="btn-outline" data-product="couple1000">1,000원으로 열기</button></article>'
+      + "</div>";
+
+    html += '<div class="card bundle-card" data-pay-card="bundle2900">'
+      + '<div class="bundle-head"><span class="pay-badge">전체 패키지</span><span class="bundle-save">4종 4,000원 → 2,900원</span></div>'
+      + '<h3>신년운세 + 대운 + 연애·결혼 + 2인 궁합</h3>'
+      + '<p>네 가지 리포트를 한 번에 — 1,000원씩 따로 열면 4,000원, 전체 패키지는 2,900원이에요.</p>'
+      + '<button type="button" class="btn-outline" data-product="bundle2900">2,900원으로 열기</button>'
       + "</div>";
     html += "</section>";
 
@@ -948,7 +1096,6 @@
     var btn = e.target.closest ? e.target.closest("[data-product]") : null;
     if (!btn) return;
     var productId = btn.getAttribute("data-product");
-    if (btn.getAttribute("data-upsell") === "1") { openUpsellSheet(productId); return; }
     handlePay(productId);
   }
 
@@ -1029,7 +1176,7 @@
       ctx.fillText(s, x, y);
     }
 
-    txt("연분 사주", 84, 122, 46, "#F6D992", 700, "left", CARD_SERIF);
+    txt("천원복채", 84, 122, 46, "#F6D992", 700, "left", CARD_SERIF);
     txt("2027 정미년 · 붉은 양의 해", W - 84, 120, 28, "#BCA88E", 500, "right");
 
     txt(P.day.gz + "일주", 84, 258, 104, "#F6D992", 700, "left", CARD_SERIF);
@@ -1074,12 +1221,12 @@
       txt(rows[r][1], 250, ry, 36, "#F8F0E2", 700);
     }
 
-    /* 990원 프리뷰 한 줄 */
+    /* 1,000원 리포트 한 줄 */
     ctx.fillStyle = "rgba(232,194,122,0.12)";
     roundRect(ctx, 84, 1142, W - 168, 88, 22); ctx.fill();
     ctx.strokeStyle = "rgba(232,194,122,0.45)"; ctx.lineWidth = 2;
     roundRect(ctx, 84, 1142, W - 168, 88, 22); ctx.stroke();
-    txt("2027 신년운세 풀버전 · 오픈 특가 990원", 112, 1198, 32, "#F6D992", 700);
+    txt("천원복채 · 2027 신년운세 풀버전 1,000원", 112, 1198, 32, "#F6D992", 700);
     txt("@yeon_bun.saju", W - 112, 1198, 28, "#BCA88E", 600, "right");
 
     txt("akmal.akitech@gmail.com", 84, 1278, 24, "#BCA88E", 500);
@@ -1090,7 +1237,7 @@
     try {
       drawShareCard(res);
       var c = $("share-canvas");
-      var filename = "연분사주-2027-" + res.pillars.day.gz + "일주.png";
+      var filename = "천원복채-2027-" + res.pillars.day.gz + "일주.png";
       if (c.toBlob) {
         c.toBlob(function (blob) {
           if (!blob) { toast("카드 저장에 실패했어요"); return; }
@@ -1134,7 +1281,7 @@
     var st = P.status();
     if (!st.ready) {
       /* preview / missing_keys / bad_mode → 결제 시도 자체를 하지 않고 안내만 */
-      var product = P.getProduct(productId) || { label: "2027 정미년 신년운세 풀버전", price: 990, orderName: "2027 정미년 연분 사주 신년운세 풀버전 (자동 생성 운세 콘텐츠)" };
+      var product = P.getProduct(productId) || { label: "2027 정미년 신년운세", price: 1000, orderName: "천원복채 2027 정미년 신년운세 (자동 생성 운세 콘텐츠)" };
       openPayNotice(product, st);
       return;
     }
@@ -1151,7 +1298,7 @@
           '<div class="sheet-head"><span class="sheet-badge">결제 응답 접수</span><h3 id="pay-sheet-title">결제 응답을 받았어요</h3></div>'
           + '<div class="sheet-body"><div class="sheet-product"><div class="sp-row"><span>' + res.product.label + '</span><b>' + res.product.price + '원</b></div><small>' + res.product.orderName + '</small></div>'
           + '<p>서버 확인(검증)이 아직 연결되지 않아 <b>최종 완료로 표시하지 않아요</b>. 결제 내역과 결제 번호를 확인해 주세요.</p>'
-          + '<p class="sheet-note">결제 번호: ' + res.paymentId + ' · config.js의 portone.verifyUrl을 연결하면 서버 검증 후 풀버전이 열려요.</p>'
+          + '<p class="sheet-note">결제 번호: ' + res.paymentId + ' · 결제 확인이 끝나면 이 사주 전용 리포트가 바로 열려요.</p>'
           + '<div class="sheet-actions"><button type="button" class="cta-ghost" data-sheet-close>확인</button></div></div>'
         );
       } else if (res.state === "failed" || res.state === "cancelled") {
@@ -1163,32 +1310,12 @@
   }
 
   function openPayNotice(product, st) {
-    var stLabel = st.state === "preview" ? "미리보기 모드" : st.state === "missing_keys" ? "키 미입력" : "설정 확인";
     openSheet(
-      '<div class="sheet-head"><span class="sheet-badge">' + stLabel + '</span><h3 id="pay-sheet-title">결제 준비 중이에요</h3></div>'
+      '<div class="sheet-head"><span class="sheet-badge">결제 준비 중</span><h3 id="pay-sheet-title">결제 심사 진행 중이에요</h3></div>'
       + '<div class="sheet-body">'
-      + '<p>지금은 <b>실제 결제가 진행되지 않아요.</b> “' + st.message + '” 상태예요.</p>'
-      + '<div class="sheet-product"><div class="sp-row"><span>' + product.label + '</span><b>' + product.price + '원</b></div><small>' + product.orderName + '</small></div>'
-      + '<ul class="sheet-kv">'
-      + '<li><span>현재 mode</span><code>' + (st.mode || "preview") + '</code></li>'
-      + '<li><span>실결제 키 위치</span><code>config.js → portone.storeId · channelKey</code></li>'
-      + '</ul>'
-      + '<p class="sheet-note">운영자가 위 두 키를 넣고 mode를 test 또는 live로 바꾸면, 이 버튼이 <b>PortOne.requestPayment 실결제</b>로 바로 연결돼요. 그때까지는 가짜 결제 완료 화면이 뜨지 않아요.</p>'
-      + '<div class="sheet-actions"><button type="button" class="cta-ghost" data-sheet-close>확인</button></div>'
-      + '</div>'
-    );
-  }
-
-  function openUpsellSheet(productId) {
-    var P = window.YeonbunPayment;
-    var product = P && P.getProduct ? P.getProduct(productId) : null;
-    var label = product ? product.label : "보조 리포트";
-    var price = product ? product.price : "";
-    openSheet(
-      '<div class="sheet-head"><span class="sheet-badge">준비 중</span><h3 id="pay-sheet-title">곧 열려요</h3></div>'
-      + '<div class="sheet-body">'
-      + '<p><b>' + label + '</b>' + (price ? " (" + price.toLocaleString("ko-KR") + "원)" : "") + '은 990원 신년운세 풀버전 다음 단계의 심화 리포트예요. 지금은 준비 중이라 결제·신청을 받지 않아요.</p>'
-      + '<p class="sheet-note">오픈 소식은 인스타그램 <b>@yeon_bun.saju</b>에서 가장 먼저 알려드려요. (여기서는 어떤 개인정보도 받지 않아요.)</p>'
+      + '<p>지금은 <b>실제 결제가 진행되지 않아요.</b> 결제 심사가 끝나면 이 버튼으로 바로 열려요.</p>'
+      + '<div class="sheet-product"><div class="sp-row"><span>' + product.label + '</span><b>' + (product.price ? product.price.toLocaleString("ko-KR") : "") + '원</b></div><small>' + product.orderName + '</small></div>'
+      + '<p class="sheet-note">결제 심사 진행 중이에요. 승인 완료 후 바로 열립니다.</p>'
       + '<div class="sheet-actions"><button type="button" class="cta-ghost" data-sheet-close>확인</button></div>'
       + '</div>'
     );
@@ -1233,7 +1360,7 @@
     bindForm();
     if (window.YeonbunPayment && window.YeonbunPayment.status) {
       var st = window.YeonbunPayment.status();
-      if (window.console && console.info) console.info("[연분 사주] 결제 상태:", st.state, "-", st.message);
+      if (window.console && console.info) console.info("[천원복채] 결제 상태:", st.state, "-", st.message);
     }
     $("result-body").addEventListener("click", onResultClick);
     $("pay-sheet-close").addEventListener("click", closeSheet);
@@ -1245,8 +1372,9 @@
 
     /* 테스트·디버깅용 공개 API */
     window.YeonbunSaju = {
-      version: "1.0.0",
+      version: "1.1.0",
       calc: calc,
+      calcDaewoon: calcDaewoon,
       computePillars: computePillars,
       lunarToJdn: lunarToJdn,
       jdnToLunar: jdnToLunar,
