@@ -15,18 +15,13 @@
   var cfg = window.YEONBUN_CONFIG || {};
   var sdkPromise = null;
 
-  /* 예전 상품 키 호환 (990·4,900·7,900 → 1,000원 4종) */
-  var PRODUCT_ALIAS = { full990: "full1000", love4900: "love1000", couple7900: "couple1000" };
-
   function getConfig() {
     return cfg;
   }
 
   function getProduct(productId) {
     var products = (cfg.products || {});
-    if (products[productId]) return products[productId];
-    var alias = PRODUCT_ALIAS[productId];
-    return (alias && products[alias]) ? products[alias] : null;
+    return products[productId] ? products[productId] : null;
   }
 
   function status() {

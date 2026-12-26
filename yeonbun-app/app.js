@@ -778,19 +778,20 @@
      ============================================================ */
   var state = { calendar: "solar", gender: "f" };
 
+  /* ※ 생년월일은 기본값 없이 비워 둔다 (년/월/일 placeholder) — 잘못된 기본 날짜로 결과가 나오지 않게 */
   function fillYears() {
     var sel = $("sel-year");
-    var html = "";
+    var html = '<option value="" selected>년</option>';
     for (var y = 2020; y >= 1900; y--) html += '<option value="' + y + '">' + y + "년</option>";
     sel.innerHTML = html;
-    sel.value = "1995";
+    sel.value = "";
   }
   function fillMonths() {
     var sel = $("sel-month");
-    var html = "";
+    var html = '<option value="" selected>월</option>';
     for (var m = 1; m <= 12; m++) html += '<option value="' + m + '">' + m + "월</option>";
     sel.innerHTML = html;
-    sel.value = "1";
+    sel.value = "";
   }
   function fillHours() {
     var sel = $("sel-hour");
@@ -800,29 +801,67 @@
     sel.value = "";
   }
   function fillDays(preserve) {
-    var y = Number($("sel-year").value), m = Number($("sel-month").value);
+    var yRaw = $("sel-year").value, mRaw = $("sel-month").value;
     var sel = $("sel-day");
-    var prev = preserve ? Number(sel.value) : 1;
-    var leap = $("chk-leap").checked;
-    var maxD;
-    if (state.calendar === "lunar") maxD = lunarMonthDays(y, m, leap);
-    else maxD = solarDaysInMonth(y, m);
-    var html = "";
-    for (var d = 1; d <= maxD; d++) html += '<option value="' + d + '">' + d + "일</option>";
+    var prev = preserve ? sel.value : "";
+    var html = '<option value="" selected>일</option>';
+    var maxD = 0;
+    if (yRaw !== "" && mRaw !== "") {
+      var y = Number(yRaw), m = Number(mRaw);
+      var leap = $("chk-leap").checked;
+      if (state.calendar === "lunar") maxD = lunarMonthDays(y, m, leap);
+      else maxD = solarDaysInMonth(y, m);
+      for (var d = 1; d <= maxD; d++) html += '<option value="' + d + '">' + d + "일</option>";
+    }
     sel.innerHTML = html;
-    sel.value = String(Math.min(prev || 1, maxD));
+    if (prev !== "" && maxD > 0) sel.value = String(Math.min(Number(prev) || 1, maxD));
+    else sel.value = "";
     updateLeapVisibility();
   }
   function updateLeapVisibility() {
     var wrap = $("lunar-leap-wrap"), chk = $("chk-leap");
-    var y = Number($("sel-year").value), m = Number($("sel-month").value);
-    if (state.calendar === "lunar" && lunarLeapMonth(y) === m) {
+    var yRaw = $("sel-year").value, mRaw = $("sel-month").value;
+    var y = Number(yRaw), m = Number(mRaw);
+    if (state.calendar === "lunar" && yRaw !== "" && mRaw !== "" && lunarLeapMonth(y) === m) {
       wrap.hidden = false;
       chk.parentElement.lastChild.textContent = " 윤달에 태어났어요 (" + y + "년 윤" + m + "월)";
     } else {
       wrap.hidden = true;
       chk.checked = false;
     }
+  }
+
+  /* ---------- 생년월일 제출 전 검증 (빈 값이면 계산하지 않고 인라인 안내 + 포커스/스크롤) ---------- */
+  function birthDateIssue() {
+    if ($("sel-year").value === "") return { field: "sel-year", msg: "태어난 해를 선택해 주세요." };
+    if ($("sel-month").value === "") return { field: "sel-month", msg: "태어난 달을 선택해 주세요." };
+    if ($("sel-day").value === "") return { field: "sel-day", msg: "태어난 일을 선택해 주세요." };
+    return null;
+  }
+  function showBirthError(issue, opts) {
+    opts = opts || {};
+    var box = $("birth-error"), row = document.querySelector(".date-row");
+    var ids = ["sel-year", "sel-month", "sel-day"];
+    if (!issue) {
+      if (box) { box.hidden = true; box.textContent = ""; }
+      if (row) row.classList.remove("is-invalid");
+      ids.forEach(function (id) { var el = $(id); if (el) el.removeAttribute("aria-invalid"); });
+      return;
+    }
+    if (box) { box.textContent = "⚠ " + issue.msg; box.hidden = false; }
+    if (row) row.classList.add("is-invalid");
+    ids.forEach(function (id) { var el = $(id); if (el) el.setAttribute("aria-invalid", id === issue.field ? "true" : "false"); });
+    if (opts.focus === false) return;
+    var el = $(issue.field);
+    if (el) {
+      try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); }
+      if (el.scrollIntoView) el.scrollIntoView({ block: "center", behavior: "smooth" });
+    }
+  }
+  function refreshBirthError() {
+    var box = $("birth-error");
+    if (!box || box.hidden) return;
+    showBirthError(birthDateIssue(), { focus: false });
   }
 
   function bindForm() {
@@ -838,6 +877,7 @@
         });
         $("chk-leap").checked = false;
         fillDays(true);
+        refreshBirthError();
       });
     });
     document.querySelectorAll("[data-gender]").forEach(function (btn) {
@@ -850,15 +890,19 @@
         });
       });
     });
-    $("sel-year").addEventListener("change", function () { fillDays(true); });
-    $("sel-month").addEventListener("change", function () { fillDays(true); });
+    $("sel-year").addEventListener("change", function () { fillDays(true); refreshBirthError(); });
+    $("sel-month").addEventListener("change", function () { fillDays(true); refreshBirthError(); });
+    $("sel-day").addEventListener("change", function () { refreshBirthError(); });
     $("chk-leap").addEventListener("change", function () { fillDays(true); });
 
     $("saju-form").addEventListener("submit", function (e) {
       e.preventDefault();
+      var issue = birthDateIssue();
+      if (issue) { showBirthError(issue); return; }
+      showBirthError(null);
       var input = readForm();
       var res = calc(input);
-      if (!res.ok) { toast(res.error || "입력을 확인해 주세요"); return; }
+      if (!res.ok) { showBirthError({ field: "sel-year", msg: res.error || "입력을 확인해 주세요." }); return; }
       /* 공유 링크로 들어왔던 주소라면 내 사주로 새로 본 뒤 주소의 옛 값을 지운다 */
       if (location.search && history.replaceState) { try { history.replaceState(null, "", location.pathname); } catch (err) {} }
       renderResult(input, res);
@@ -896,6 +940,7 @@
     fillDays(false);
     $("sel-day").value = String(input.d);
     $("sel-hour").value = input.hour === null || input.hour === undefined ? "" : String(input.hour);
+    showBirthError(null);
   }
 
   function showResult(on) {
@@ -996,12 +1041,19 @@
     var hourTGchip = P.hour ? '<span class="chip">시지 ' + TEN_GODS[an.hourTG] + "</span>" : "";
 
     var payStatus = (window.YeonbunPayment && window.YeonbunPayment.status) ? window.YeonbunPayment.status() : { state: "preview", message: "결제 준비 중" };
-    var payCap = payStatus.state === "ready"
+    var payReady = payStatus.state === "ready";
+    var payCap = payReady
       ? (payStatus.mode === "live" ? "안전 결제 · 포트원 V2" : "테스트 결제 모드 — 실제 청구되지 않아요")
       : "결제 심사 진행 중이에요. 승인 완료 후 바로 열립니다.";
-    var payBtnLabel = payStatus.state === "ready"
-      ? "1,000원으로 열기 →"
-      : "1,000원으로 열기 — 결제 준비 중";
+    /* 결제 버튼 라벨 — preview(결제 준비 중)면 구매 버튼 5개 모두 같은 "결제 준비 중"으로 통일,
+       live/test(ready)면 정상 구매 라벨. mode 는 config.js 에서만 바뀐다. */
+    var payPreview = !payReady;
+    var payBtnClass = payPreview ? " is-preview" : "";
+    var payBtnAttr = payPreview ? ' data-pay-state="preview" aria-describedby="pay-cap"' : ' data-pay-state="ready"';
+    function payLabel(priceLabel, main) {
+      if (payPreview) return "결제 준비 중";
+      return priceLabel + "으로 열기" + (main ? " →" : "");
+    }
 
     var html = "";
 
@@ -1131,21 +1183,21 @@
       + '<li><span class="locked-no">2</span><div><p class="locked-title">2027년 인연·변동이 들어오는 정확한 달 캘린더</p><p class="locked-text blur">' + monthsText + " — 어느 달에 변동이 들어오고, 어느 달에 결정해야 하는지 월별로…</p></div><span class=\"lock-tag\">🔒 잠금</span></li>"
       + '<li><span class="locked-no">3</span><div><p class="locked-title">2027년에 특히 조심해야 할 사람 유형과 결정 시기</p><p class="locked-text blur">2027년 당신의 ' + TEN_GODS[an.monthTG] + " 기운이 겹칠 때 — 이런 유형에게 마음을 뺏기면…</p></div><span class=\"lock-tag\">🔒 잠금</span></li>"
       + "</ul>"
-      + '<button type="button" class="cta-gold" id="btn-buy-1000" data-product="full1000">' + payBtnLabel + "</button>"
+      + '<button type="button" class="cta-gold' + payBtnClass + '" id="btn-buy-1000" data-product="full1000"' + payBtnAttr + '>' + payLabel("1,000원", true) + "</button>"
       + '<p class="pay-cap" id="pay-cap">' + payCap + "</p>"
       + "</div>";
 
     html += '<div class="pay-grid">'
-      + '<article class="card pay-mini pay-mini-wide" data-pay-card="daewoon1000"><div class="pay-mini-head"><span class="pay-mini-badge">NEW</span><h3>내 10년 대운 풀이</h3></div><p class="pay-mini-desc">지금 대운 · 다음 전환 나이<br>10년마다 바뀌는 대운 타임라인</p><p class="pay-mini-price">1,000<span>원</span></p><button type="button" class="cta-buy" data-product="daewoon1000">1,000원으로 열기</button></article>'
-      + '<article class="card pay-mini" data-pay-card="love1000"><h3>연애·결혼 집중 풀이</h3><p class="pay-mini-desc">내 연애 패턴<br>2027 이상형 · 만남 경로</p><p class="pay-mini-price">1,000<span>원</span></p><button type="button" class="cta-buy" data-product="love1000">1,000원으로 열기</button></article>'
-      + '<article class="card pay-mini" data-pay-card="couple1000"><h3>2인 궁합 정밀 리포트</h3><p class="pay-mini-desc">두 사람 오행·일주 합충<br>궁합 점수</p><p class="pay-mini-price">1,000<span>원</span></p><button type="button" class="cta-buy" data-product="couple1000">1,000원으로 열기</button></article>'
+      + '<article class="card pay-mini pay-mini-wide" data-pay-card="daewoon1000"><div class="pay-mini-head"><span class="pay-mini-badge">NEW</span><h3>내 10년 대운 풀이</h3></div><p class="pay-mini-desc">지금 대운 · 다음 전환 나이<br>10년마다 바뀌는 대운 타임라인</p><p class="pay-mini-price">1,000<span>원</span></p><button type="button" class="cta-buy' + payBtnClass + '" data-product="daewoon1000"' + payBtnAttr + '>' + payLabel("1,000원") + '</button></article>'
+      + '<article class="card pay-mini" data-pay-card="love1000"><h3>연애·결혼 집중 풀이</h3><p class="pay-mini-desc">내 연애 패턴<br>2027 이상형 · 만남 경로</p><p class="pay-mini-price">1,000<span>원</span></p><button type="button" class="cta-buy' + payBtnClass + '" data-product="love1000"' + payBtnAttr + '>' + payLabel("1,000원") + '</button></article>'
+      + '<article class="card pay-mini" data-pay-card="couple1000"><h3>2인 궁합 정밀 리포트</h3><p class="pay-mini-desc">두 사람 오행·일주 합충<br>궁합 점수</p><p class="pay-mini-price">1,000<span>원</span></p><button type="button" class="cta-buy' + payBtnClass + '" data-product="couple1000"' + payBtnAttr + '>' + payLabel("1,000원") + '</button></article>'
       + "</div>";
 
     html += '<div class="card bundle-card" data-pay-card="bundle2900">'
       + '<div class="bundle-head"><span class="pay-badge">전체 패키지</span><span class="bundle-save">4종 4,000원 → 2,900원</span></div>'
       + '<h3>신년운세 + 대운 + 연애·결혼 + 2인 궁합</h3>'
       + '<p>네 가지 리포트를 한 번에 — 1,000원씩 따로 열면 4,000원, 전체 패키지는 2,900원이에요.</p>'
-      + '<button type="button" class="cta-buy cta-buy-bundle" data-product="bundle2900">2,900원으로 열기</button>'
+      + '<button type="button" class="cta-buy cta-buy-bundle' + payBtnClass + '" data-product="bundle2900"' + payBtnAttr + '>' + payLabel("2,900원") + '</button>'
       + "</div>";
     html += "</section>";
 

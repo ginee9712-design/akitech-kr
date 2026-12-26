@@ -1093,7 +1093,7 @@
     if (f.cheonul2027) out.push('2027 미(未)는 당신의 천을귀인 — 막힐 때 손을 내미는 사람이 나타나요.');
     return out;
   }
-  function sum990(f, bm) {
+  function sumTop(f, bm) {
     var t1 = bm.list[bm.top[0] - 1], t2 = bm.list[bm.top[1] - 1];
     var w1 = bm.list[bm.warn[0] - 1], w2 = bm.list[bm.warn[1] - 1];
     var noble = f.cheonul2027 ? '2027 미(未) = 천을귀인' : (bm.cheonulMonths.length ? bm.cheonulMonths.map(function (x) { return x.m + '월'; }).join('·') + ' 귀인 달' : '내가 먼저 챙긴 동료·후배');
@@ -1112,7 +1112,7 @@
       + '<p class="rp-mo-t">' + monthText(f, x) + '</p></div>'
       + '</article>';
   }
-  function topCard990(f, x, rank) {
+  function topCard(f, x, rank) {
     var starName = f.gender === "f" ? "관성(남자·배우자 기운)" : "재성(여자·배우자 기운)";
     var inv = '천간 ' + STEMS[x.stem] + ' = ' + TEN_GODS[x.stemTG] + ' · 지지 ' + BRANCHES[x.branch] + ' = ' + TEN_GODS[x.branchTG];
     var lead = rank === 1
@@ -1171,7 +1171,7 @@
 
     html += heroCard({ eyebrow: "천원복채 · 2027 정미년 신년운세", title: "2027 정미년<br>신년운세 풀버전", sub: "복채 1,000원 · 무료 화면에서 잠겨 있던 3가지 + 1~12월 캘린더 전부", f: f, isSample: !!opts.isSample, isShared: !!opts.isShared });
     html += sampleNote(opts);
-    html += '<section class="rp-sec">' + sum990(f, bm) + '</section>';
+    html += '<section class="rp-sec">' + sumTop(f, bm) + '</section>';
 
     /* 01 — 잠금 1번 해제 */
     html += '<section class="rp-sec" id="rp-sec-1">';
@@ -1210,7 +1210,7 @@
     html += '<section class="rp-sec" id="rp-sec-3">';
     html += secHead("03", "인연·귀인 들어오는 달 TOP 2", "무료 결과의 문장 그대로, 가장 센 두 달", 0);
     html += '<p class="rp-lead">2027년 당신의 인연 기운은 <b>' + bm.teaserText + '</b>에 가장 세게 들어와요. 그중 <b>' + t1.name + '</b>이 먼저, 그리고 가장 강한 달이에요.</p>';
-    html += topCard990(f, t1, 1) + topCard990(f, t2, 2);
+    html += topCard(f, t1, 1) + topCard(f, t2, 2);
     html += '<div class="rp-note-box"><b>🍀 귀인 달은 따로 있어요</b><p>' + nobleLine(f, bm) + '</p></div>';
     html += '</section>';
 
@@ -1590,15 +1590,21 @@
         : '<b>생년월일 입력 전</b><small>아래 B 칸에 넣어 주세요</small>') + '</div>'
       + '</div></section>';
   }
+  /* 생년월일 기본값 없음 — 년/월/일 placeholder만 두고, 제출 시 검증한다 (A·B 공통) */
   function personBlock(key, label, inp) {
-    var y = Number(inp.y) || 1995, m = Number(inp.m) || 1, d = Number(inp.d) || 1;
-    var years = "", yy;
+    inp = inp || {};
+    var y = (inp.y === "" || inp.y == null) ? 0 : Number(inp.y);
+    var m = (inp.m === "" || inp.m == null) ? 0 : Number(inp.m);
+    var d = (inp.d === "" || inp.d == null) ? 0 : Number(inp.d);
+    y = (y >= 1900 && y <= 2020) ? y : 0;
+    m = (m >= 1 && m <= 12) ? m : 0;
+    var years = '<option value=""' + (!y ? ' selected' : '') + '>년</option>', yy;
     for (yy = 2020; yy >= 1900; yy--) years += '<option value="' + yy + '"' + (yy === y ? ' selected' : '') + '>' + yy + '</option>';
-    var months = "", mm;
+    var months = '<option value=""' + (!m ? ' selected' : '') + '>월</option>', mm;
     for (mm = 1; mm <= 12; mm++) months += '<option value="' + mm + '"' + (mm === m ? ' selected' : '') + '>' + mm + '월</option>';
-    var maxD = new Date(y, m, 0).getDate();
-    var days = "", dd;
-    for (dd = 1; dd <= maxD; dd++) days += '<option value="' + dd + '"' + (dd === Math.min(d, maxD) ? ' selected' : '') + '>' + dd + '일</option>';
+    var maxD = (y && m) ? new Date(y, m, 0).getDate() : 0;
+    var days = '<option value=""' + (!d ? ' selected' : '') + '>일</option>', dd;
+    if (maxD) for (dd = 1; dd <= maxD; dd++) days += '<option value="' + dd + '"' + (dd === Math.min(d || 0, maxD) ? ' selected' : '') + '>' + dd + '일</option>';
     var hours = "";
     HOUR_OPTS.forEach(function (h) {
       hours += '<option value="' + h.v + '"' + (String(inp.hour == null ? "" : inp.hour) === h.v ? ' selected' : '') + '>' + h.l + '</option>';
@@ -1608,9 +1614,9 @@
     return '<div class="rp-person" data-person="' + key + '">'
       + '<div class="rp-person-tag"><b>' + label + '</b></div>'
       + '<div class="rp-date-row">'
-      + '<select data-rp-f="y" aria-label="태어난 해">' + years + '</select>'
-      + '<select data-rp-f="m" aria-label="태어난 달">' + months + '</select>'
-      + '<select data-rp-f="d" aria-label="태어난 일">' + days + '</select>'
+      + '<select data-rp-f="y" aria-label="태어난 해" aria-describedby="rp-couple-error">' + years + '</select>'
+      + '<select data-rp-f="m" aria-label="태어난 달" aria-describedby="rp-couple-error">' + months + '</select>'
+      + '<select data-rp-f="d" aria-label="태어난 일" aria-describedby="rp-couple-error">' + days + '</select>'
       + '</div>'
       + '<div class="rp-opt-row">'
       + '<select data-rp-f="hour" aria-label="태어난 시간">' + hours + '</select>'
@@ -1624,7 +1630,7 @@
       + '<p class="rp-tiny">양력 기준 · 바꿔서 [궁합 다시 보기]를 누르면 이 리포트 전체가 그 사주로 다시 계산돼요.</p>'
       + personBlock("a", "A · 내 사주", inputA)
       + personBlock("b", "B · 상대 사주", inputB)
-      + (errMsg ? '<p class="rp-error">⚠ ' + esc(errMsg) + '</p>' : '')
+      + (errMsg ? '<p class="rp-error" id="rp-couple-error" role="alert">⚠ ' + esc(errMsg) + '</p>' : '')
       + '<button type="button" class="cta-primary rp-couple-go" data-rp-couple-go>궁합 다시 보기 →</button>'
       + '</section>';
   }
@@ -1765,12 +1771,10 @@
     return html;
   }
 
-  /* 상품 키 정규화 (예전 990·4,900·7,900 키 호환) */
+  /* 상품 키 정규화 — 1,000원 4종 + 전체 패키지 2,900원 */
   var PRODUCT_KEYS = { full1000: 1, daewoon1000: 1, love1000: 1, couple1000: 1, bundle2900: 1 };
-  var PRODUCT_ALIAS = { full990: "full1000", love4900: "love1000", couple7900: "couple1000" };
   function normalizeProductKey(k) {
     k = String(k || "");
-    if (PRODUCT_ALIAS[k]) return PRODUCT_ALIAS[k];
     return PRODUCT_KEYS[k] ? k : null;
   }
 
@@ -1785,9 +1789,10 @@
   function cloneInput(x) {
     return { calendar: x.calendar || "solar", y: Number(x.y), m: Number(x.m), d: Number(x.d), leap: !!x.leap, hour: x.hour == null ? "" : String(x.hour), gender: x.gender === "m" ? "m" : "f" };
   }
-  /* 실결제 궁합: 상대 생년월일을 아직 모를 때 입력 폼에만 띄우는 초안값(계산에는 쓰지 않음) */
+  /* 실결제 궁합: 상대 생년월일을 아직 모를 때 입력 폼에만 띄우는 초안값(계산에는 쓰지 않음)
+     기본 날짜를 미리 채우지 않는다 — 빈 값(년/월/일 placeholder)으로 두고 제출 시 검증한다. */
   function defaultPartnerDraft(inputA) {
-    return { calendar: "solar", y: 1995, m: 1, d: 1, leap: false, hour: "", gender: inputA && inputA.gender === "m" ? "f" : "m" };
+    return { calendar: "solar", y: "", m: "", d: "", leap: false, hour: "", gender: inputA && inputA.gender === "m" ? "f" : "m" };
   }
   function setSampleProfile(a, b) {
     if (a) currentSampleA = cloneInput(a);
@@ -1825,26 +1830,63 @@
     return el;
   }
   function syncDays(personEl) {
-    var y = Number(personEl.querySelector('[data-rp-f="y"]').value);
-    var m = Number(personEl.querySelector('[data-rp-f="m"]').value);
+    var yRaw = personEl.querySelector('[data-rp-f="y"]').value;
+    var mRaw = personEl.querySelector('[data-rp-f="m"]').value;
     var dSel = personEl.querySelector('[data-rp-f="d"]');
-    var prev = Number(dSel.value) || 1;
-    var max = new Date(y, m, 0).getDate();
-    var html = "", d;
-    for (d = 1; d <= max; d++) html += '<option value="' + d + '"' + (d === Math.min(prev, max) ? ' selected' : '') + '>' + d + '일</option>';
+    var prev = dSel.value;
+    var html = '<option value=""' + (prev === "" ? ' selected' : '') + '>일</option>';
+    if (yRaw !== "" && mRaw !== "") {
+      var y = Number(yRaw), m = Number(mRaw);
+      var max = new Date(y, m, 0).getDate();
+      for (var d = 1; d <= max; d++) html += '<option value="' + d + '"' + (String(d) === String(prev) ? ' selected' : '') + '>' + d + '일</option>';
+    }
     dSel.innerHTML = html;
+    dSel.value = (prev !== "" && dSel.querySelector('option[value="' + prev + '"]')) ? prev : "";
   }
-  function readPersonInput(key) {
+  var DATE_FIELD_LABEL = { y: "태어난 해", m: "태어난 달", d: "태어난 일" };
+  function readPersonRaw(key) {
     var root = document.querySelector('#rp-page .rp-person[data-person="' + key + '"]');
     if (!root) return null;
-    var g = function (f) { return root.querySelector('[data-rp-f="' + f + '"]').value; };
-    return { calendar: "solar", y: Number(g("y")), m: Number(g("m")), d: Number(g("d")), leap: false, hour: g("hour"), gender: g("gender") === "m" ? "m" : "f" };
+    var g = function (f) { var el = root.querySelector('[data-rp-f="' + f + '"]'); return el ? el.value : ""; };
+    return { y: g("y"), m: g("m"), d: g("d"), hour: g("hour"), gender: g("gender") };
   }
+  function findMissingDate(key) {
+    var raw = readPersonRaw(key);
+    if (!raw) return null;
+    if (raw.y === "") return { key: key, field: "y" };
+    if (raw.m === "") return { key: key, field: "m" };
+    if (raw.d === "") return { key: key, field: "d" };
+    return null;
+  }
+  function readPersonInput(key) {
+    var raw = readPersonRaw(key);
+    if (!raw) return null;
+    return { calendar: "solar", y: Number(raw.y), m: Number(raw.m), d: Number(raw.d), leap: false, hour: raw.hour, gender: raw.gender === "m" ? "m" : "f" };
+  }
+  function draftFromRaw(raw) {
+    if (!raw) return null;
+    return { calendar: "solar", y: raw.y, m: raw.m, d: raw.d, leap: false, hour: raw.hour, gender: raw.gender === "m" ? "m" : "f" };
+  }
+  /* 궁합 다시 보기 — A·B 생년월일이 비어 있으면 계산하지 않고 인라인 안내 + 해당 칸으로 포커스/스크롤 */
   function onCoupleGo() {
     if (!VIEW || VIEW.product !== "couple1000") return;
-    var a = readPersonInput("a"), b = readPersonInput("b");
-    if (a) VIEW.inputA = a;
-    if (b) VIEW.inputB = b;
+    var rawA = readPersonRaw("a"), rawB = readPersonRaw("b");
+    if (rawA) VIEW.draftA = draftFromRaw(rawA);
+    if (rawB) VIEW.draftB = draftFromRaw(rawB);
+    var miss = findMissingDate("a") || findMissingDate("b");
+    if (miss) {
+      VIEW.coupleError = (miss.key === "a" ? "A · 내 사주" : "B · 상대 사주") + "의 " + DATE_FIELD_LABEL[miss.field] + "를 선택해 주세요.";
+      VIEW.focusField = miss;
+      VIEW.scrollTo = null;
+      renderView();
+      return;
+    }
+    VIEW.coupleError = null;
+    VIEW.focusField = null;
+    VIEW.draftA = null;
+    VIEW.draftB = null;
+    VIEW.inputA = readPersonInput("a");
+    VIEW.inputB = readPersonInput("b");
     VIEW.scrollTo = "#rp-score-card";
     renderView();
   }
@@ -1908,7 +1950,8 @@
       var rB = VIEW.inputB ? calcSafe(VIEW.inputB) : null;
       var fA = rA && rA.ok ? buildFacts(rA) : null, fB = rB && rB.ok ? buildFacts(rB) : null;
       var errA = rA && !rA.ok ? rA.error : "", errB = rB && !rB.ok ? rB.error : "";
-      var draftB = VIEW.inputB || defaultPartnerDraft(VIEW.inputA);
+      var draftA = VIEW.draftA || VIEW.inputA;
+      var draftB = VIEW.draftB || VIEW.inputB || defaultPartnerDraft(VIEW.inputA);
       var html = "";
       if (fA) html += coupleHeroCard(fA, fB, optsBase);
       html += '<p class="rp-sample-note">' + (VIEW.isSample
@@ -1916,7 +1959,7 @@
         : (VIEW.isShared
           ? '친구가 보낸 두 사람의 궁합이에요. 아래 <b>나도 내 사주 보기</b>를 누르면 내 생년월일로 바로 볼 수 있어요.'
           : '두 사람 생년월일을 바꿔서 [궁합 다시 보기]를 누르면 바로 다시 계산돼요.')) + '</p>';
-      html += coupleFormHtml(VIEW.inputA, draftB, errA || errB);
+      html += coupleFormHtml(draftA, draftB, VIEW.coupleError || errA || errB);
       if (fA && fB) html += renderCoupleBody(fA, fB, optsBase);
       else if (fA) html += '<div class="rp-note-box"><b>상대 생년월일을 입력해 주세요</b><p>위 <b>B · 상대 사주</b> 칸에 상대 생년월일을 넣고 [궁합 다시 보기]를 누르면 두 사람 궁합 리포트가 열려요.</p></div>';
       /* 궁합 리포트에서도 공유 버튼과 (공유 링크로 열었을 때) CTA 를 붙인다 */
@@ -1932,6 +1975,15 @@
       var t = document.querySelector(VIEW.scrollTo);
       VIEW.scrollTo = null;
       if (t && t.scrollIntoView) t.scrollIntoView({ block: "start" });
+    }
+    if (VIEW.focusField) {
+      var ff = VIEW.focusField;
+      VIEW.focusField = null;
+      var target = document.querySelector('#rp-page .rp-person[data-person="' + ff.key + '"] [data-rp-f="' + ff.field + '"]');
+      if (target) {
+        try { target.focus({ preventScroll: true }); } catch (e) { target.focus(); }
+        if (target.scrollIntoView) target.scrollIntoView({ block: "center" });
+      }
     }
   }
   /* 공유 링크로 열었을 때: 결제·샘플이 아니라 '친구가 보낸 리포트'로 연다 */
@@ -2037,10 +2089,6 @@
     renderCouple1000: renderCouple1000,
     renderBundle2900: renderBundle2900,
     renderCoupleBody: renderCoupleBody,
-    /* 예전 이름 호환 */
-    renderFull990: renderFull1000,
-    renderLove4900: renderLove1000,
-    renderCouple7900: renderCouple1000,
     openSample: openSample,
     openShared: openShared,
     openPaid: openPaid,

@@ -40,10 +40,11 @@
             <button type="button" class="seg-btn" data-cal="lunar" aria-pressed="false">음력</button>
           </div>
           <div class="date-row">
-            <select id="sel-year" aria-label="태어난 해"></select>
-            <select id="sel-month" aria-label="태어난 달"></select>
-            <select id="sel-day" aria-label="태어난 일"></select>
+            <select id="sel-year" aria-label="태어난 해" aria-describedby="birth-error"></select>
+            <select id="sel-month" aria-label="태어난 달" aria-describedby="birth-error"></select>
+            <select id="sel-day" aria-label="태어난 일" aria-describedby="birth-error"></select>
           </div>
+          <p class="form-error" id="birth-error" role="alert" hidden></p>
           <label class="check lunar-leap" id="lunar-leap-wrap" hidden>
             <input type="checkbox" id="chk-leap"> 윤달에 태어났어요
           </label>
