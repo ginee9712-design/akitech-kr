@@ -82,6 +82,14 @@
     return [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1];
   }
 
+  /* 날짜에 개월 수 더하기 (말일은 그 달 마지막 날로) — 대운 시작 해 계산용 */
+  function addMonthsToYmd(y, m, d, months) {
+    var t = (m - 1) + months;
+    var ny = y + Math.floor(t / 12);
+    var nm = ((t % 12) + 12) % 12 + 1;
+    return { y: ny, m: nm, d: Math.min(d, solarDaysInMonth(ny, nm)) };
+  }
+
   function lunarLeapMonth(y) {
     if (y < 1900 || y > 2050) return 0;
     return LUNAR_ROWS[y - LUNAR_BASE_YEAR][0];
@@ -246,6 +254,46 @@
     return { y: dt.y, m: dt.m, d: dt.d, h: h, mi: mi };
   }
 
+  /* 절입 경계 안내 — 출생일(시간 모름) 또는 고른 시진 안에서 입춘·경칩 같은 절입이
+     일어나면 시각에 따라 년주·월주가 달라진다. 계산은 그대로 두고 화면에 주의만 띄운다. */
+  function jieqiBoundaryNote(solar, hourStart) {
+    var hasHour = !(hourStart === null || hourStart === undefined || hourStart === "");
+    var hs = hasHour ? Number(hourStart) : null;
+    var jdA, jdB, label;
+    if (!hasHour) {
+      jdA = jdFromKst(solar.y, solar.m, solar.d, 0);
+      jdB = jdA + 1;
+      label = "태어난 날";
+    } else if (hs === 0) {
+      jdA = jdFromKst(solar.y, solar.m, solar.d, 0);
+      jdB = jdFromKst(solar.y, solar.m, solar.d, 1);
+      label = "태어난 시각(00:00~00:59)";
+    } else if (hs === 23) {
+      jdA = jdFromKst(solar.y, solar.m, solar.d, 23);
+      jdB = jdFromKst(solar.y, solar.m, solar.d, 24);
+      label = "태어난 시각(23:00~23:59)";
+    } else {
+      jdA = jdFromKst(solar.y, solar.m, solar.d, hs);
+      jdB = jdFromKst(solar.y, solar.m, solar.d, hs + 2);
+      label = "태어난 시각(" + pad2(hs) + ":00~" + pad2(hs + 2) + ":00)";
+    }
+    var lamA = sunLongitude(jdA), lamB = sunLongitude(jdB);
+    for (var k = 0; k < 12; k++) {
+      var tgt = JIEQI_LON[k];
+      var dA = mod360(tgt - lamA), dB = mod360(tgt - lamB);
+      if (dA < dB && dA < 6) {
+        var jd = findJieqiJd(tgt, jdA + dA / MEAN_SUN_DEG_PER_DAY);
+        if (jd > jdA && jd < jdB) {
+          var p = jdToKstParts(jd);
+          var name = JIEQI_NAMES[k];
+          var what = (k === 0) ? "해가 바뀌는 입춘" : "달이 바뀌는 " + name;
+          return label + " 안에 " + name + " 절입(" + pad2(p.h) + ":" + pad2(p.mi) + ")이 있어요 — 절입 전후면 " + what + "이라 사주가 달라질 수 있어요.";
+        }
+      }
+    }
+    return "";
+  }
+
   function calcDaewoon(res, nowYear) {
     var P = res.pillars;
     if (!P || !res.solar) return null;
@@ -269,6 +317,16 @@
     var exactYears = days / 3;                           // 3일 = 1년
     var daeunsu = Math.round(exactYears);                // 나머지 반올림 (1일 버림 · 2일 올림)
     var jq = jdToKstParts(jdJq);
+    /* 첫 대운이 실제로 시작하는 해: 생일 + (일수÷3)년을 달력 기준으로 더한다.
+       사흘=1년 · 하루=4개월 · 한 달≈30일 → 개월 + 남은 일수
+       예) 2000-02-29생 1.86년 = 22개월 10일 → 2002-01-08 → 2002년 */
+    var totalMonths = exactYears * 12;
+    var addMonths = Math.floor(totalMonths);
+    var addDays = Math.round((totalMonths - addMonths) * 30);
+    var startM = addMonthsToYmd(res.solar.y, res.solar.m, res.solar.d, addMonths);
+    var startD = jdnToDate(dateToJdn(startM.y, startM.m, startM.d) + addDays);
+    var start0 = { y: startD.y, m: startD.m, d: startD.d };
+    var firstYear = start0.y;
 
     var mIdx = gzIndex(P.month.stem, P.month.branch);
     var list = [];
@@ -276,10 +334,11 @@
       var gi = mod(mIdx + (forward ? 1 : -1) * (n + 1), 60);
       var st = gi % 10, br = gi % 12;
       var startAge = daeunsu + n * 10;
+      var sYear = firstYear + n * 10;
       list.push({
         n: n, stem: st, branch: br, gz: gzName(st, br), gzHanja: gzHanja(st, br),
         startAge: startAge, endAge: startAge + 9,
-        startYear: res.solar.y + startAge, endYear: res.solar.y + startAge + 9,
+        startYear: sYear, endYear: sYear + 9,
         stemTG: tenGodIdx(res.an.dayStem, st),
         branchTG: tenGodIdx(res.an.dayStem, BRANCH_MAIN_STEM[br]),
         isCurrent: false
@@ -287,7 +346,7 @@
     }
     var nowY = nowYear || kstNow().y;
     var ageNow = nowY - res.solar.y;
-    var curIdx = Math.floor((ageNow - daeunsu) / 10);
+    var curIdx = Math.floor((nowY - firstYear) / 10);
     if (curIdx < 0) curIdx = -1;
     if (curIdx > list.length - 1) curIdx = list.length - 1;
     if (curIdx >= 0) list[curIdx].isCurrent = true;
@@ -295,6 +354,8 @@
     return {
       ok: true,
       forward: forward,
+      firstYear: firstYear,
+      firstDate: start0,
       yangYear: yangYear,
       reason: (yangYear ? "양년(연간 " + STEMS[yStem] + ")" : "음년(연간 " + STEMS[yStem] + ")") + " · " + (isMale ? "남성" : "여성") + " → " + (forward ? "순행" : "역행"),
       daeunsu: daeunsu,
@@ -798,6 +859,8 @@
       var input = readForm();
       var res = calc(input);
       if (!res.ok) { toast(res.error || "입력을 확인해 주세요"); return; }
+      /* 공유 링크로 들어왔던 주소라면 내 사주로 새로 본 뒤 주소의 옛 값을 지운다 */
+      if (location.search && history.replaceState) { try { history.replaceState(null, "", location.pathname); } catch (err) {} }
       renderResult(input, res);
       showResult(true);
     });
@@ -895,8 +958,9 @@
     return { base: y, months: months };
   }
 
-  function renderResult(input, res) {
-    CURRENT = { input: input, res: res };
+  function renderResult(input, res, opts) {
+    opts = opts || {};
+    CURRENT = { input: input, res: res, shared: !!opts.shared };
     var an = res.an, P = res.pillars;
     var dm = DAY_MASTER[an.dayStem];
     var mt = MONTH_TG_TEXT[an.monthTG];
@@ -941,9 +1005,16 @@
 
     var html = "";
 
+    /* ===== 공유 링크로 열었을 때 ===== */
+    if (opts.shared) {
+      html += '<div class="shared-banner" role="note"><span class="sb-badge">공유된 결과</span><p>친구가 보낸 사주예요. 내 사주도 궁금하면 맨 아래 <b>나도 내 사주 보기</b>를 눌러요.</p></div>';
+    }
+
     /* ===== HERO CARD ===== */
     html += '<section class="hero-card" aria-label="내 사주 요약">';
     html += '<p class="hero-card-top">' + fmtDate(res.solar.y, res.solar.m, res.solar.d) + " (" + solarW + ") · 음력 " + res.lunar.m + "." + res.lunar.d + (res.lunar.leap ? " 윤달" : "") + " · " + genderText + " · " + hourText + "</p>";
+    var boundaryNote = jieqiBoundaryNote(res.solar, res.hourStart);
+    if (boundaryNote) html += '<p class="boundary-note">⚠ ' + boundaryNote + "</p>";
     html += '<div class="pillars">'
       + pillarCell("년주", P.year, false)
       + pillarCell("월주", P.month, false)
@@ -963,6 +1034,7 @@
       + buildElemBars(an)
       + '<p class="elem-comment">' + elemFactText(an) + "</p>"
       + "</div>";
+    html += '<button type="button" class="hero-share" id="btn-share-hero">이 결과 공유하기 <span aria-hidden="true">↗</span></button>';
     html += "</section>";
 
     /* ===== 어? 내 얘기잖아 ===== */
@@ -1078,19 +1150,45 @@
     html += "</section>";
 
     /* ===== 공유 ===== */
-    html += '<section class="sec share-sec" aria-label="공유하기">'
-      + '<h2 class="sec-title">친구한테 자랑하기</h2>'
-      + '<p class="share-sub">내 일주 카드 저장하거나 링크 복사해서 바로 보내기.</p>'
-      + '<div class="share-row">'
-      + '<button type="button" class="btn-share" id="btn-save-card">결과 카드 저장</button>'
-      + '<button type="button" class="btn-share" id="btn-copy-link">링크 복사</button>'
-      + "</div></section>";
+    html += '<section class="sec share-sec" id="share-sec" aria-label="공유하기">'
+      + '<h2 class="sec-title">친구한테 보내기</h2>'
+      + '<p class="share-sub">링크만 보내면 친구도 같은 결과를 바로 봐요.</p>'
+      + '<button type="button" class="btn-share-main" id="btn-open-share">공유하기</button>'
+      + '<button type="button" class="btn-share-sub" id="btn-save-card">결과 카드 저장</button>'
+      + '<p class="share-privacy">링크에 담기는 건 생년월일·시간·성별뿐이에요. 이름·연락처는 안 들어가요.</p>'
+      + "</section>";
+
+    /* ===== 공유 링크로 들어온 사람에게: 나도 내 사주 보기 ===== */
+    if (opts.shared) {
+      html += '<section class="shared-cta" aria-label="나도 내 사주 보기">'
+        + '<p class="shared-cta-t">내 사주도 궁금하지?</p>'
+        + '<p class="shared-cta-s">복채 천 원 · 생년월일만 넣으면 3초</p>'
+        + '<a class="shared-cta-btn" href="' + location.pathname + '">나도 내 사주 보기 <span aria-hidden="true">→</span></a>'
+        + "</section>";
+    }
 
     $("result-body").innerHTML = html;
 
     /* 이벤트 바인딩 (결과 카드) */
-    $("btn-save-card").addEventListener("click", function () { saveShareCard(res); });
-    $("btn-copy-link").addEventListener("click", function () { copyShareLink(input); });
+    $("btn-save-card").addEventListener("click", function () { saveShareCard(res, { share: false }); });
+    $("btn-open-share").addEventListener("click", function () { openShareSheet(res, input); });
+    var heroShareBtn = $("btn-share-hero");
+    if (heroShareBtn) heroShareBtn.addEventListener("click", function () { openShareSheet(res, input); });
+  }
+
+  /* 공유 시트 열기 — share.js 가 있으면 그쪽으로, 없으면 링크 복사 */
+  function openShareSheet(res, input, product, inputB) {
+    if (!window.YeonbunShare) {
+      copyShareLink(input);
+      return;
+    }
+    window.YeonbunShare.open({
+      input: input,
+      inputB: inputB || null,
+      product: product || null,
+      res: res,
+      onCard: (product === "couple1000") ? null : function () { saveShareCard(res, { share: true }); }
+    });
   }
 
   function onResultClick(e) {
@@ -1105,13 +1203,13 @@
      ============================================================ */
   function buildShareUrl(input) {
     var sp = new URLSearchParams();
-    sp.set("cal", input.calendar);
+    sp.set("cal", input.calendar === "lunar" ? "lunar" : "solar");
     sp.set("y", String(input.y));
     sp.set("m", String(input.m));
     sp.set("d", String(input.d));
     if (input.calendar === "lunar" && input.leap) sp.set("leap", "1");
-    sp.set("h", input.hour === null || input.hour === undefined ? "" : String(input.hour));
-    sp.set("g", input.gender);
+    if (input.hour !== null && input.hour !== undefined && input.hour !== "") sp.set("h", String(input.hour));
+    sp.set("g", input.gender === "m" ? "m" : "f");
     return location.origin + location.pathname + "?" + sp.toString();
   }
 
@@ -1234,27 +1332,47 @@
     txt("참고·오락 목적 운세 콘텐츠 · 브라우저에서만 계산돼요", W - 84, 1278, 22, "#8E7B63", 500, "right");
   }
 
-  function saveShareCard(res) {
+  function saveShareCard(res, opts) {
+    opts = opts || {};
     try {
       drawShareCard(res);
       var c = $("share-canvas");
       var filename = "천원복채-2027-" + res.pillars.day.gz + "일주.png";
-      if (c.toBlob) {
-        c.toBlob(function (blob) {
-          if (!blob) { toast("카드 저장에 실패했어요"); return; }
+      function download(blob) {
+        if (blob) {
           var url = URL.createObjectURL(blob);
           var a = document.createElement("a");
           a.href = url; a.download = filename;
           document.body.appendChild(a); a.click(); a.remove();
           setTimeout(function () { URL.revokeObjectURL(url); }, 1200);
-          toast("결과 카드를 저장했어요 🖼");
-        }, "image/png");
-      } else {
-        var a2 = document.createElement("a");
-        a2.href = c.toDataURL("image/png"); a2.download = filename;
-        document.body.appendChild(a2); a2.click(); a2.remove();
+        } else {
+          var a2 = document.createElement("a");
+          a2.href = c.toDataURL("image/png"); a2.download = filename;
+          document.body.appendChild(a2); a2.click(); a2.remove();
+        }
         toast("결과 카드를 저장했어요 🖼");
       }
+      function handle(blob) {
+        if (!blob) { toast("카드 저장에 실패했어요"); return; }
+        /* 공유 시트로 이미지 자체를 보내기 (아이폰 사과·크롬: 공유 시트에 인스타그램이 뜸) */
+        if (opts.share && typeof navigator.canShare === "function" && typeof File === "function") {
+          try {
+            var file = new File([blob], filename, { type: "image/png" });
+            if (navigator.canShare({ files: [file] })) {
+              navigator.share({ files: [file], title: "천원복채 2027 사주 카드" }).then(function () {
+                toast("카드 이미지를 보냈어요");
+              }, function (err) {
+                if (err && err.name === "AbortError") return;
+                download(blob);
+              });
+              return;
+            }
+          } catch (e) { /* 아래 다운로드로 폴백 */ }
+        }
+        download(blob);
+      }
+      if (c.toBlob) c.toBlob(handle, "image/png");
+      else download(null);
     } catch (err) {
       toast("카드 저장에 실패했어요");
     }
@@ -1338,21 +1456,37 @@
     document.querySelectorAll("[data-biz-info]").forEach(function (el) { el.textContent = text; });
   }
 
+  function readQueryInput(sp, prefix) {
+    return {
+      calendar: sp.get(prefix + "cal") === "lunar" ? "lunar" : "solar",
+      y: Number(sp.get(prefix + "y")), m: Number(sp.get(prefix + "m")), d: Number(sp.get(prefix + "d")),
+      leap: sp.get(prefix + "leap") === "1",
+      hour: sp.get(prefix + "h") === null ? "" : sp.get(prefix + "h"),
+      gender: sp.get(prefix + "g") === "m" ? "m" : "f"
+    };
+  }
+
   function tryAutoFromQuery() {
     var sp = new URLSearchParams(location.search || "");
     if (!sp.has("y") || !sp.has("m") || !sp.has("d")) return false;
-    var input = {
-      calendar: sp.get("cal") === "lunar" ? "lunar" : "solar",
-      y: Number(sp.get("y")), m: Number(sp.get("m")), d: Number(sp.get("d")),
-      leap: sp.get("leap") === "1",
-      hour: sp.get("h") === null ? "" : sp.get("h"),
-      gender: sp.get("g") === "m" ? "m" : "f"
-    };
+    var input = readQueryInput(sp, "");
     var res = calc(input);
     if (!res.ok) return false;
     applyInput(input);
-    renderResult(input, res);
+    renderResult(input, res, { shared: true });
     showResult(true);
+
+    /* 공유 링크에 리포트 키(p)가 있으면 그 리포트도 바로 연다 (궁합은 상대 b값까지) */
+    var R = window.YeonbunReports;
+    var pKey = (R && typeof R.normalizeProductKey === "function") ? R.normalizeProductKey(sp.get("p")) : null;
+    if (pKey && typeof R.openShared === "function") {
+      var inputB = null;
+      if (pKey === "couple1000" && sp.has("by") && sp.has("bm") && sp.has("bd")) {
+        inputB = readQueryInput(sp, "b");
+        if (!calc(inputB).ok) inputB = null;
+      }
+      R.openShared(pKey, input, inputB);
+    }
     return true;
   }
 
@@ -1369,11 +1503,9 @@
     $("pay-sheet-body").addEventListener("click", function (e) { if (closed(e)) closeSheet(); });
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !$("pay-sheet").hidden) closeSheet(); });
 
-    tryAutoFromQuery();
-
-    /* 테스트·디버깅용 공개 API */
+    /* 테스트·디버깅용 공개 API — 공유 링크(p)로 리포트를 여는 tryAutoFromQuery 보다 먼저 준비 */
     window.YeonbunSaju = {
-      version: "1.1.0",
+      version: "1.2.0",
       calc: calc,
       calcDaewoon: calcDaewoon,
       computePillars: computePillars,
@@ -1383,9 +1515,14 @@
       jdnToDate: jdnToDate,
       sunLongitude: sunLongitude,
       tenGodIdx: tenGodIdx,
+      jieqiBoundaryNote: jieqiBoundaryNote,
+      openShare: openShareSheet,
+      saveShareCard: saveShareCard,
       drawShareCard: function () { if (!CURRENT) return false; drawShareCard(CURRENT.res); return true; },
       getCurrent: function () { return CURRENT; }
     };
+
+    tryAutoFromQuery();
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);

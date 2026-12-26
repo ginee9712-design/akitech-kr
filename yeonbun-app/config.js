@@ -101,6 +101,16 @@ window.YEONBUN_CONFIG = {
     contactEmail: "akmal.akitech@gmail.com"
   },
 
+  /* ---------- 공유 (카카오톡 카드) ----------
+     kakaoJsKey 에 카카오 디벨로퍼스 > 내 애플리케이션 > JavaScript 키를 넣으면
+     공유 시트의 [카카오톡] 버튼이 카드형 공유(Kakao.Share.sendDefault)로 열립니다.
+     비어 있으면 SDK 를 불러오지 않고, 링크 복사 → 카톡에 붙여넣기 로 동작합니다.
+     ※ 카카오 디벨로퍼스 > 플랫폼 > Web 에 https://akitech.kr 도메인 등록 필요 */
+  share: {
+    kakaoJsKey: "",
+    kakaoSdkUrl: "https://t1.kakaocdn.net/kakao_js_sdk/2.7.4/kakao.min.js"
+  },
+
   inquiryEmail: "akmal.akitech@gmail.com",
   instagram: "@yeon_bun.saju"
 };

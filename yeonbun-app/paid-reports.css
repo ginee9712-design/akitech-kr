@@ -223,3 +223,15 @@
 .rp-dw-nowhead b{display:block;font-size:16px;font-weight:900;color:var(--ink);line-height:1.35}
 .rp-dw-nowhead small{display:block;font-size:12px;color:var(--muted);margin-top:3px;font-weight:600}
 @media(min-width:720px){.rp-dw-list{grid-template-columns:1fr 1fr}}
+
+/* ===== 리포트 공유 (2026-12-26) ===== */
+.rp-ribbon-shared{background:#fff;color:var(--ink);border:1.5px solid var(--pink);border-style:solid}
+.rp-shared-bar{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;margin:0 0 12px;padding:10px 12px;border-radius:18px;background:#fff;border:1.5px dashed var(--pink);font-size:12.5px;color:var(--ink-soft)}
+.rp-shared-badge{font-size:11px;font-weight:900;color:#fff;background:var(--pink);border-radius:999px;padding:3px 9px;white-space:nowrap}
+.rp-shared-txt{font-weight:700}
+.rp-shared-cta{margin-left:auto;font-size:12.5px;font-weight:900;color:var(--pink-deep);white-space:nowrap}
+.rp-shared-end{margin:18px 0 14px;padding:20px 18px 18px;border-radius:26px;background:linear-gradient(160deg,#FF5C7A,#F23D63);color:#fff;text-align:center;box-shadow:0 14px 32px rgba(242,61,99,.28)}
+.rp-shared-end-t{margin:0;font-size:21px;font-weight:900;letter-spacing:-.03em;color:#fff}
+.rp-shared-end-s{margin:4px 0 13px;font-size:13px;color:#FFE1E8;font-weight:700}
+.rp-share-cta{margin:6px 0 16px;text-align:center}
+.rp-share-cta .share-privacy{margin:9px 2px 0;text-align:center}

@@ -1039,6 +1039,17 @@
   /* ============================================================
      HTML 조각 — 1,000원 신년운세 풀버전
      ============================================================ */
+  /* 상단 리본: 샘플 / 공유된 리포트 / 결제 완료 */
+  function ribbonKind(opts) {
+    opts = opts || {};
+    return opts.isSample ? "sample" : (opts.isShared ? "shared" : "paid");
+  }
+  function ribbonHtml(opts) {
+    var k = ribbonKind(opts);
+    if (k === "sample") return '<div class="rp-ribbon">샘플 미리보기 · 데모 사주</div>';
+    if (k === "shared") return '<div class="rp-ribbon rp-ribbon-shared">공유된 리포트</div>';
+    return '<div class="rp-ribbon rp-ribbon-paid">🔓 결제 완료 · 잠금 해제</div>';
+  }
   function heroCard(o) {
     var f = o.f;
     var chips = '<span class="chip">일주 ' + f.dayGZ + '</span>'
@@ -1047,7 +1058,7 @@
       + '<span class="chip">일지 ' + TEN_GODS[f.dayTG] + '</span>'
       + (f.cheonul2027 ? '<span class="chip chip-gold">2027 천을귀인 ✦</span>' : '');
     return '<section class="rp-hero' + (o.isSample ? ' is-sample' : '') + '">'
-      + '<div class="rp-ribbon' + (o.isSample ? '' : ' rp-ribbon-paid') + '">' + (o.isSample ? '샘플 미리보기 · 데모 사주' : '🔓 결제 완료 · 잠금 해제') + '</div>'
+      + ribbonHtml(o)
       + '<p class="rp-hero-eyebrow">' + o.eyebrow + '</p>'
       + '<h1 class="rp-hero-title">' + o.title + '</h1>'
       + '<p class="rp-hero-sub">' + o.sub + '</p>'
@@ -1158,7 +1169,7 @@
     var w1 = bm.list[bm.warn[0] - 1], w2 = bm.list[bm.warn[1] - 1];
     var html = "";
 
-    html += heroCard({ eyebrow: "천원복채 · 2027 정미년 신년운세", title: "2027 정미년<br>신년운세 풀버전", sub: "복채 1,000원 · 무료 화면에서 잠겨 있던 3가지 + 1~12월 캘린더 전부", f: f, isSample: !!opts.isSample });
+    html += heroCard({ eyebrow: "천원복채 · 2027 정미년 신년운세", title: "2027 정미년<br>신년운세 풀버전", sub: "복채 1,000원 · 무료 화면에서 잠겨 있던 3가지 + 1~12월 캘린더 전부", f: f, isSample: !!opts.isSample, isShared: !!opts.isShared });
     html += sampleNote(opts);
     html += '<section class="rp-sec">' + sum990(f, bm) + '</section>';
 
@@ -1319,7 +1330,7 @@
     var dw = getDaewoon(res);
     var dm = DAY[f.dayStem];
     var html = "";
-    html += heroCard({ eyebrow: "천원복채 · 내 10년 대운 풀이", title: "내 10년<br>대운 풀이", sub: "복채 1,000원 · 순행·역행 · 대운수 · 10년마다 바뀌는 대운 타임라인", f: f, isSample: !!opts.isSample });
+    html += heroCard({ eyebrow: "천원복채 · 내 10년 대운 풀이", title: "내 10년<br>대운 풀이", sub: "복채 1,000원 · 순행·역행 · 대운수 · 10년마다 바뀌는 대운 타임라인", f: f, isSample: !!opts.isSample, isShared: !!opts.isShared });
     html += sampleNote(opts);
     if (!dw || !dw.ok) {
       html += '<div class="rp-card"><p class="rp-p">대운을 계산하지 못했어요.</p></div>' + reportFoot();
@@ -1466,7 +1477,7 @@
     var routes = buildRoutes(f, bm);
     var html = "";
 
-    html += heroCard({ eyebrow: "천원복채 · 연애·결혼 집중 풀이", title: "연애·결혼<br>집중 풀이", sub: "복채 1,000원 · 내 연애 패턴 · 2027 이상형과 만남 경로 · 상황별 조언 · 갈등과 화해법", f: f, isSample: !!opts.isSample });
+    html += heroCard({ eyebrow: "천원복채 · 연애·결혼 집중 풀이", title: "연애·결혼<br>집중 풀이", sub: "복채 1,000원 · 내 연애 패턴 · 2027 이상형과 만남 경로 · 상황별 조언 · 갈등과 화해법", f: f, isSample: !!opts.isSample, isShared: !!opts.isShared });
     html += sampleNote(opts);
 
     /* 01 — 내 연애 패턴 */
@@ -1567,7 +1578,7 @@
   function coupleHeroCard(fA, fB, opts) {
     opts = opts || {};
     return '<section class="rp-hero' + (opts.isSample ? ' is-sample' : '') + '">'
-      + '<div class="rp-ribbon' + (opts.isSample ? '' : ' rp-ribbon-paid') + '">' + (opts.isSample ? '샘플 미리보기 · 데모 사주' : '🔓 결제 완료 · 잠금 해제') + '</div>'
+      + ribbonHtml(opts)
       + '<p class="rp-hero-eyebrow">천원복채 · 2인 궁합 정밀 리포트</p>'
       + '<h1 class="rp-hero-title">두 사람,<br>어디까지 맞을까?</h1>'
       + '<p class="rp-hero-sub">오행 상생·상극 · 일주 합·충 · 2027 관계 흐름 · 싸움 포인트와 사용설명서</p>'
@@ -1726,7 +1737,7 @@
   function bundleHeroCard(f, opts) {
     opts = opts || {};
     return '<section class="rp-hero' + (opts.isSample ? ' is-sample' : '') + '">'
-      + '<div class="rp-ribbon' + (opts.isSample ? '' : ' rp-ribbon-paid') + '">' + (opts.isSample ? '샘플 미리보기 · 데모 사주' : '🔓 결제 완료 · 잠금 해제') + '</div>'
+      + ribbonHtml(opts)
       + '<p class="rp-hero-eyebrow">천원복채 · 전체 패키지</p>'
       + '<h1 class="rp-hero-title">네 가지 복채를<br>한 번에</h1>'
       + '<p class="rp-hero-sub">복채 1,000원씩 따로 열면 4,000원 — 전체 패키지는 2,900원</p>'
@@ -1842,23 +1853,56 @@
     if (el) el.hidden = true;
     document.body.style.overflow = "";
   }
+  /* ---------- 리포트 안 공유 버튼 · 공유 링크로 열었을 때 CTA ---------- */
+  function shareBoxHtml() {
+    return '<div class="rp-share-cta">'
+      + '<button type="button" class="btn-share-main rp-share-btn" data-rp-share>이 리포트 공유하기</button>'
+      + '<p class="share-privacy">링크에 담기는 건 생년월일·시간·성별뿐이에요. 이름·연락처는 안 들어가요.</p>'
+      + '</div>';
+  }
+  function sharedBarHtml() {
+    return '<div class="rp-shared-bar"><span class="rp-shared-badge">공유된 리포트</span>'
+      + '<span class="rp-shared-txt">친구가 보낸 사주예요</span>'
+      + '<a class="rp-shared-cta" href="' + location.pathname + '">나도 내 사주 보기 →</a></div>';
+  }
+  function sharedEndHtml() {
+    return '<section class="rp-shared-end" aria-label="나도 내 사주 보기">'
+      + '<p class="rp-shared-end-t">내 사주도 궁금하지?</p>'
+      + '<p class="rp-shared-end-s">복채 천 원 · 생년월일만 넣으면 3초</p>'
+      + '<a class="shared-cta-btn" href="' + location.pathname + '">나도 내 사주 보기 <span aria-hidden="true">→</span></a>'
+      + '</section>';
+  }
+  function finalizeReportHtml(html) {
+    if (html.indexOf('<footer class="rp-foot">') !== -1) {
+      html = html.replace('<footer class="rp-foot">', shareBoxHtml() + '<footer class="rp-foot">');
+    } else {
+      html += shareBoxHtml();
+    }
+    if (VIEW && VIEW.isShared) html = sharedBarHtml() + html + sharedEndHtml();
+    return html;
+  }
+  function viewBadgeText() {
+    if (VIEW.isSample) return "샘플";
+    if (VIEW.isShared) return "공유";
+    return "🔓 잠금 해제";
+  }
   function renderView() {
     var el = ensureOverlay();
     var page = document.getElementById("rp-page");
     var badge = document.getElementById("rp-topbar-badge");
     if (!VIEW) return;
-    var optsBase = { isSample: VIEW.isSample, sampleLabel: fmtInputLabel(VIEW.inputA) };
+    var optsBase = { isSample: VIEW.isSample, isShared: !!VIEW.isShared, sampleLabel: fmtInputLabel(VIEW.inputA) };
     if (VIEW.product === "full1000" || VIEW.product === "love1000" || VIEW.product === "daewoon1000") {
       var resA = calcSafe(VIEW.inputA);
-      if (!resA || !resA.ok) { page.innerHTML = '<p class="rp-error">⚠ ' + esc((resA && resA.error) || "날짜를 확인해 주세요.") + '</p>'; }
-      else if (VIEW.product === "full1000") page.innerHTML = renderFull1000(VIEW.inputA, resA, optsBase);
-      else if (VIEW.product === "daewoon1000") page.innerHTML = renderDaewoon1000(VIEW.inputA, resA, optsBase);
-      else page.innerHTML = renderLove1000(VIEW.inputA, resA, optsBase);
-      badge.textContent = VIEW.isSample ? "샘플" : "🔓 잠금 해제";
+      if (!resA || !resA.ok) page.innerHTML = '<p class="rp-error">⚠ ' + esc((resA && resA.error) || "날짜를 확인해 주세요.") + '</p>';
+      else if (VIEW.product === "full1000") page.innerHTML = finalizeReportHtml(renderFull1000(VIEW.inputA, resA, optsBase));
+      else if (VIEW.product === "daewoon1000") page.innerHTML = finalizeReportHtml(renderDaewoon1000(VIEW.inputA, resA, optsBase));
+      else page.innerHTML = finalizeReportHtml(renderLove1000(VIEW.inputA, resA, optsBase));
+      badge.textContent = viewBadgeText();
     } else if (VIEW.product === "bundle2900") {
       var rAb = calcSafe(VIEW.inputA);
-      page.innerHTML = renderBundle2900(rAb, null, optsBase);
-      badge.textContent = VIEW.isSample ? "샘플" : "🔓 잠금 해제";
+      page.innerHTML = finalizeReportHtml(renderBundle2900(rAb, null, optsBase));
+      badge.textContent = viewBadgeText();
     } else {
       var rA = calcSafe(VIEW.inputA);
       var rB = VIEW.inputB ? calcSafe(VIEW.inputB) : null;
@@ -1866,15 +1910,20 @@
       var errA = rA && !rA.ok ? rA.error : "", errB = rB && !rB.ok ? rB.error : "";
       var draftB = VIEW.inputB || defaultPartnerDraft(VIEW.inputA);
       var html = "";
-      if (fA) html += coupleHeroCard(fA, fB, { isSample: VIEW.isSample });
+      if (fA) html += coupleHeroCard(fA, fB, optsBase);
       html += '<p class="rp-sample-note">' + (VIEW.isSample
         ? '지금 보고 있는 건 <b>' + esc(fmtInputLabel(VIEW.inputA)) + ' × ' + esc(fmtInputLabel(VIEW.inputB)) + '</b> 기준의 샘플 궁합이에요. 실제 결제 후에는 두 사람 생년월일을 넣고 내 궁합이 열려요.'
-        : '두 사람 생년월일을 바꿔서 [궁합 다시 보기]를 누르면 바로 다시 계산돼요.') + '</p>';
+        : (VIEW.isShared
+          ? '친구가 보낸 두 사람의 궁합이에요. 아래 <b>나도 내 사주 보기</b>를 누르면 내 생년월일로 바로 볼 수 있어요.'
+          : '두 사람 생년월일을 바꿔서 [궁합 다시 보기]를 누르면 바로 다시 계산돼요.')) + '</p>';
       html += coupleFormHtml(VIEW.inputA, draftB, errA || errB);
       if (fA && fB) html += renderCoupleBody(fA, fB, optsBase);
       else if (fA) html += '<div class="rp-note-box"><b>상대 생년월일을 입력해 주세요</b><p>위 <b>B · 상대 사주</b> 칸에 상대 생년월일을 넣고 [궁합 다시 보기]를 누르면 두 사람 궁합 리포트가 열려요.</p></div>';
+      /* 궁합 리포트에서도 공유 버튼과 (공유 링크로 열었을 때) CTA 를 붙인다 */
+      if (fA && fB) html = finalizeReportHtml(html);
+      else if (VIEW.isShared) html = sharedBarHtml() + html;
       page.innerHTML = html;
-      badge.textContent = VIEW.isSample ? "샘플" : "🔓 잠금 해제";
+      badge.textContent = viewBadgeText();
     }
     el.hidden = false;
     el.scrollTop = 0;
@@ -1884,6 +1933,17 @@
       VIEW.scrollTo = null;
       if (t && t.scrollIntoView) t.scrollIntoView({ block: "start" });
     }
+  }
+  /* 공유 링크로 열었을 때: 결제·샘플이 아니라 '친구가 보낸 리포트'로 연다 */
+  function openShared(productKey, inputA, inputB) {
+    var key = normalizeProductKey(productKey);
+    if (!key) return;
+    VIEW = {
+      product: key, isSample: false, isShared: true,
+      inputA: cloneInput(inputA),
+      inputB: inputB ? cloneInput(inputB) : null
+    };
+    renderView();
   }
   function openSample(productKey, opts) {
     opts = opts || {};
@@ -1930,6 +1990,20 @@
     if (installed) return;
     installed = true;
     document.addEventListener("click", function (e) {
+      var sh = e.target.closest ? e.target.closest("[data-rp-share]") : null;
+      if (sh) {
+        e.preventDefault();
+        if (VIEW && window.YeonbunShare) {
+          var res = calcSafe(VIEW.inputA);
+          window.YeonbunShare.open({
+            input: VIEW.inputA, inputB: VIEW.inputB, product: VIEW.product, res: res,
+            onCard: VIEW.product === "couple1000" ? null : function () {
+              if (window.YeonbunSaju && window.YeonbunSaju.saveShareCard) window.YeonbunSaju.saveShareCard(res, { share: true });
+            }
+          });
+        }
+        return;
+      }
       var s = e.target.closest ? e.target.closest("[data-rp-sample]") : null;
       if (!s) return;
       e.preventDefault();
@@ -1942,6 +2016,8 @@
     decorateResult();
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape") {
+        var sh = document.getElementById("share-sheet");
+        if (sh && !sh.hidden) return;   // 공유 시트만 닫기
         var el = document.getElementById("rp-screen");
         if (el && !el.hidden) closeReport();
       }
@@ -1966,6 +2042,7 @@
     renderLove4900: renderLove1000,
     renderCouple7900: renderCouple1000,
     openSample: openSample,
+    openShared: openShared,
     openPaid: openPaid,
     closeReport: closeReport,
     attach: attach,
