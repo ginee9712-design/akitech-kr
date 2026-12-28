@@ -232,22 +232,22 @@
       return;
     }
     if (kind === "kakao") {
+      var copyFallback = function () {
+        copy(url).then(function (copied) {
+          toast(copied ? "링크를 복사했어요 · 카카오톡에 붙여넣으면 카드로 떠요" : "복사가 막혀 있어요. 링크를 길게 눌러 복사해 주세요");
+        });
+      };
+      if (!kakaoKey() && canNativeShare()) {
+        nativeShare({ title: kakaoInfo(current).title, text: shareText(current), url: url }).then(function (r) {
+          if (r !== "shared") copyFallback();
+        });
+        return;
+      }
       ensureKakao(function (ok) {
         if (ok && window.Kakao && window.Kakao.Share) {
           try { kakaoSend(current); return; } catch (e) { /* 아래 폴백 */ }
         }
-        if (canNativeShare()) {
-          nativeShare({ title: kakaoInfo(current).title, text: shareText(current), url: url }).then(function (r) {
-            if (r === "shared" || r === "cancelled") return;
-            copy(url).then(function (copied) {
-              toast(copied ? "링크를 복사했어요 · 카카오톡에 붙여넣으면 카드로 떠요" : "복사가 막혀 있어요. 링크를 길게 눌러 복사해 주세요");
-            });
-          });
-          return;
-        }
-        copy(url).then(function (copied) {
-          toast(copied ? "링크를 복사했어요 · 카카오톡에 붙여넣으면 카드로 떠요" : "복사가 막혀 있어요. 링크를 길게 눌러 복사해 주세요");
-        });
+        copyFallback();
       });
       return;
     }
@@ -255,7 +255,7 @@
       var payload = { title: kakaoInfo(current).title, text: shareText(current), url: url };
       if (canNativeShare()) {
         nativeShare(payload).then(function (r) {
-          if (r === "shared" || r === "cancelled") return;
+          if (r === "shared") return;
           copy(url).then(function () { toast("링크를 복사했어요 · 보내려는 앱에 붙여넣으면 돼요"); });
         });
       } else {
