@@ -102,7 +102,13 @@
         } catch (e) { resolve(false); }
       }
       if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
-        navigator.clipboard.writeText(text).then(function () { resolve(true); }, fallback);
+        var settled = false;
+        var timer = setTimeout(function () { if (!settled) { settled = true; fallback(); } }, 1200);
+        navigator.clipboard.writeText(text).then(function () {
+          if (!settled) { settled = true; clearTimeout(timer); resolve(true); }
+        }, function () {
+          if (!settled) { settled = true; clearTimeout(timer); fallback(); }
+        });
       } else fallback();
     });
   }
@@ -113,10 +119,14 @@
   function nativeShare(payload) {
     if (!canNativeShare()) return Promise.resolve("unsupported");
     try {
-      return navigator.share(payload).then(function () { return "shared"; }, function (err) {
-        if (err && err.name === "AbortError") return "cancelled";
-        return "failed";
-      });
+      /* 인앱 브라우저에서 공유 시트가 안 열리고 응답이 없을 수 있어 시간 제한을 둔다 */
+      return Promise.race([
+        navigator.share(payload).then(function () { return "shared"; }, function (err) {
+          if (err && err.name === "AbortError") return "cancelled";
+          return "failed";
+        }),
+        new Promise(function (resolve) { setTimeout(function () { resolve("failed"); }, 1500); })
+      ]);
     } catch (e) { return Promise.resolve("failed"); }
   }
 
