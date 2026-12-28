@@ -253,3 +253,9 @@
   .rp-sec-t,.rp-h3,.rp-hero-title{color:#3A2A32!important}
   .rp-p,.rp-lead,.rp-hero-sub{color:#5C4750!important}
 }
+
+/* 2027 월별 리포트 분기 요약 */
+.rp-quarter-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 14px}
+.rp-quarter{padding:11px 13px;border-radius:16px;background:#FFF0F3;border:1px solid #FFD3DC}
+.rp-quarter b{display:block;font-size:14.5px;font-weight:900;color:#F23D63}
+.rp-quarter span{font-size:12.5px;line-height:1.5;color:#5C4750}

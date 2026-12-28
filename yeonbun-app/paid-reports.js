@@ -1108,7 +1108,7 @@
     var cls = 'rp-mo' + (x.isTop ? ' is-top' : (x.isWarn ? ' is-warn' : ''));
     return '<article class="' + cls + '">'
       + '<div class="rp-mo-m"><b>' + x.m + '월</b><span>' + x.name + '</span><small>' + x.range + '</small></div>'
-      + '<div class="rp-mo-c"><div class="rp-mo-top"><span class="rp-tag ' + tag.cls + '">' + tag.label + '</span><span class="rp-mo-gz">' + x.gzK + '월</span></div>'
+      + '<div class="rp-mo-c"><div class="rp-mo-top"><span class="rp-tag ' + tag.cls + '">' + tag.label + '</span><span class="rp-mo-gz">' + x.gzK + '월 · 천간 ' + TEN_GODS[x.stemTG] + ' · 지지 ' + TEN_GODS[x.branchTG] + '</span></div>'
       + '<p class="rp-mo-t">' + monthText(f, x) + '</p></div>'
       + '</article>';
   }
@@ -1173,9 +1173,25 @@
     html += sampleNote(opts);
     html += '<section class="rp-sec">' + sumTop(f, bm) + '</section>';
 
-    /* 01 — 잠금 1번 해제 */
+    /* 01 — 2027년 월별 흐름 전체 (리포트의 중심) */
+    html += '<section class="rp-sec" id="rp-sec-2">';
+    html += secHead("01", "2027년 월별 흐름", "1월~12월 · 월간지 십성 표 전체", 2);
+    html += '<p class="rp-lead">무료 화면의 분기 요약을 1월부터 12월까지 월별로 펼친 표예요. 각 달의 월간지 십성을 기준으로 정리했어요.</p>';
+    html += '<div class="rp-quarter-grid">' + [0,1,2,3].map(function (qi) {
+      var ms = bm.list.slice(qi * 3, qi * 3 + 3);
+      var names = [];
+      ms.forEach(function (x) { if (names.indexOf(TEN_GODS[x.branchTG]) === -1) names.push(TEN_GODS[x.branchTG]); });
+      return '<div class="rp-quarter"><b>' + (qi * 3 + 1) + '~' + (qi * 3 + 3) + '월</b><span>월지 십성 ' + names.join('·') + '</span></div>';
+    }).join('') + '</div>';
+    html += '<div class="rp-timeline">';
+    bm.list.forEach(function (x) { html += monthRowHtml(f, x); });
+    html += '</div>';
+    html += '<p class="rp-tiny">절입(절기) 기준이라 경계일은 하루 이틀 차이가 날 수 있어요.</p>';
+    html += '</section>';
+
+    /* 02 — 관계 패턴 */
     html += '<section class="rp-sec" id="rp-sec-1">';
-    html += secHead("01", "2027년 관계 패턴과 인연 시기", "일간·월지 십성 구조 기준", 1);
+    html += secHead("02", "2027년 관계 패턴과 인연 시기", "일간·월지 십성 구조 기준", 1);
     html += '<div class="rp-card">'
       + '<p class="rp-lead">무료 화면에서 봤던 문장, 여기서부터 이어서 풀게요.</p>'
       + '<div class="rp-quote">“마음이 없어서가 아니라, ' + dm.name + '의 ' + TEN_GODS[f.monthTG] + ' 구조가 만든 그 순간 때문이에요.”</div>'
@@ -1194,16 +1210,6 @@
       + '<ul class="rp-bullets">' + changeBullets(f).map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ul>'
       + '<blockquote class="classic"><span class="classic-src">고전 근거 · ' + dm.classicSrc + '</span>' + dm.classic + '</blockquote>'
       + '</div>';
-    html += '</section>';
-
-    /* 02 — 잠금 2번 해제: 12개월 캘린더 */
-    html += '<section class="rp-sec" id="rp-sec-2">';
-    html += secHead("02", "2027년 월별 흐름", "1월~12월 · 인연·변동·결정 시기", 2);
-    html += '<p class="rp-lead">무료 화면에서 <b>' + bm.teaserText + '</b>이 인연 기운이 가장 세게 들어온다고 했죠? 그게 왜인지, 나머지 달엔 뭐가 들어오는지 전부 펼쳐볼게요.</p>';
-    html += '<div class="rp-timeline">';
-    bm.list.forEach(function (x) { html += monthRowHtml(f, x); });
-    html += '</div>';
-    html += '<p class="rp-tiny">절입(절기) 기준이라 경계일은 하루 이틀 차이가 날 수 있어요.</p>';
     html += '</section>';
 
     /* 03 — 인연·귀인 TOP 2 */
