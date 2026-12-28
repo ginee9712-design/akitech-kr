@@ -13,8 +13,8 @@
 <meta property="og:url" content="https://akitech.kr/yeonbun-app/">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="style.css?v=20261228c">
-<link rel="stylesheet" href="paid-reports.css?v=20261228c">
+<link rel="stylesheet" href="style.css?v=20261228d">
+<link rel="stylesheet" href="paid-reports.css?v=20261228d">
 </head>
 <body>
 <div id="app" class="app">
@@ -32,34 +32,36 @@
       <p class="hero-eyebrow">2027 정미년 · 붉은 양의 해</p>
       <h1 class="hero-title">2027년, 내 인생<br><em>뒤집히는 달</em>이 있다</h1>
       <p class="hero-sub">생년월일만 넣으면 무료로 핵심부터.<br>사주·신년운세·대운·연애운·궁합까지, 복채는 <strong>천 원</strong>이에요.</p>
+      <p class="hero-trust">절입 기준 만세력으로 계산해요 · 생년월일은 서버에 저장되지 않아요</p>
 
       <form id="saju-form" class="card form-card" novalidate>
         <div class="field">
           <label class="label" id="label-birth">생년월일</label>
-          <div class="seg" role="group" aria-label="양력 음력 선택">
+          <div class="seg" id="seg-cal" role="group" aria-label="양력 음력 선택">
             <button type="button" class="seg-btn" id="btn-cal-solar" data-cal="solar" aria-pressed="false">양력</button>
             <button type="button" class="seg-btn" data-cal="lunar" aria-pressed="false">음력</button>
           </div>
           <div class="date-row">
             <input id="sel-year" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="태어난 연도 (예: 1995)" aria-label="태어난 연도" aria-describedby="birth-error" autocomplete="off">
-            <select id="sel-month" aria-label="태어난 달" aria-describedby="birth-error"></select>
-            <select id="sel-day" aria-label="태어난 일" aria-describedby="birth-error"></select>
+            <input id="sel-month" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="월 (예: 3)" aria-label="태어난 달" aria-describedby="birth-error" autocomplete="off">
+            <input id="sel-day" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="일 (예: 15)" aria-label="태어난 일" aria-describedby="birth-error" autocomplete="off">
           </div>
           <p class="form-error" id="birth-error" role="alert" hidden></p>
           <label class="check lunar-leap" id="lunar-leap-wrap" hidden>
-            <input type="checkbox" id="chk-leap"> 윤달에 태어났어요
+            <input type="checkbox" id="chk-leap"> <span id="leap-label-text">윤달에 태어났어요</span>
           </label>
+          <p class="hint leap-hint" id="leap-hint" hidden>윤달에 태어난 경우에만 체크하세요. 모르겠으면 체크하지 마세요.</p>
         </div>
 
         <div class="field">
           <label class="label" for="sel-hour">태어난 시간 (선택)</label>
           <select id="sel-hour" class="select-full"></select>
-          <p class="hint">밤 11시~새벽 1시에 태어났다면 자시를 골라 주세요. 모르면 패스해도 돼요.</p>
+          <p class="hint" id="hour-hint">밤 11시~새벽 1시에 태어났다면 자시를 골라 주세요. 모르면 패스해도 돼요.</p>
         </div>
 
         <div class="field">
           <label class="label" id="label-gender">성별</label>
-          <div class="seg seg-2" role="group" aria-labelledby="label-gender">
+          <div class="seg seg-2" id="seg-gender" role="group" aria-labelledby="label-gender">
             <button type="button" class="seg-btn" id="btn-gender-f" data-gender="f" aria-pressed="false">여성</button>
             <button type="button" class="seg-btn" data-gender="m" aria-pressed="false">남성</button>
           </div>
@@ -132,10 +134,10 @@
 <!-- 결과 카드 PNG 저장용 캔버스 (숨김) -->
 <canvas id="share-canvas" width="1080" height="1350" hidden></canvas>
 
-<script src="config.js?v=20261228c"></script>
-<script src="payment.js?v=20261228c"></script>
-<script src="app.js?v=20261228c"></script>
-<script src="paid-reports.js?v=20261228c"></script>
-<script src="share.js?v=20261228c"></script>
+<script src="config.js?v=20261228d"></script>
+<script src="payment.js?v=20261228d"></script>
+<script src="app.js?v=20261228d"></script>
+<script src="paid-reports.js?v=20261228d"></script>
+<script src="share.js?v=20261228d"></script>
 </body>
 </html>

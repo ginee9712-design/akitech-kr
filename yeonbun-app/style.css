@@ -41,11 +41,11 @@ a{color:var(--pink-deep);text-decoration:none}
 .field{margin-bottom:16px}
 .field:last-of-type{margin-bottom:18px}
 .label{display:block;font-size:13px;font-weight:800;color:var(--ink);margin-bottom:8px;letter-spacing:-.01em}
-.seg{display:inline-flex;background:var(--bg2);border-radius:999px;padding:4px;gap:4px;margin-bottom:10px}
+.seg{display:inline-flex;background:var(--bg2);border-radius:999px;padding:5px;gap:5px;margin-bottom:10px}
 .seg-2{display:flex;width:100%}
 .seg-2 .seg-btn{flex:1}
-.seg-btn{appearance:none;border:0;background:transparent;color:var(--muted);font-family:inherit;font-size:14px;font-weight:700;padding:8px 18px;border-radius:999px;cursor:pointer;line-height:1.3}
-.seg-btn.is-active{background:#fff;color:var(--pink-deep);font-weight:900;box-shadow:0 4px 12px rgba(255,92,122,.22)}
+.seg-btn{appearance:none;border:0;background:transparent;color:var(--muted);font-family:inherit;font-size:15.5px;font-weight:700;padding:13px 26px;min-height:50px;border-radius:999px;cursor:pointer;line-height:1.3}
+.seg-btn.is-active{background:linear-gradient(135deg,#FF7A93,var(--pink) 55%,var(--pink-deep));color:#fff;font-weight:900;box-shadow:0 6px 16px rgba(242,61,99,.35)}
 .date-row{display:grid;grid-template-columns:1.35fr .82fr .82fr;gap:8px}
 .date-row input{width:100%;height:52px;background:#FFF9FA;color:var(--ink);border:1.5px solid var(--pink-line);border-radius:16px;padding:0 12px;font-family:inherit;font-size:16px;font-weight:700;-webkit-appearance:none;appearance:none}
 .date-row input::placeholder{color:var(--muted);font-size:13px;font-weight:600}
@@ -214,8 +214,20 @@ select[aria-invalid="true"],input[aria-invalid="true"]{border-color:#F08A5D;back
 .sheet-kv li:last-child{border-bottom:0}
 .sheet-kv code{color:var(--pink-deep);word-break:break-all;text-align:right}
 
-@media(min-width:720px){.app{max-width:560px}.screen-input{padding-top:44px}.luck-grid{grid-template-columns:1fr 1fr}}
-@media(min-width:1080px){.app{max-width:600px}}
+@media(min-width:768px){
+  .app{max-width:720px}
+  body{font-size:16.5px}
+  .screen-input{padding:48px 36px 36px}
+  .result-body{padding:22px 36px 0}
+  .result-top{padding:14px 36px}
+  .hero-title{font-size:54px}
+  .hero-sub{font-size:17px}
+  .form-card{padding:26px 28px 20px}
+  .luck-grid{grid-template-columns:1fr 1fr}
+  .talk-card{padding:24px 26px 21px}
+  .pay-card{padding:26px 28px 22px}
+  .sheet{width:min(520px,100%)}
+}
 @media(prefers-reduced-motion:no-preference){.cta-primary,.cta-gold,.cta-buy,.btn-share,.seg-btn{transition:transform .12s ease,box-shadow .18s ease,background .18s ease}}
 
 .disclaimer{color:var(--muted)}
@@ -306,3 +318,20 @@ select[aria-invalid="true"],input[aria-invalid="true"]{border-color:#F08A5D;back
 .shared-cta-s{margin:4px 0 13px;font-size:13px;color:#FFE1E8;font-weight:700}
 .shared-cta-btn{display:flex;align-items:center;justify-content:center;gap:6px;min-height:54px;border-radius:999px;background:#fff;color:var(--pink-deep);font-size:16px;font-weight:900;text-decoration:none}
 .boundary-note{margin:0 0 12px;padding:10px 12px;border-radius:14px;background:#FFF1E4;border:1.5px dashed #FFC9A8;font-size:12.5px;color:var(--ink-soft);line-height:1.55;font-weight:700}
+
+/* ===== 50명 테스트 불편 수정 (2026-12-28) ===== */
+.hero-trust{margin:-8px 0 18px;font-size:12.5px;font-weight:700;color:var(--muted);line-height:1.5}
+.seg.is-invalid-seg{outline:2.5px solid #F08A5D;outline-offset:2px;background:#FFF0E6}
+.check.is-disabled{opacity:.5;cursor:not-allowed}
+.check.is-disabled input{cursor:not-allowed}
+.leap-hint{margin-top:5px}
+.minor-note{margin:0 0 18px;padding:13px 16px;border-radius:18px;background:#EAF7EE;border:1.5px dashed #8FD0A4;font-size:13.5px;color:var(--ink-soft);line-height:1.6}
+.minor-note b{color:#2E8B4F}
+.pay-anchor{margin:0 0 22px;padding:16px 16px 14px;border-radius:22px;background:linear-gradient(160deg,#fff,#FFE9EE);border:1.5px dashed var(--pink);box-shadow:var(--shadow)}
+.pay-anchor-t{margin:0 0 10px;font-size:14px;font-weight:900;color:var(--pink-deep);letter-spacing:-.02em}
+.pay-anchor-row{display:flex;flex-wrap:wrap;gap:8px}
+.pay-anchor-btn{display:inline-flex;align-items:center;min-height:44px;padding:9px 15px;border-radius:999px;background:#fff;border:1.5px solid var(--pink);color:var(--pink-deep);font-size:13.5px;font-weight:900;text-decoration:none;line-height:1.3}
+.pay-anchor-btn:active{transform:translateY(1px) scale(.98);background:var(--pink-soft)}
+#pay-card,#pay-daewoon,#pay-love,#pay-couple{scroll-margin-top:78px}
+html{scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}

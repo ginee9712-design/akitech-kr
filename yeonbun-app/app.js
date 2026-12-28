@@ -779,19 +779,12 @@
   var state = { calendar: null, gender: null };
 
   /* ※ 생년월일은 기본값 없이 비워 둔다 — 잘못된 기본 날짜로 결과가 나오지 않게.
-     연도는 휠 굴리기 대신 숫자 타이핑 (1930~2026), 월/일은 select 유지 */
-  var YEAR_MIN = 1930, YEAR_MAX = 2026;
+     연·월·일 모두 숫자 타이핑 (연도 1900~2026 — 만세력 계산 지원 범위 1900~2050 안) */
+  var YEAR_MIN = 1900, YEAR_MAX = 2026;
   function validYear(raw) {
     if (!/^\d{4}$/.test(String(raw || "").trim())) return false;
     var y = Number(raw);
     return y >= YEAR_MIN && y <= YEAR_MAX;
-  }
-  function fillMonths() {
-    var sel = $("sel-month");
-    var html = '<option value="" selected>월</option>';
-    for (var m = 1; m <= 12; m++) html += '<option value="' + m + '">' + m + "월</option>";
-    sel.innerHTML = html;
-    sel.value = "";
   }
   function fillHours() {
     var sel = $("sel-hour");
@@ -800,45 +793,58 @@
     sel.innerHTML = html;
     sel.value = "";
   }
-  function fillDays(preserve) {
-    var yRaw = $("sel-year").value, mRaw = $("sel-month").value;
-    var sel = $("sel-day");
-    var prev = preserve ? sel.value : "";
-    var html = '<option value="" selected>일</option>';
-    var maxD = 0;
-    if (mRaw !== "") {
-      var m = Number(mRaw);
-      var leap = $("chk-leap").checked;
-      if (validYear(yRaw)) {
-        var y = Number(yRaw);
-        if (state.calendar === "lunar") maxD = lunarMonthDays(y, m, leap);
-        else maxD = solarDaysInMonth(y, m);
-      } else {
-        /* 연도 타이핑 중(부분 입력)에는 평년 기준 일수로 먼저 채워 두고, 연도가 완성되면 다시 맞춘다 */
-        maxD = solarDaysInMonth(2001, m);
-      }
-      for (var d = 1; d <= maxD; d++) html += '<option value="' + d + '">' + d + "일</option>";
-    }
-    sel.innerHTML = html;
-    if (prev !== "" && maxD > 0) sel.value = String(Math.min(Number(prev) || 1, maxD));
-    else sel.value = "";
-    updateLeapVisibility();
+  /* 입력 중인 연·월 기준 그 달의 마지막 날 (양력/음력·윤달 반영). 연·월이 미완성이면 31 */
+  function maxDayForInput() {
+    var yRaw = $("sel-year").value, m = Number($("sel-month").value);
+    if (!(m >= 1 && m <= 12)) return 31;
+    if (!validYear(yRaw)) return solarDaysInMonth(2001, m);
+    var y = Number(yRaw);
+    if (state.calendar === "lunar") return lunarMonthDays(y, m, $("chk-leap").checked);
+    return solarDaysInMonth(y, m);
   }
   function updateLeapVisibility() {
-    var wrap = $("lunar-leap-wrap"), chk = $("chk-leap");
+    var wrap = $("lunar-leap-wrap"), chk = $("chk-leap"), hint = $("leap-hint"), label = $("leap-label-text");
     var yRaw = $("sel-year").value, mRaw = $("sel-month").value;
     var y = Number(yRaw), m = Number(mRaw);
-    if (state.calendar === "lunar") {
-      /* 음력을 고르면 윤달 체크박스를 항상 보여준다 (윤달 생일자가 찾을 수 있게).
-         윤달이 없는 해·월이면 계산 단계에서 자동으로 무시된다. */
-      wrap.hidden = false;
-      chk.parentElement.lastChild.textContent = (validYear(yRaw) && mRaw !== "" && lunarLeapMonth(y) === m)
-        ? " 윤달에 태어났어요 (" + y + "년 윤" + m + "월)"
-        : " 윤달에 태어났어요";
-    } else {
+    if (state.calendar !== "lunar") {
       wrap.hidden = true;
+      if (hint) hint.hidden = true;
       chk.checked = false;
+      chk.disabled = false;
+      wrap.classList.remove("is-disabled");
+      return;
     }
+    /* 음력을 고르면 윤달 체크박스를 항상 보여준다 (윤달 생일자가 찾을 수 있게).
+       입력한 연·월에 윤달이 실제로 없으면 비활성화해 잘못 체크하지 않게 한다. */
+    wrap.hidden = false;
+    if (hint) hint.hidden = false;
+    var known = validYear(yRaw) && m >= 1 && m <= 12;
+    if (known && lunarLeapMonth(y) === m) {
+      chk.disabled = false;
+      wrap.classList.remove("is-disabled");
+      label.textContent = "윤달에 태어났어요 (" + y + "년 윤" + m + "월)";
+      if (hint) hint.textContent = "윤달에 태어난 경우에만 체크하세요. 모르겠으면 체크하지 마세요.";
+    } else if (known) {
+      chk.checked = false;
+      chk.disabled = true;
+      wrap.classList.add("is-disabled");
+      label.textContent = "윤달에 태어났어요";
+      if (hint) hint.textContent = "이 해 이 달은 윤달이 없어요 — 체크할 필요 없어요.";
+    } else {
+      chk.disabled = false;
+      wrap.classList.remove("is-disabled");
+      label.textContent = "윤달에 태어났어요";
+      if (hint) hint.textContent = "윤달에 태어난 경우에만 체크하세요. 모르겠으면 체크하지 마세요.";
+    }
+  }
+  /* 자시 경계 안내 — 23시대(조자시, 다음 날 일주)와 00시대(그날 일주)를 구분해 바로 보여준다 */
+  function updateHourHint() {
+    var hint = $("hour-hint");
+    if (!hint) return;
+    var v = $("sel-hour").value;
+    if (v === "23") hint.textContent = "밤 11시~11시 59분 출생은 다음 날 일주로 계산해요 (조자시 기준). 날짜는 태어난 날 그대로 넣어 주세요.";
+    else if (v === "0") hint.textContent = "새벽 0시~0시 59분 출생은 그날 일주로 계산해요 (자정 지난 자시). 날짜는 태어난 날 그대로 넣어 주세요.";
+    else hint.textContent = "밤 11시~새벽 1시에 태어났다면 자시를 골라 주세요. 모르면 패스해도 돼요.";
   }
 
   /* ---------- 생년월일 제출 전 검증 (빈 값이면 계산하지 않고 인라인 안내 + 포커스/스크롤) ---------- */
@@ -846,9 +852,19 @@
     if (!state.calendar) return { field: "btn-cal-solar", msg: "양력인지 음력인지 선택해 주세요." };
     var yRaw = $("sel-year").value.trim();
     if (yRaw === "") return { field: "sel-year", msg: "태어난 연도를 입력해 주세요." };
-    if (!validYear(yRaw)) return { field: "sel-year", msg: "태어난 연도를 다시 확인해 주세요." };
-    if ($("sel-month").value === "") return { field: "sel-month", msg: "태어난 달을 선택해 주세요." };
-    if ($("sel-day").value === "") return { field: "sel-day", msg: "태어난 일을 선택해 주세요." };
+    if (!validYear(yRaw)) return { field: "sel-year", msg: "태어난 연도를 다시 확인해 주세요. (" + YEAR_MIN + "~" + YEAR_MAX + "년)" };
+    var mRaw = $("sel-month").value.trim();
+    if (mRaw === "") return { field: "sel-month", msg: "태어난 달을 입력해 주세요." };
+    var m = Number(mRaw);
+    if (!(m >= 1 && m <= 12)) return { field: "sel-month", msg: "태어난 달을 다시 확인해 주세요. (1~12월)" };
+    var dRaw = $("sel-day").value.trim();
+    if (dRaw === "") return { field: "sel-day", msg: "태어난 일을 입력해 주세요." };
+    var d = Number(dRaw), maxD = maxDayForInput();
+    if (!(d >= 1 && d <= maxD)) {
+      return { field: "sel-day", msg: state.calendar === "lunar"
+        ? "음력 " + m + "월은 " + maxD + "일까지예요. 태어난 일을 다시 확인해 주세요."
+        : m + "월은 " + maxD + "일까지예요. 태어난 일을 다시 확인해 주세요." };
+    }
     if (!state.gender) return { field: "btn-gender-f", msg: "성별을 선택해 주세요." };
     return null;
   }
@@ -856,6 +872,7 @@
     opts = opts || {};
     var box = $("birth-error"), row = document.querySelector(".date-row");
     var ids = ["sel-year", "sel-month", "sel-day"];
+    ["seg-cal", "seg-gender"].forEach(function (id) { var g = $(id); if (g) g.classList.remove("is-invalid-seg"); });
     if (!issue) {
       if (box) { box.hidden = true; box.textContent = ""; }
       if (row) row.classList.remove("is-invalid");
@@ -863,7 +880,9 @@
       return;
     }
     if (box) { box.textContent = "⚠ " + issue.msg; box.hidden = false; }
-    if (row) row.classList.add("is-invalid");
+    if (issue.field === "btn-cal-solar" && $("seg-cal")) $("seg-cal").classList.add("is-invalid-seg");
+    if (issue.field === "btn-gender-f" && $("seg-gender")) $("seg-gender").classList.add("is-invalid-seg");
+    if (row) row.classList.toggle("is-invalid", ids.indexOf(issue.field) !== -1);
     ids.forEach(function (id) { var el = $(id); if (el) el.setAttribute("aria-invalid", id === issue.field ? "true" : "false"); });
     if (opts.focus === false) return;
     var el = $(issue.field);
@@ -879,7 +898,7 @@
   }
 
   function bindForm() {
-    fillMonths(); fillHours(); fillDays(false);
+    fillHours(); updateLeapVisibility(); updateHourHint();
 
     document.querySelectorAll("[data-cal]").forEach(function (btn) {
       btn.addEventListener("click", function () {
@@ -890,7 +909,7 @@
           b.setAttribute("aria-pressed", on ? "true" : "false");
         });
         $("chk-leap").checked = false;
-        fillDays(true);
+        updateLeapVisibility();
         refreshBirthError();
       });
     });
@@ -909,7 +928,7 @@
       var el = $("sel-year");
       var digits = el.value.replace(/[^0-9]/g, "").slice(0, 4);
       if (el.value !== digits) el.value = digits;
-      fillDays(true);
+      updateLeapVisibility();
       if (digits.length === 4 && !validYear(digits)) {
         showBirthError({ field: "sel-year", msg: "태어난 연도를 다시 확인해 주세요." }, { focus: false });
         return;
@@ -917,9 +936,33 @@
       refreshBirthError();
       if (digits.length === 4) $("sel-month").focus();
     });
-    $("sel-month").addEventListener("change", function () { fillDays(true); refreshBirthError(); });
-    $("sel-day").addEventListener("change", function () { refreshBirthError(); });
-    $("chk-leap").addEventListener("change", function () { fillDays(true); });
+    $("sel-month").addEventListener("input", function () {
+      var el = $("sel-month");
+      var digits = el.value.replace(/[^0-9]/g, "").slice(0, 2);
+      if (el.value !== digits) el.value = digits;
+      updateLeapVisibility();
+      var m = Number(digits);
+      if (digits.length === 2 && !(m >= 1 && m <= 12)) {
+        showBirthError({ field: "sel-month", msg: "태어난 달을 다시 확인해 주세요. (1~12월)" }, { focus: false });
+        return;
+      }
+      refreshBirthError();
+      /* 월 완성 시 일로 자동 이동 — 2자리 유효값, 또는 2~9 한 자리(두 자리 월이 될 수 없음) */
+      if ((digits.length === 2 && m >= 1 && m <= 12) || (digits.length === 1 && m >= 2)) $("sel-day").focus();
+    });
+    $("sel-day").addEventListener("input", function () {
+      var el = $("sel-day");
+      var digits = el.value.replace(/[^0-9]/g, "").slice(0, 2);
+      if (el.value !== digits) el.value = digits;
+      var d = Number(digits), maxD = maxDayForInput();
+      if (digits !== "" && (d < 1 || d > maxD)) {
+        showBirthError({ field: "sel-day", msg: (state.calendar === "lunar" ? "음력 " : "") + Number($("sel-month").value) + "월은 " + maxD + "일까지예요. 태어난 일을 다시 확인해 주세요." }, { focus: false });
+        return;
+      }
+      refreshBirthError();
+    });
+    $("chk-leap").addEventListener("change", function () { refreshBirthError(); });
+    $("sel-hour").addEventListener("change", updateHourHint);
 
     $("saju-form").addEventListener("submit", function (e) {
       e.preventDefault();
@@ -963,9 +1006,10 @@
     $("sel-year").value = String(input.y);
     $("sel-month").value = String(input.m);
     $("chk-leap").checked = !!input.leap;
-    fillDays(false);
+    updateLeapVisibility();
     $("sel-day").value = String(input.d);
     $("sel-hour").value = input.hour === null || input.hour === undefined ? "" : String(input.hour);
+    updateHourHint();
     showBirthError(null);
   }
 
@@ -1050,10 +1094,16 @@
     var todayAdvice = TODAY_ADVICE[tgGroup(todayTG)];
     var monthAdvice = "이번 달(" + now.y + "년 " + now.m + "월 · " + todayP.month.gz + "월)은 " + MONTH_ADVICE[tgGroup(monthTGNow)];
 
+    /* 만 19세 미만이면 연애·결혼 중심 문구와 해당 유료 카드를 빼고 학업·진로 중심으로 본다 */
+    var ageYears = now.y - res.solar.y - ((now.m < res.solar.m || (now.m === res.solar.m && now.d < res.solar.d)) ? 1 : 0);
+    var isMinor = ageYears < 19;
+
     /* ---- 1,000원 리포트 프리뷰 문구 ---- */
     /* 무료 티저에서는 정확한 달을 공개하지 않는다 — 잠금(월별 캘린더)의 답을 미리 주지 않게 */
     var teaser;
-    if (y27.months.length) {
+    if (isMinor) {
+      teaser = "2027년 학업·진로 기운이 가장 세게 들어오는 달이 있어요. <b>어느 달인지, 그달에 뭘 하면 좋은지</b>는 풀버전 달력에서 확인할 수 있어요.";
+    } else if (y27.months.length) {
       teaser = "2027년 당신의 인연 기운이 가장 세게 들어오는 달이 있어요. <b>어느 달인지, 그달에 뭘 해야 하는지</b>는 풀버전 달력에서 확인할 수 있어요.";
     } else {
       teaser = "2027년 당신의 인연 기운은 해 중반에 천천히 올라와요. 결정적인 달은 풀버전 달력에서 확인할 수 있어요.";
@@ -1114,6 +1164,10 @@
     html += '<button type="button" class="hero-share" id="btn-share-hero">이 결과 공유하기 <span aria-hidden="true">↗</span></button>';
     html += "</section>";
 
+    if (isMinor) {
+      html += '<div class="minor-note" role="note">🌱 아직 만 19세 미만이라, 연애 풀이 대신 <b>학업·진로·학교생활</b> 중심으로 봐요. 만세력 계산은 그대로예요.</div>';
+    }
+
     /* ===== 어? 내 얘기잖아 ===== */
     html += '<section class="sec" aria-label="내 이야기">';
     html += '<h2 class="sec-title"><span class="sec-badge">소름 포인트</span> 어? 이거 내 얘기잖아?</h2>';
@@ -1124,13 +1178,23 @@
       + "<p>" + dm.core + "</p>"
       + "</article>";
 
-    /* ② 연애 패턴 양면성 */
-    html += '<article class="card talk-card">'
-      + '<h3 class="card-h">② 연애 패턴 — 이렇게 끌리고, 이렇게 무너져요</h3>'
-      + '<div class="two-face">'
-      + '<div class="face good"><span class="face-tag">✓ 끌리는 점</span><p>' + dm.loveGood + "</p></div>"
-      + '<div class="face shadow"><span class="face-tag">⟳ 반복해서 무너지는 패턴</span><p>' + dm.loveShadow + "</p></div>"
-      + "</div>"
+    /* ② 연애 패턴 양면성 (미성년자는 학교생활·관계 패턴으로 중립화) */
+    if (isMinor) {
+      html += '<article class="card talk-card">'
+        + '<h3 class="card-h">② 학교생활·관계 패턴 — 이렇게 빛나고, 이렇게 힘들어져요</h3>'
+        + '<div class="two-face">'
+        + '<div class="face good"><span class="face-tag">✓ 빛나는 점</span><p>' + dm.image + " 같은 기운이라, " + dm.keyword + " 쪽으로 강점이 드러나요. 좋아하는 과목·활동에서는 집중력이 확 올라가요.</p></div>"
+        + '<div class="face shadow"><span class="face-tag">⟳ 힘들어지는 패턴</span><p>컨디션이 떨어지면 하던 것도 손에 안 잡히기 쉬워요. 짧게 끊어 쉬고 다시 시작하는 리듬이 이 사주에는 잘 맞아요.</p></div>'
+        + "</div>";
+    } else {
+      html += '<article class="card talk-card">'
+        + '<h3 class="card-h">② 연애 패턴 — 이렇게 끌리고, 이렇게 무너져요</h3>'
+        + '<div class="two-face">'
+        + '<div class="face good"><span class="face-tag">✓ 끌리는 점</span><p>' + dm.loveGood + "</p></div>"
+        + '<div class="face shadow"><span class="face-tag">⟳ 반복해서 무너지는 패턴</span><p>' + dm.loveShadow + "</p></div>"
+        + "</div>";
+    }
+    html += ""
       + '<p class="fact-line">🔎 내 ' + (an.hasHour ? "여덟" : "여섯") + " 글자 오행: " + ELEMS.map(function (e, i) { return e + " " + an.counts[i] + "개"; }).join(" · ") + " — 일간 " + dm.name + " + 월지 " + TEN_GODS[an.monthTG] + " 구조가 이 패턴을 만들어요.</p>"
       + "</article>";
 
@@ -1138,8 +1202,11 @@
     html += '<article class="card talk-card">'
       + '<h3 class="card-h">③ 일간 ' + dm.name + " + 월지 " + TEN_GODS[an.monthTG] + " — " + mt.title + "</h3>"
       + "<p>" + mt.line + "</p>"
-      + '<p class="love-line"><b>연애에서는</b> ' + mt.love + "</p>"
-      + '<p class="ilji-line"><b>일지(배우자 자리) ' + TEN_GODS[an.dayTG] + "</b> " + ILJI_TG[an.dayTG] + "</p>"
+      + (isMinor
+        ? '<p class="love-line"><b>친구·가족 관계에서는</b> 가까운 사람과 동등하게 지낼 때 마음이 편해요. 혼자만의 시간도 꼭 챙겨 주세요.</p>'
+          + '<p class="ilji-line"><b>일지(가까운 사람 자리) ' + TEN_GODS[an.dayTG] + "</b> 가족·친구처럼 가까운 사람과의 관계 방식을 보여주는 자리예요.</p>"
+        : '<p class="love-line"><b>연애에서는</b> ' + mt.love + "</p>"
+          + '<p class="ilji-line"><b>일지(배우자 자리) ' + TEN_GODS[an.dayTG] + "</b> " + ILJI_TG[an.dayTG] + "</p>")
       + '<blockquote class="classic"><span class="classic-src">고전 근거 · ' + dm.classicSrc + "</span>" + dm.classic + "</blockquote>"
       + "</article>";
     html += "</section>";
@@ -1149,10 +1216,17 @@
     html += '<h2 class="sec-title">2027년, 핵심만 딱 4가지 <span class="sec-sub">붉은 양의 해 · 정미(丁未)</span></h2>';
     html += '<div class="luck-grid">';
 
-    html += '<article class="card luck-card"><div class="luck-icon" aria-hidden="true">💘</div><h3>① 연애·결혼운</h3>'
-      + "<p>" + y27text.love + "</p>"
-      + '<p class="luck-foot">' + (an.cheonul2027 ? "2027 미(未)년 = 천을귀인 들어오는 해 · " : "") + "인연 기운이 몰리는 달은 1,000원 풀버전에서 달력으로 확인할 수 있어요.</p>"
-      + "</article>";
+    if (isMinor) {
+      html += '<article class="card luck-card"><div class="luck-icon" aria-hidden="true">📚</div><h3>① 학업·진로운</h3>'
+        + "<p>2027년은 " + dm.name + "에게 " + TEN_GODS[an.yearTG_stem] + "·" + TEN_GODS[an.yearTG_branch] + " 기운이 들어오는 해예요. 공부 리듬을 잡고 진로를 천천히 정하기 좋은 흐름이에요. 무리해서 속도를 내기보다, 꾸준히 쌓는 쪽이 결과가 좋아요.</p>"
+        + '<p class="luck-foot">' + (an.cheonul2027 ? "2027 미(未)년 = 천을귀인 들어오는 해 · " : "") + "집중이 잘 되는 달은 1,000원 풀버전에서 달력으로 확인할 수 있어요.</p>"
+        + "</article>";
+    } else {
+      html += '<article class="card luck-card"><div class="luck-icon" aria-hidden="true">💘</div><h3>① 연애·결혼운</h3>'
+        + "<p>" + y27text.love + "</p>"
+        + '<p class="luck-foot">' + (an.cheonul2027 ? "2027 미(未)년 = 천을귀인 들어오는 해 · " : "") + "인연 기운이 몰리는 달은 1,000원 풀버전에서 달력으로 확인할 수 있어요.</p>"
+        + "</article>";
+    }
 
     html += '<article class="card luck-card"><div class="luck-icon" aria-hidden="true">💰</div><h3>② 재물·커리어운</h3>'
       + "<p>" + y27text.money + "</p>"
@@ -1169,6 +1243,16 @@
       + '<p class="luck-foot">' + monthAdvice + "</p>"
       + "</article>";
     html += "</div></section>";
+
+    /* ===== 천 원 리포트 바로가기 — 긴 스크롤 끝까지 안 가도 상품이 보이게 ===== */
+    html += '<nav class="pay-anchor" aria-label="천 원 리포트 바로가기">'
+      + '<p class="pay-anchor-t">복채 천 원 리포트 ' + (isMinor ? "2종" : "4종") + ', 바로 보기</p>'
+      + '<div class="pay-anchor-row">'
+      + '<a class="pay-anchor-btn" href="#pay-card">2027 신년운세 · 1,000원 ↓</a>'
+      + '<a class="pay-anchor-btn" href="#pay-daewoon">10년 대운 · 1,000원 ↓</a>'
+      + (isMinor ? "" : '<a class="pay-anchor-btn" href="#pay-love">연애·결혼 · 1,000원 ↓</a>'
+        + '<a class="pay-anchor-btn" href="#pay-couple">2인 궁합 · 1,000원 ↓</a>')
+      + "</div></nav>";
 
     /* ===== 내 10년 대운 (무료 계산 · 1,000원 대운 리포트 티저) ===== */
     var dw = res.daewoon;
@@ -1203,8 +1287,10 @@
       + '<p class="pay-price"><span class="price-num">1,000</span><span class="price-won">원</span><span class="price-note">한 번 결제 · 이 사주 전용 리포트</span></p>'
       + '<p class="pay-teaser">' + teaser + "</p>"
       + '<ul class="locked-list">'
-      + '<li><span class="locked-no">1</span><div><p class="locked-title">그 사람과 엇갈린 진짜 이유 — 2027년에 달라지는 지점</p><p class="locked-text blur">마음이 없어서가 아니라, ' + dm.name + "의 " + TEN_GODS[an.monthTG] + " 구조가 만든 그 순간 때문이에요. 2027년엔 이 지점이 이렇게 바뀝니다…</p></div><span class=\"lock-tag\">🔒 잠금</span></li>"
-      + '<li><span class="locked-no">2</span><div><p class="locked-title">2027년 인연·변동이 들어오는 정확한 달 캘린더</p><p class="locked-text blur">인연·변동이 들어오는 달과 결정해야 할 달을 월별로 하나씩 짚어 드려요…</p></div><span class="lock-tag">🔒 잠금</span></li>'
+      + (isMinor
+        ? '<li><span class="locked-no">1</span><div><p class="locked-title">공부가 잘 풀리는 리듬 — 2027년에 달라지는 지점</p><p class="locked-text blur">' + dm.name + "의 " + TEN_GODS[an.monthTG] + " 구조가 만드는 집중 패턴이 있어요. 2027년엔 이 지점이 이렇게 바뀝니다…</p></div><span class=\"lock-tag\">🔒 잠금</span></li>"
+        : '<li><span class="locked-no">1</span><div><p class="locked-title">그 사람과 엇갈린 진짜 이유 — 2027년에 달라지는 지점</p><p class="locked-text blur">마음이 없어서가 아니라, ' + dm.name + "의 " + TEN_GODS[an.monthTG] + " 구조가 만든 그 순간 때문이에요. 2027년엔 이 지점이 이렇게 바뀝니다…</p></div><span class=\"lock-tag\">🔒 잠금</span></li>")
+      + '<li><span class="locked-no">2</span><div><p class="locked-title">2027년 ' + (isMinor ? "집중·변동" : "인연·변동") + '이 들어오는 정확한 달 캘린더</p><p class="locked-text blur">인연·변동이 들어오는 달과 결정해야 할 달을 월별로 하나씩 짚어 드려요…</p></div><span class="lock-tag">🔒 잠금</span></li>'
       + '<li><span class="locked-no">3</span><div><p class="locked-title">2027년에 특히 조심해야 할 사람 유형과 결정 시기</p><p class="locked-text blur">2027년 당신의 ' + TEN_GODS[an.monthTG] + " 기운이 겹칠 때 — 이런 유형에게 마음을 뺏기면…</p></div><span class=\"lock-tag\">🔒 잠금</span></li>"
       + "</ul>"
       + '<button type="button" class="cta-gold' + payBtnClass + '" id="btn-buy-1000" data-product="full1000"' + payBtnAttr + '>' + payLabel("1,000원", true) + "</button>"
@@ -1212,9 +1298,9 @@
       + "</div>";
 
     html += '<div class="pay-grid">'
-      + '<article class="card pay-mini pay-mini-wide" data-pay-card="daewoon1000"><div class="pay-mini-head"><span class="pay-mini-badge">NEW</span><h3>내 10년 대운 풀이</h3></div><p class="pay-mini-desc">지금 대운 · 다음 전환 나이<br>10년마다 바뀌는 대운 타임라인</p><p class="pay-mini-price">1,000<span>원</span><small> · 한 번 결제</small></p><button type="button" class="cta-buy' + payBtnClass + '" data-product="daewoon1000"' + payBtnAttr + '>' + payLabel("1,000원") + '</button></article>'
-      + '<article class="card pay-mini" data-pay-card="love1000"><h3>연애·결혼 집중 풀이</h3><p class="pay-mini-desc">내 연애 패턴<br>2027 이상형 · 만남 경로</p><p class="pay-mini-price">1,000<span>원</span><small> · 한 번 결제</small></p><button type="button" class="cta-buy' + payBtnClass + '" data-product="love1000"' + payBtnAttr + '>' + payLabel("1,000원") + '</button></article>'
-      + '<article class="card pay-mini" data-pay-card="couple1000"><h3>2인 궁합 정밀 리포트</h3><p class="pay-mini-desc">두 사람 오행·일주 합충<br>궁합 점수</p><p class="pay-mini-price">1,000<span>원</span><small> · 한 번 결제</small></p><button type="button" class="cta-buy' + payBtnClass + '" data-product="couple1000"' + payBtnAttr + '>' + payLabel("1,000원") + '</button></article>'
+      + '<article class="card pay-mini pay-mini-wide" id="pay-daewoon" data-pay-card="daewoon1000"><div class="pay-mini-head"><span class="pay-mini-badge">NEW</span><h3>내 10년 대운 풀이</h3></div><p class="pay-mini-desc">지금 대운 · 다음 전환 나이<br>10년마다 바뀌는 대운 타임라인</p><p class="pay-mini-price">1,000<span>원</span><small> · 한 번 결제</small></p><button type="button" class="cta-buy' + payBtnClass + '" data-product="daewoon1000"' + payBtnAttr + '>' + payLabel("1,000원") + '</button></article>'
+      + (isMinor ? "" : '<article class="card pay-mini" id="pay-love" data-pay-card="love1000"><h3>연애·결혼 집중 풀이</h3><p class="pay-mini-desc">내 연애 패턴<br>2027 이상형 · 만남 경로</p><p class="pay-mini-price">1,000<span>원</span><small> · 한 번 결제</small></p><button type="button" class="cta-buy' + payBtnClass + '" data-product="love1000"' + payBtnAttr + '>' + payLabel("1,000원") + '</button></article>'
+      + '<article class="card pay-mini" id="pay-couple" data-pay-card="couple1000"><h3>2인 궁합 정밀 리포트</h3><p class="pay-mini-desc">두 사람 오행·일주 합충<br>궁합 점수</p><p class="pay-mini-price">1,000<span>원</span><small> · 한 번 결제</small></p><button type="button" class="cta-buy' + payBtnClass + '" data-product="couple1000"' + payBtnAttr + '>' + payLabel("1,000원") + '</button></article>')
       + "</div>";
 
     html += "</section>";
@@ -1379,8 +1465,10 @@
 
     /* 2027 키워드 */
     txt("2027 정미년 핵심", 84, 878, 32, "#E8C27A", 700);
+    var nowC = kstNow();
+    var minorCard = (nowC.y - res.solar.y - ((nowC.m < res.solar.m || (nowC.m === res.solar.m && nowC.d < res.solar.d)) ? 1 : 0)) < 19;
     var rows = [
-      ["연애·결혼", dm.k.love],
+      [minorCard ? "학업·진로" : "연애·결혼", minorCard ? "꾸준히 쌓이는 해" : dm.k.love],
       ["재물·커리어", dm.k.money],
       ["귀인", dm.k.noble]
     ];
@@ -1521,7 +1609,7 @@
     if (b.ceo) parts.push("대표 " + b.ceo);
     if (b.bizNumber) parts.push("사업자등록번호 " + b.bizNumber);
     if (b.address) parts.push(b.address);
-    parts.push("통신판매업 신고번호 " + (b.telecomSalesNumber || "준비 중"));
+    if (b.telecomSalesNumber) parts.push("통신판매업 신고번호 " + b.telecomSalesNumber);
     var text = "사업자 정보 · " + parts.join(" · ");
     document.querySelectorAll("[data-biz-info]").forEach(function (el) { el.textContent = text; });
   }

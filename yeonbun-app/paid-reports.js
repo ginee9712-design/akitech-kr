@@ -1596,10 +1596,10 @@
     var y = (inp.y === "" || inp.y == null) ? 0 : Number(inp.y);
     var m = (inp.m === "" || inp.m == null) ? 0 : Number(inp.m);
     var d = (inp.d === "" || inp.d == null) ? 0 : Number(inp.d);
-    y = (y >= 1900 && y <= 2020) ? y : 0;
+    y = (y >= 1900 && y <= 2026) ? y : 0;
     m = (m >= 1 && m <= 12) ? m : 0;
     var years = '<option value=""' + (!y ? ' selected' : '') + '>년</option>', yy;
-    for (yy = 2020; yy >= 1900; yy--) years += '<option value="' + yy + '"' + (yy === y ? ' selected' : '') + '>' + yy + '</option>';
+    for (yy = 2026; yy >= 1900; yy--) years += '<option value="' + yy + '"' + (yy === y ? ' selected' : '') + '>' + yy + '</option>';
     var months = '<option value=""' + (!m ? ' selected' : '') + '>월</option>', mm;
     for (mm = 1; mm <= 12; mm++) months += '<option value="' + mm + '"' + (mm === m ? ' selected' : '') + '>' + mm + '월</option>';
     var maxD = (y && m) ? new Date(y, m, 0).getDate() : 0;
