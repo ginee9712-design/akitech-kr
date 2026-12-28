@@ -112,5 +112,5 @@ window.YEONBUN_CONFIG = {
   },
 
   inquiryEmail: "akmal.akitech@gmail.com",
-  instagram: "@yeon_bun.saju"
+  instagram: "@cheonwon.saju"
 };

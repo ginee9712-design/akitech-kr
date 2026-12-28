@@ -12,7 +12,7 @@
     linear-gradient(180deg,#FFF9F5 0%,#FFE9EE 130%);}
 .rp-screen[hidden]{display:none!important}
 .rp-topbar{position:sticky;top:0;z-index:8;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;
-  background:rgba(255,247,243,.93);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--pink-line)}
+  background:#FFF7F3;border-bottom:1px solid var(--pink-line)}
 .rp-close-btn{flex:0 0 auto}
 .rp-topbar-t{font-size:15px;font-weight:900;letter-spacing:-.02em;color:var(--pink);white-space:nowrap}
 .rp-topbar-badge{flex:0 0 auto;font-size:11px;font-weight:900;color:#fff;background:var(--pink);border-radius:999px;padding:5px 10px;white-space:nowrap}

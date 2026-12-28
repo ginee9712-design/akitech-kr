@@ -1,5 +1,6 @@
 /* 천원복채 v5 — 밝은 크림·복채 핑크 톤 */
 :root{
+  color-scheme:light only;
   --bg:#FFF7F3; --bg2:#FFE9EE; --card:#FFFFFF;
   --ink:#3A2A32; --ink-soft:#5C4750; --muted:#9A7E88;
   --pink:#FF5C7A; --pink-deep:#F23D63; --pink-soft:#FFE1E8; --pink-line:#FFD3DC;
@@ -10,7 +11,7 @@
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-html{-webkit-text-size-adjust:100%;background:var(--bg)}
+html{-webkit-text-size-adjust:100%;background:var(--bg);color-scheme:light only}
 html,body{margin:0;padding:0}
 body{min-height:100vh;color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.65;word-break:keep-all;overflow-wrap:anywhere;-webkit-font-smoothing:antialiased;
   background:
@@ -45,19 +46,21 @@ a{color:var(--pink-deep);text-decoration:none}
 .seg-2 .seg-btn{flex:1}
 .seg-btn{appearance:none;border:0;background:transparent;color:var(--muted);font-family:inherit;font-size:14px;font-weight:700;padding:8px 18px;border-radius:999px;cursor:pointer;line-height:1.3}
 .seg-btn.is-active{background:#fff;color:var(--pink-deep);font-weight:900;box-shadow:0 4px 12px rgba(255,92,122,.22)}
-.date-row{display:grid;grid-template-columns:1.15fr .95fr .95fr;gap:8px}
+.date-row{display:grid;grid-template-columns:1.35fr .82fr .82fr;gap:8px}
+.date-row input{width:100%;height:52px;background:#FFF9FA;color:var(--ink);border:1.5px solid var(--pink-line);border-radius:16px;padding:0 12px;font-family:inherit;font-size:16px;font-weight:700;-webkit-appearance:none;appearance:none}
+.date-row input::placeholder{color:var(--muted);font-size:13px;font-weight:600}
 select{width:100%;height:52px;background:#FFF9FA;color:var(--ink);border:1.5px solid var(--pink-line);border-radius:16px;padding:0 12px;font-family:inherit;font-size:16px;font-weight:700;appearance:none;-webkit-appearance:none;
   background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path d='M1 1l5 5 5-5' fill='none' stroke='%23FF5C7A' stroke-width='2' stroke-linecap='round'/></svg>");
   background-repeat:no-repeat;background-position:right 12px center;padding-right:28px}
-select:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--pink-soft);outline-offset:2px}
+select:focus-visible,input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--pink-soft);outline-offset:2px}
 .select-full{height:52px}
 .check{display:inline-flex;align-items:center;gap:8px;margin-top:10px;font-size:13.5px;color:var(--ink-soft);cursor:pointer}
 .check input{width:18px;height:18px;accent-color:var(--pink)}
 .hint{margin:7px 0 0;font-size:12.5px;color:var(--muted);line-height:1.5}
 /* 생년월일 미입력 시 인라인 안내 */
 .form-error{margin:8px 0 0;font-size:12.5px;font-weight:800;color:#D95F33;line-height:1.5}
-.date-row.is-invalid select{border-color:#F08A5D;background-color:#FFF6F0}
-select[aria-invalid="true"]{border-color:#F08A5D;background-color:#FFF6F0}
+.date-row.is-invalid select,.date-row.is-invalid input{border-color:#F08A5D;background-color:#FFF6F0}
+select[aria-invalid="true"],input[aria-invalid="true"]{border-color:#F08A5D;background-color:#FFF6F0}
 
 .cta-primary,.cta-gold{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:58px;border:0;border-radius:999px;
   background:linear-gradient(135deg,#FF7A93,var(--pink) 55%,var(--pink-deep));color:#fff;font-family:inherit;font-size:17.5px;font-weight:900;letter-spacing:-.02em;cursor:pointer;
@@ -73,7 +76,7 @@ select[aria-invalid="true"]{border-color:#F08A5D;background-color:#FFF6F0}
 
 /* 결과 화면 */
 .screen-result{padding-bottom:30px}
-.result-top{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 16px;background:rgba(255,247,243,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--pink-line)}
+.result-top{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 16px;background:#FFF7F3;border-bottom:1px solid var(--pink-line)}
 .btn-ghost{appearance:none;border:1.5px solid var(--pink-line);background:#fff;color:var(--pink-deep);font-family:inherit;font-size:13px;font-weight:800;border-radius:999px;padding:8px 13px;cursor:pointer;white-space:nowrap}
 .brand-mini{font-size:17px;font-weight:900;letter-spacing:-.03em;color:var(--pink)}
 .badge-free{font-size:11.5px;font-weight:900;color:#fff;background:var(--pink);border-radius:999px;padding:5px 11px;white-space:nowrap}
@@ -205,6 +208,7 @@ select[aria-invalid="true"]{border-color:#F08A5D;background-color:#FFF6F0}
 .sheet-note{font-size:12.5px!important;color:var(--muted)!important}
 .sheet-actions{display:grid;gap:9px;margin-top:13px}
 .cta-ghost{width:100%;min-height:54px;border-radius:999px;border:2px solid var(--pink);background:#fff;color:var(--pink-deep);font-family:inherit;font-size:15px;font-weight:900;cursor:pointer}
+.cta-insta{display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;border-radius:999px;border-bottom:4px solid var(--pink-deep);background:linear-gradient(135deg,#FF7A93,var(--pink) 55%,var(--pink-deep));color:#fff;font-family:inherit;font-size:15px;font-weight:900;letter-spacing:-.02em;text-decoration:none;padding:10px 14px;text-align:center;line-height:1.3}
 .sheet-kv{margin:0 0 11px;padding:0;list-style:none;font-size:12.5px;color:var(--muted)}
 .sheet-kv li{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1.5px dashed var(--pink-line)}
 .sheet-kv li:last-child{border-bottom:0}
@@ -255,6 +259,7 @@ select[aria-invalid="true"]{border-color:#F08A5D;background-color:#FFF6F0}
 .pay-mini p{margin:0 0 8px;font-size:12px;color:var(--muted);line-height:1.55;word-break:keep-all;overflow-wrap:break-word;text-wrap:balance}
 .pay-mini-price{margin-top:auto!important;font-size:22px;font-weight:900;color:var(--pink-deep)!important;line-height:1.1}
 .pay-mini-price span{font-size:13px;font-weight:800;margin-left:1px}
+.pay-mini-price small{font-size:12px;font-weight:700;color:var(--muted)}
 .bundle-card{margin:0 0 6px;padding:16px 16px 14px;background:linear-gradient(160deg,#2A1A13,#3A2418);border:0;color:#F8E9D6;box-shadow:0 14px 30px rgba(42,26,19,.28)}
 .bundle-card h3{margin:6px 0 6px;font-size:16.5px;font-weight:900;color:#FFE2A8;letter-spacing:-.02em;line-height:1.4}
 .bundle-card p{margin:0 0 11px;font-size:12.8px;line-height:1.6;color:#E8D6BE}

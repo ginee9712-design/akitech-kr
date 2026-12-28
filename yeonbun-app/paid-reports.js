@@ -1081,7 +1081,7 @@
     return '<footer class="rp-foot">'
       + '<p>이 리포트는 자평진전·적천수·궁통보감·삼명통회 등 <b>전통 명리학 이론</b>을 바탕으로 <b>참고·오락 목적</b>으로 자동 생성된 콘텐츠예요. 과학적으로 검증된 사실이 아니며, 결혼·연애·재물 등 특정 결과를 보장하지 않아요. 중요한 결정은 직접 판단해 주세요.</p>'
       + '<p>입력한 생년월일은 브라우저 안에서만 계산되고 서버에 저장되지 않아요.</p>'
-      + '<p>문의 · <a href="mailto:akmal.akitech@gmail.com">akmal.akitech@gmail.com</a> · 인스타그램 @yeon_bun.saju</p>'
+      + '<p>문의 · <a href="mailto:akmal.akitech@gmail.com">akmal.akitech@gmail.com</a> · 인스타그램 @cheonwon.saju</p>'
       + '</footer>';
   }
   function changeBullets(f) {
@@ -1870,6 +1870,7 @@
   /* 궁합 다시 보기 — A·B 생년월일이 비어 있으면 계산하지 않고 인라인 안내 + 해당 칸으로 포커스/스크롤 */
   function onCoupleGo() {
     if (!VIEW || VIEW.product !== "couple1000") return;
+    if (VIEW.isSample || VIEW.isShared) return; /* 결제 전 재계산 금지 */
     var rawA = readPersonRaw("a"), rawB = readPersonRaw("b");
     if (rawA) VIEW.draftA = draftFromRaw(rawA);
     if (rawB) VIEW.draftB = draftFromRaw(rawB);
@@ -1959,9 +1960,13 @@
         : (VIEW.isShared
           ? '친구가 보낸 두 사람의 궁합이에요. 아래 <b>나도 내 사주 보기</b>를 누르면 내 생년월일로 바로 볼 수 있어요.'
           : '두 사람 생년월일을 바꿔서 [궁합 다시 보기]를 누르면 바로 다시 계산돼요.')) + '</p>';
-      html += coupleFormHtml(draftA, draftB, VIEW.coupleError || errA || errB);
+      /* 샘플·공유 열람에서는 생년월일 입력/재계산을 막는다 — 고정 샘플 데이터만 표시.
+         입력 폼은 결제 완료(openPaid) 열람에서만 나온다. */
+      if (!VIEW.isSample && !VIEW.isShared) html += coupleFormHtml(draftA, draftB, VIEW.coupleError || errA || errB);
       if (fA && fB) html += renderCoupleBody(fA, fB, optsBase);
-      else if (fA) html += '<div class="rp-note-box"><b>상대 생년월일을 입력해 주세요</b><p>위 <b>B · 상대 사주</b> 칸에 상대 생년월일을 넣고 [궁합 다시 보기]를 누르면 두 사람 궁합 리포트가 열려요.</p></div>';
+      else if (fA) html += VIEW.isShared
+        ? '<div class="rp-note-box"><b>상대 생년월일이 담기지 않은 링크예요</b><p>두 사람 궁합을 보려면 상대 생년월일까지 담긴 링크가 필요해요.</p></div>'
+        : '<div class="rp-note-box"><b>상대 생년월일을 입력해 주세요</b><p>위 <b>B · 상대 사주</b> 칸에 상대 생년월일을 넣고 [궁합 다시 보기]를 누르면 두 사람 궁합 리포트가 열려요.</p></div>';
       /* 궁합 리포트에서도 공유 버튼과 (공유 링크로 열었을 때) CTA 를 붙인다 */
       if (fA && fB) html = finalizeReportHtml(html);
       else if (VIEW.isShared) html = sharedBarHtml() + html;
@@ -1997,14 +2002,14 @@
     };
     renderView();
   }
-  function openSample(productKey, opts) {
-    opts = opts || {};
+  function openSample(productKey) {
     var key = normalizeProductKey(productKey);
     if (!key) return;
+    /* 샘플은 고정 데모 사주만 — 호출 쪽에서 생년월일을 바꿔 넣을 수 없게 한다 */
     VIEW = {
       product: key, isSample: true,
-      inputA: opts.a ? cloneInput(opts.a) : cloneInput(currentSampleA),
-      inputB: opts.b ? cloneInput(opts.b) : cloneInput(currentSampleB)
+      inputA: cloneInput(SAMPLE_PROFILE_A),
+      inputB: cloneInput(SAMPLE_PROFILE_B)
     };
     renderView();
   }

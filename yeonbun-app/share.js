@@ -208,7 +208,7 @@
     html += '<div class="share-linkbox" id="share-linkbox"><code>' + esc(url) + '</code></div>';
     html += '<p class="share-privacy">링크에 담기는 건 생년월일·시간·성별뿐이에요. 이름·연락처는 안 들어가요.</p>';
     html += '<div class="share-methods">';
-    html += methodBtn("kakao", "💬", "카카오톡으로 보내기", key ? "카드로 바로 보내기" : "링크 복사 → 카톡에 붙여넣기");
+    html += methodBtn("kakao", "💬", key ? "카카오톡으로 보내기" : "공유 문구 복사하기", key ? "카드로 바로 보내기" : "복사해서 카카오톡에 붙여넣기");
     html += methodBtn("insta", "📸", "인스타그램으로 보내기", native ? "공유 시트 → 인스타 DM·스토리" : "링크 복사 → 인스타 DM에 붙여넣기");
     html += methodBtn("native", "📨", "문자·이메일·더보기", native ? "휴대폰 공유 시트 열기" : "공유 시트 없는 브라우저 · 링크 복사");
     html += methodBtn("copy", "🔗", "링크 복사", "어디에 붙여넣어도 돼요");
@@ -218,7 +218,7 @@
         + '<b>결과 카드 이미지 저장' + (native ? '·공유' : '') + '</b>'
         + '<small>인스타 스토리용 1080×1350 PNG</small></button>';
     }
-    html += '<p class="share-foot">인스타 스토리는 카드 이미지를 올리고 프로필 링크(@yeon_bun.saju)를 안내해 주세요.</p>';
+    html += '<p class="share-foot">인스타 스토리는 카드 이미지를 올리고 프로필 링크(@cheonwon.saju)를 안내해 주세요.</p>';
     return html;
   }
 
