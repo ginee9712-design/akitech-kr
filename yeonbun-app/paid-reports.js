@@ -712,7 +712,7 @@
   }
 
   function monthTagOf(f, x) {
-    if (x.isTop) return { cls: "top", label: x.topRank === 1 ? "💘 인연 TOP 1" : "💘 인연 TOP 2" };
+    if (x.isTop) return { cls: "top", label: x.topRank === 1 ? "인연 기운 강한 달" : "인연 기운 강한 달" };
     if (x.isWarn) return { cls: "warn", label: "⚠️ 조심할 달" };
     if (x.rel.kind === "yuk") return { cls: "good", label: "💍 배우자궁 합" };
     if (x.rel.kind === "chung") return { cls: "warn", label: "⚡ 변동" };
@@ -1048,7 +1048,7 @@
     var k = ribbonKind(opts);
     if (k === "sample") return '<div class="rp-ribbon">샘플 미리보기 · 데모 사주</div>';
     if (k === "shared") return '<div class="rp-ribbon rp-ribbon-shared">공유된 리포트</div>';
-    return '<div class="rp-ribbon rp-ribbon-paid">🔓 결제 완료 · 잠금 해제</div>';
+    return '<div class="rp-ribbon rp-ribbon-paid">결제 완료 리포트</div>';
   }
   function heroCard(o) {
     var f = o.f;
@@ -1074,7 +1074,7 @@
     return '<div class="rp-sec-head"><span class="rp-sec-no">' + no + '</span><div class="rp-sec-ht">'
       + '<h2 class="rp-sec-t">' + title + '</h2>'
       + (sub ? '<p class="rp-sec-sub">' + sub + '</p>' : '')
-      + (unlock ? '<span class="rp-unlock">🔓 무료 화면 ' + unlock + '번 잠금 해제</span>' : '')
+      + (unlock ? '<span class="rp-unlock">리포트 항목 ' + unlock + '</span>' : '')
       + '</div></div>';
   }
   function reportFoot() {
@@ -1169,13 +1169,13 @@
     var w1 = bm.list[bm.warn[0] - 1], w2 = bm.list[bm.warn[1] - 1];
     var html = "";
 
-    html += heroCard({ eyebrow: "천원복채 · 2027 정미년 신년운세", title: "2027 정미년<br>신년운세 풀버전", sub: "복채 1,000원 · 무료 화면에서 잠겨 있던 3가지 + 1~12월 캘린더 전부", f: f, isSample: !!opts.isSample, isShared: !!opts.isShared });
+    html += heroCard({ eyebrow: "천원복채 · 2027 정미년 신년운세", title: "2027 정미년<br>신년운세 리포트", sub: "복채 1,000원 · 구성 7개 항목 · 1~12월 월별 흐름 포함", f: f, isSample: !!opts.isSample, isShared: !!opts.isShared });
     html += sampleNote(opts);
     html += '<section class="rp-sec">' + sumTop(f, bm) + '</section>';
 
     /* 01 — 잠금 1번 해제 */
     html += '<section class="rp-sec" id="rp-sec-1">';
-    html += secHead("01", "그 사람과 엇갈린 진짜 이유", "2027년에 달라지는 지점", 1);
+    html += secHead("01", "2027년 관계 패턴과 인연 시기", "일간·월지 십성 구조 기준", 1);
     html += '<div class="rp-card">'
       + '<p class="rp-lead">무료 화면에서 봤던 문장, 여기서부터 이어서 풀게요.</p>'
       + '<div class="rp-quote">“마음이 없어서가 아니라, ' + dm.name + '의 ' + TEN_GODS[f.monthTG] + ' 구조가 만든 그 순간 때문이에요.”</div>'
@@ -1184,7 +1184,7 @@
       + '<p class="rp-fact">🔎 일간 ' + dm.name + ' · 월지 ' + TEN_GODS[f.monthTG] + ' · 일지 ' + TEN_GODS[f.dayTG] + ' — 이 세 글자가 당신 연애의 반복 장면을 만들었어요.</p>'
       + '</div>';
     html += '<div class="rp-card">'
-      + '<h3 class="rp-h3">배우자 자리(일지 ' + BRANCHES[f.dayBranch] + ')가 말하는 진짜 이유</h3>'
+      + '<h3 class="rp-h3">배우자 자리(일지 ' + BRANCHES[f.dayBranch] + ')로 보는 관계 패턴</h3>'
       + '<p class="rp-p">' + ILJI[f.dayTG] + '</p>'
       + '<p class="rp-p">' + dm.shadow + '</p>'
       + '</div>';
@@ -1198,7 +1198,7 @@
 
     /* 02 — 잠금 2번 해제: 12개월 캘린더 */
     html += '<section class="rp-sec" id="rp-sec-2">';
-    html += secHead("02", "2027년 인연·변동이 들어오는 정확한 달 캘린더", "1월~12월 월별 연애·결혼운 타임라인", 2);
+    html += secHead("02", "2027년 월별 흐름", "1월~12월 · 인연·변동·결정 시기", 2);
     html += '<p class="rp-lead">무료 화면에서 <b>' + bm.teaserText + '</b>이 인연 기운이 가장 세게 들어온다고 했죠? 그게 왜인지, 나머지 달엔 뭐가 들어오는지 전부 펼쳐볼게요.</p>';
     html += '<div class="rp-timeline">';
     bm.list.forEach(function (x) { html += monthRowHtml(f, x); });
@@ -1208,7 +1208,7 @@
 
     /* 03 — 인연·귀인 TOP 2 */
     html += '<section class="rp-sec" id="rp-sec-3">';
-    html += secHead("03", "인연·귀인 들어오는 달 TOP 2", "무료 결과의 문장 그대로, 가장 센 두 달", 0);
+    html += secHead("03", "인연·귀인 기운이 강한 달 2개", "월별 십성 계산 기준", 0);
     html += '<p class="rp-lead">2027년 당신의 인연 기운은 <b>' + bm.teaserText + '</b>에 가장 세게 들어와요. 그중 <b>' + t1.name + '</b>이 먼저, 그리고 가장 강한 달이에요.</p>';
     html += topCard(f, t1, 1) + topCard(f, t2, 2);
     html += '<div class="rp-note-box"><b>🍀 귀인 달은 따로 있어요</b><p>' + nobleLine(f, bm) + '</p></div>';
@@ -1216,9 +1216,9 @@
 
     /* 04 — 잠금 3번 해제: 조심할 사람 유형과 결정 시기 */
     html += '<section class="rp-sec" id="rp-sec-4">';
-    html += secHead("04", "2027년에 특히 조심해야 할 사람 유형과 결정 시기", "이런 사람에게 마음을 뺏기면 위험해요", 3);
+    html += secHead("04", "2027년에 겹치는 십성과 관계 패턴", "결정 시기와 함께 정리", 3);
     html += '<div class="rp-card">'
-      + '<div class="rp-quote">“2027년 당신의 ' + TEN_GODS[f.monthTG] + ' 기운이 겹칠 때 — 이런 유형에게 마음을 뺏기면…”</div>'
+      + '<div class="rp-quote">2027년 정미년 십성이 월지 ' + TEN_GODS[f.monthTG] + ' 구조와 겹치는 지점을 정리해요.</div>'
       + '<p class="rp-p"><b>바로 이 유형이에요.</b> ' + mt.toxic + '</p>'
       + '<p class="rp-p">' + dm.shadow + ' 이 사람 앞에서 이 약점이 가장 크게 나와요.</p>'
       + '<p class="rp-fact">🔎 왜 ' + TEN_GODS[f.monthTG] + ' 유형이 위험하냐면 — ' + mt.why + '</p>'
@@ -1228,13 +1228,13 @@
 
     /* 05 — 조심할 달 2개와 피하는 법 */
     html += '<section class="rp-sec" id="rp-sec-5">';
-    html += secHead("05", "조심해야 할 달 2개와 피하는 법", "2027년에 가장 예민해지는 두 달", 0);
+    html += secHead("05", "주의가 필요한 달 2개", "월별 흐름에서 변동이 큰 달", 0);
     html += cautionCard(f, w1, 1) + cautionCard(f, w2, 2);
     html += '</section>';
 
     /* 06 — 재물·커리어 한 줄 행동 가이드 */
     html += '<section class="rp-sec" id="rp-sec-6">';
-    html += secHead("06", "재물·커리어 한 줄 행동 가이드", "2027년에 돈과 일이 움직이는 달", 0);
+    html += secHead("06", "재물·커리어 항목", "2027년 돈과 일의 월별 흐름", 0);
     html += '<div class="rp-card rp-money">'
       + '<h3 class="rp-h3">💰 재물 — ' + bm.moneyTop.m + '월이 가장 굵어요</h3>'
       + '<p class="rp-p">' + moneyBlurb(f, bm) + '</p>'
@@ -1254,11 +1254,11 @@
 
     /* 07 — 한 줄 처방 */
     html += '<section class="rp-sec" id="rp-sec-7">';
-    html += secHead("07", "내 일주 맞춤 2027 한 줄 처방", f.dayGZ + "일주 · " + dm.name, 0);
-    html += '<div class="rp-rx"><span class="rp-rx-tag">' + f.dayGZ + '일주 2027 한 줄 처방</span><b>' + oneLineRx(f) + '</b></div>';
+    html += secHead("07", "내 일주 기준 2027년 정리", f.dayGZ + "일주 · " + dm.name, 0);
+    html += '<div class="rp-rx"><span class="rp-rx-tag">' + f.dayGZ + '일주 2027년 정리</span><b>' + oneLineRx(f) + '</b></div>';
     html += '<p class="rp-tiny">오행에서 가장 강한 건 ' + ELEMS[f.strongest] + ' ' + f.counts[f.strongest] + '개'
       + (f.missing.length ? ' · 비어 있는 건 ' + f.missing.map(function (e) { return ELEMS[e]; }).join('·') + ' 0개' : '')
-      + ' — 이 조합을 한 문장으로 누른 게 위 처방이에요.</p>';
+      + ' — 이 조합을 한 문장으로 정리한 내용이에요.</p>';
     html += '</section>';
 
     html += reportFoot();
@@ -1336,14 +1336,15 @@
       html += '<div class="rp-card"><p class="rp-p">대운을 계산하지 못했어요.</p></div>' + reportFoot();
       return html;
     }
-    var cur = dw.currentIndex >= 0 ? dw.list[dw.currentIndex] : null;
-    var next = cur ? (dw.list[dw.currentIndex + 1] || null) : dw.list[0];
+    var cur = (dw.currentIndex >= 0 && dw.currentIndex < dw.list.length) ? dw.list[dw.currentIndex] : null;
+    var dwEnded = !!dw.ended || dw.currentIndex >= dw.list.length;
+    var next = dwEnded ? null : (cur ? (dw.list[dw.currentIndex + 1] || null) : dw.list[0]);
 
     html += '<p class="rp-tiny rp-dw-agenote">※ 대운 나이 (올해 연도 기준 · 만나이 ±1) — 해(year) 기준</p>';
 
     html += '<section class="rp-sec"><div class="rp-sum-grid">'
-      + '<div class="rp-sum"><span>🔄 지금 대운</span><b>' + (cur ? cur.startAge + '세 ' + cur.gz + ' (' + cur.startYear + '~' + cur.endYear + ')' : '첫 대운 전') + '</b><small>' + dw.reason + '</small></div>'
-      + '<div class="rp-sum"><span>⏭ 다음 전환</span><b>' + (next ? next.startYear + '년 · ' + next.startAge + '세 ' + next.gz : '—') + '</b><small>' + (cur ? '교운기 ' + next.startYear + '년 전후' : '첫 대운 시작') + '</small></div>'
+      + '<div class="rp-sum"><span>🔄 지금 대운</span><b>' + (cur ? cur.startAge + '세 ' + cur.gz + ' (' + cur.startYear + '~' + cur.endYear + ')' : dwEnded ? '계산 범위 이후' : '첫 대운 전') + '</b><small>' + dw.reason + '</small></div>'
+      + '<div class="rp-sum"><span>⏭ 다음 전환</span><b>' + (next ? next.startYear + '년 · ' + next.startAge + '세 ' + next.gz : '—') + '</b><small>' + (next ? (cur ? '교운기 ' + next.startYear + '년 전후' : '첫 대운 시작') : '다음 구간 없음') + '</small></div>'
       + '<div class="rp-sum"><span>🧭 대운수</span><b>' + dw.daeunsu + '세부터 10년마다</b><small>' + dw.jieqi.name + ' ' + dw.days.toFixed(1) + '일 ÷ 3 = ' + dw.exactYears.toFixed(1) + '년</small></div>'
       + '</div></section>';
 
@@ -1370,7 +1371,7 @@
       html += dwRowHtml(dw, x, x.n === dw.currentIndex, !!cur && x.n === dw.currentIndex + 1);
     });
     html += '</div>';
-    html += '<p class="rp-tiny">대운 나이는 해(year) 기준(올해 연도 − 태어난 해)이에요. (올해 연도 기준 · 만나이 ±1)</p>';
+    html += '<p class="rp-tiny">대운 나이는 올해 연도에서 태어난 해를 뺀 기준이에요.</p>';
     html += '</section>';
 
     /* 03 — 지금 나의 대운 */
@@ -1385,6 +1386,10 @@
         + '<p class="rp-fact">🔎 ' + DW_GROUP[tgGroupOf(cur.branchTG)] + ' — 지지가 이 대운의 중심이에요. 10년 중 앞 5년은 천간, 뒤 5년은 지지의 결이 더 세게 와요.</p>'
         + '<p class="rp-act">→ ' + DW_TG[cur.branchTG].act + '</p>'
         + '</div>';
+    } else if (dwEnded) {
+      var dwLast = dw.list[dw.list.length - 1];
+      html += secHead("03", "대운 계산 범위 이후", "마지막 구간 " + dwLast.startYear + "~" + dwLast.endYear + "년", 0);
+      html += '<div class="rp-card"><p class="rp-p">계산된 마지막 대운(' + dwLast.gz + ', ' + dwLast.startYear + '~' + dwLast.endYear + '년)이 이미 지나, 지금 구간을 현재 대운으로 표시하지 않아요.</p></div>';
     } else {
       html += secHead("03", "첫 대운 전 — 월주의 기운", "아직 첫 10년 대운이 시작되기 전이에요", 0);
       html += '<div class="rp-card"><p class="rp-p">' + dw.list[0].startYear + '년 ' + dw.list[0].startAge + '세에 ' + dw.list[0].gz + ' 대운이 시작돼요. 그 전까지는 월주 ' + f.monthGZ + '(' + TEN_GODS[f.monthTG] + ')의 기운으로 봐요.</p>'
@@ -1408,11 +1413,11 @@
 
     /* 05 — 한 줄 처방 */
     html += '<section class="rp-sec" id="rp-dw5">';
-    html += secHead("05", "내 일주 맞춤 10년 한 줄 처방", f.dayGZ + "일주 · " + dm.name, 0);
+    html += secHead("05", "내 일주 기준 대운 정리", f.dayGZ + "일주 · " + dm.name, 0);
     var rx = cur
       ? DW_TG[cur.branchTG].act + " " + dm.name + " 일간에게는 " + DW_TG[cur.stemTG].short + " 흐름이 먼저 보여요."
       : DW_TG[dw.list[0].branchTG].act;
-    html += '<div class="rp-rx"><span class="rp-rx-tag">' + f.dayGZ + '일주 · ' + (cur ? cur.gz + ' 대운' : '첫 대운') + ' 한 줄 처방</span><b>' + rx + '</b></div>';
+    html += '<div class="rp-rx"><span class="rp-rx-tag">' + f.dayGZ + '일주 · ' + (cur ? cur.gz + ' 대운' : '첫 대운') + ' 정리</span><b>' + rx + '</b></div>';
     html += '</section>';
 
     html += reportFoot();
@@ -1518,7 +1523,7 @@
 
     /* 04 — 만남 경로 TOP 2 */
     html += '<section class="rp-sec" id="rp-l4">';
-    html += secHead("04", "만남 경로 TOP 2 — 어디서 만나나", "직장 · 소개 · 모임 · 온라인을 계산한 결과", 0);
+    html += secHead("04", "만남 경로 항목", "직장 · 소개 · 모임 · 온라인", 0);
     var r1t = ROUTES[routes[0].key].t, r2t = ROUTES[routes[1].key].t;
     html += '<p class="rp-lead">2027년 인연은 어디서 시작될까요? 달력·십성·오행을 겹쳐 계산하면 <b>' + r1t + '</b>' + (hasJong(r1t) ? '이' : '가') + ' 1순위, <b>' + r2t + '</b>' + (hasJong(r2t) ? '이' : '가') + ' 2순위예요.</p>';
     routes.slice(0, 2).forEach(function (r, i) {
@@ -1565,7 +1570,7 @@
     /* 08 — 마지막 한 줄 */
     html += '<section class="rp-sec" id="rp-l8">';
     html += secHead("08", "마지막 한 줄", f.dayGZ + "일주 · " + dm.name, 0);
-    html += '<div class="rp-rx"><span class="rp-rx-tag">연애·결혼 한 줄 처방</span><b>' + oneLineRx(f) + '</b></div>';
+    html += '<div class="rp-rx"><span class="rp-rx-tag">연애·결혼 정리</span><b>' + oneLineRx(f) + '</b></div>';
     html += '</section>';
 
     html += reportFoot();
@@ -1725,7 +1730,7 @@
       + '<li><b>돈·약속 — </b>매달 첫 주 15분 ‘통장·일정 점검’을 함께. ' + cm.warn[0].m + '월처럼 예민한 달엔 큰 지출·계약을 함께 확인.</li>'
       + '<li><b>2027년 — </b>' + cm.top[0].m + '월엔 둘만의 시간을 먼저 박아두고, ' + cm.warn[0].m + '월엔 각자 ‘혼자 있는 시간’을 서로 허락하기.</li>'
       + '</ol></div>';
-    html += '<div class="rp-rx"><span class="rp-rx-tag">두 사람 궁합 한 줄 처방</span><b>' + c.grade.label + ' — ' + c.oneLine + '</b></div>';
+    html += '<div class="rp-rx"><span class="rp-rx-tag">두 사람 궁합 정리</span><b>' + c.grade.label + ' — ' + c.oneLine + '</b></div>';
     html += '</section>';
 
     html += reportFoot();
@@ -1757,7 +1762,7 @@
     html += '<section class="rp-sec">';
     html += secHead("📦", "패키지에 들어 있는 4종", "각 리포트의 샘플을 바로 열어 볼 수 있어요", 0);
     var items = [
-      { key: "full1000", t: "2027 정미년 신년운세", d: "엇갈린 진짜 이유 · 1~12월 인연 캘린더 · TOP 2 · 조심할 달과 결정 시기" },
+      { key: "full1000", t: "2027 정미년 신년운세", d: "관계 패턴 · 1~12월 월별 흐름 · 십성 겹침과 결정 시기" },
       { key: "daewoon1000", t: "내 10년 대운 풀이", d: "순행·역행 · 대운수 · 10년 대운 타임라인 · 지금 대운과 다음 전환" },
       { key: "love1000", t: "연애·결혼 집중 풀이", d: "내 연애 패턴 · 2027 이상형 · 만남 경로 · 상황별 조언 · 화해법" },
       { key: "couple1000", t: "2인 궁합 정밀 리포트", d: "오행 상생·상극 · 일주 합·충 · 궁합 점수 · 2027 관계 흐름" }
@@ -1927,7 +1932,7 @@
   function viewBadgeText() {
     if (VIEW.isSample) return "샘플";
     if (VIEW.isShared) return "공유";
-    return "🔓 잠금 해제";
+    return "리포트 보기";
   }
   function renderView() {
     var el = ensureOverlay();

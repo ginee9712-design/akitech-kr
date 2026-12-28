@@ -348,8 +348,9 @@
     var ageNow = nowY - res.solar.y;
     var curIdx = Math.floor((nowY - firstYear) / 10);
     if (curIdx < 0) curIdx = -1;
-    if (curIdx > list.length - 1) curIdx = list.length - 1;
-    if (curIdx >= 0) list[curIdx].isCurrent = true;
+    var dwEnded = curIdx > list.length - 1; /* 계산된 마지막 대운까지 지난 경우 */
+    if (dwEnded) curIdx = list.length;
+    if (curIdx >= 0 && curIdx < list.length) list[curIdx].isCurrent = true;
 
     return {
       ok: true,
@@ -366,8 +367,9 @@
       nowYear: nowY,
       ageNow: ageNow,
       currentIndex: curIdx,
-      current: curIdx >= 0 ? list[curIdx] : null,
-      next: curIdx >= 0 ? (list[curIdx + 1] || null) : list[0],
+      ended: dwEnded,
+      current: (curIdx >= 0 && curIdx < list.length) ? list[curIdx] : null,
+      next: dwEnded ? null : (curIdx >= 0 ? (list[curIdx + 1] || null) : list[0]),
       list: list
     };
   }
@@ -629,7 +631,7 @@
   var ELEM_EXCESS = {
     0: "목 기운이 넘치면 시작은 빠른데 마무리가 늦어져요 — 벌여 놓은 일이 가지처럼 뻗기만 하다 끝나요.",
     1: "불 기운이 넘치면 감정이 먼저 달아올라요 — 열정이 과열되면 상대는 타고, 나는 빨리 탈진해요.",
-    2: "흙 기운이 넘치면 안정을 지키느라 변화를 미뤄요 — ‘조금만 더 안전하게’가 인연의 타이밍을 놓치게 해요.",
+    2: "흙 기운이 넘치면 안정을 지키느라 변화를 미뤄요 — ‘조금만 더 안전하게’가 좋은 시기를 놓치게 해요.",
     3: "쇠 기운이 넘치면 옳고 그름이 먼저 보여요 — 원칙대로 잘라내는 결단이 가까운 사람에겐 차갑게 느껴져요.",
     4: "물 기운이 넘치면 생각이 말보다 먼저 끝나요 — 머릿속에서 백 번 정리하고 입을 안 떼다가 기회를 흘려보내요."
   };
@@ -722,8 +724,8 @@
   ];
 
   var TODAY_ADVICE = {
-    bi: "내 페이스가 편한 날 — 남보다 내 속도를 믿고, 고집은 한 번만 접어두면 금상첨화예요.",
-    sik: "표현운이 좋은 날 — 미뤄 둔 연락·고백·제안을 꺼내기 좋아요.",
+    bi: "내 페이스가 편한 날 — 남보다 내 속도를 믿고, 고집은 한 번만 접어두면 좋아요.",
+    sik: "표현운이 좋은 날 — 미뤄 둔 연락·제안을 꺼내기 좋아요.",
     jae: "돈·거래운이 움직이는 날 — 작은 결제와 약속을 정리하면 득이 돼요.",
     gwan: "책임이 무겁게 느껴질 수 있는 날 — 해야 할 일 하나만 끝내도 충분해요.",
     in: "생각이 깊어지는 날 — 큰 결정은 내일로 미루고 정리·공부에 쓰면 좋아요."
@@ -776,7 +778,7 @@
   /* ============================================================
      5. 입력 폼
      ============================================================ */
-  var state = { calendar: null, gender: null };
+  var state = { calendar: null, gender: null, topic: null };
 
   /* ※ 생년월일은 기본값 없이 비워 둔다 — 잘못된 기본 날짜로 결과가 나오지 않게.
      연·월·일 모두 숫자 타이핑 (연도 1900~2026 — 만세력 계산 지원 범위 1900~2050 안) */
@@ -924,6 +926,17 @@
         refreshBirthError();
       });
     });
+    document.querySelectorAll("[data-topic]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var t = btn.getAttribute("data-topic");
+        state.topic = (state.topic === t) ? null : t; /* 다시 누르면 선택 해제, 미선택도 진행 가능 */
+        document.querySelectorAll("[data-topic]").forEach(function (b) {
+          var on = b.getAttribute("data-topic") === state.topic;
+          b.classList.toggle("is-active", on);
+          b.setAttribute("aria-pressed", on ? "true" : "false");
+        });
+      });
+    });
     $("sel-year").addEventListener("input", function () {
       var el = $("sel-year");
       var digits = el.value.replace(/[^0-9]/g, "").slice(0, 4);
@@ -988,13 +1001,19 @@
       d: Number($("sel-day").value),
       leap: state.calendar === "lunar" && $("chk-leap").checked,
       hour: $("sel-hour").value,
-      gender: state.gender
+      gender: state.gender,
+      topic: state.topic
     };
   }
 
   function applyInput(input) {
     state.calendar = input.calendar === "lunar" ? "lunar" : "solar";
     state.gender = input.gender === "m" ? "m" : "f";
+    state.topic = input.topic || null;
+    document.querySelectorAll("[data-topic]").forEach(function (b) {
+      var on = b.getAttribute("data-topic") === state.topic;
+      b.classList.toggle("is-active", on); b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
     document.querySelectorAll("[data-cal]").forEach(function (b) {
       var on = b.getAttribute("data-cal") === state.calendar;
       b.classList.toggle("is-active", on); b.setAttribute("aria-pressed", on ? "true" : "false");
@@ -1097,17 +1116,35 @@
     /* 만 19세 미만이면 연애·결혼 중심 문구와 해당 유료 카드를 빼고 학업·진로 중심으로 본다 */
     var ageYears = now.y - res.solar.y - ((now.m < res.solar.m || (now.m === res.solar.m && now.d < res.solar.d)) ? 1 : 0);
     var isMinor = ageYears < 19;
+    var isSenior = ageYears >= 70;
+    var topic = input.topic || null;
+    var TOPIC_LABEL = { love: "연애·결혼", money: "재물·사업", career: "이직·커리어", daewoon: "대운", curious: "그냥 궁금" };
+    /* 연령에 맞지 않는 표현을 중립 문구로 교체 (미성년·고령) */
+    function ageText(t) {
+      if (!t) return t;
+      if (isMinor) {
+        return t.replace(/인연의 타이밍/g, "좋은 시기").replace(/재물·커리어운/g, "생활 리듬")
+          .replace(/이직·계약/g, "진로 선택").replace(/이직/g, "진로").replace(/계약서/g, "약속")
+          .replace(/계약/g, "약속").replace(/동업·공유 지출/g, "함께 쓰는 돈").replace(/동업/g, "함께하는 일")
+          .replace(/투자 기회/g, "새로운 기회").replace(/투자/g, "큰 지출").replace(/승진/g, "인정받는 일")
+          .replace(/결혼 이야기/g, "가까운 관계 이야기").replace(/결혼/g, "가까운 관계")
+          .replace(/배우자·연인 관련 지출/g, "함께 쓰는 돈").replace(/연인/g, "가까운 사람");
+      }
+      if (isSenior) {
+        return t.replace(/결혼 이야기/g, "가족 이야기").replace(/결혼·약속·공식 자리/g, "가족 모임과 약속")
+          .replace(/결혼운/g, "가족운").replace(/결혼/g, "가족").replace(/승진·이직·계약/g, "문서와 약속")
+          .replace(/승진/g, "인정받는 일").replace(/이직·이동/g, "생활의 이동").replace(/이직/g, "생활 변화")
+          .replace(/상견례·약속/g, "가족 모임").replace(/직장 상사·가족/g, "가족").replace(/직장·승진운/g, "생활 리듬")
+          .replace(/직장/g, "일상").replace(/연애 이벤트/g, "사람 만나는 일").replace(/연애/g, "관계");
+      }
+      return t;
+    }
 
     /* ---- 1,000원 리포트 프리뷰 문구 ---- */
     /* 무료 티저에서는 정확한 달을 공개하지 않는다 — 잠금(월별 캘린더)의 답을 미리 주지 않게 */
-    var teaser;
-    if (isMinor) {
-      teaser = "2027년 학업·진로 기운이 가장 세게 들어오는 달이 있어요. <b>어느 달인지, 그달에 뭘 하면 좋은지</b>는 풀버전 달력에서 확인할 수 있어요.";
-    } else if (y27.months.length) {
-      teaser = "2027년 당신의 인연 기운이 가장 세게 들어오는 달이 있어요. <b>어느 달인지, 그달에 뭘 해야 하는지</b>는 풀버전 달력에서 확인할 수 있어요.";
-    } else {
-      teaser = "2027년 당신의 인연 기운은 해 중반에 천천히 올라와요. 결정적인 달은 풀버전 달력에서 확인할 수 있어요.";
-    }
+    var teaser = isMinor
+      ? "2027년 월별 흐름과 학업·진로 항목을 <b>7개 항목</b>으로 정리한 리포트예요. 아래 목차에서 구성을 확인할 수 있어요."
+      : "2027년 월별 흐름과 관계·재물 항목을 <b>7개 항목</b>으로 정리한 리포트예요. 아래 목차에서 구성을 확인할 수 있어요.";
     var wantWord = res.gender === "f" ? "관성(인연·남편)" : "재성(인연·아내)";
 
     var cheonulChip = an.cheonul2027
@@ -1139,7 +1176,10 @@
 
     /* ===== HERO CARD ===== */
     html += '<section class="hero-card" aria-label="내 사주 요약">';
-    html += '<p class="hero-card-top">' + fmtDate(res.solar.y, res.solar.m, res.solar.d) + " (" + solarW + ") · 음력 " + res.lunar.m + "." + res.lunar.d + (res.lunar.leap ? " 윤달" : "") + " · " + genderText + " · " + hourText + "</p>";
+    html += '<p class="hero-card-top">양력 ' + fmtDate(res.solar.y, res.solar.m, res.solar.d) + " (" + solarW + ") · 음력 " + res.lunar.m + "." + res.lunar.d + (res.lunar.leap ? " 윤달" : "") + " · " + genderText + " · " + hourText + "</p>";
+    if (P.sajuYear !== res.solar.y) {
+      html += '<p class="year-note">사주에서는 입춘(2월 4일경)을 한 해의 시작으로 봐요. 그래서 입력한 ' + res.solar.y + '년 생일이라도 ' + P.sajuYear + ' ' + P.year.gz + '년으로 계산해요.</p>';
+    }
     var boundaryNote = jieqiBoundaryNote(res.solar, res.hourStart);
     if (boundaryNote) html += '<p class="boundary-note">⚠ ' + boundaryNote + "</p>";
     html += '<div class="pillars">'
@@ -1161,7 +1201,8 @@
       + buildElemBars(an)
       + '<p class="elem-comment">' + elemFactText(an) + "</p>"
       + "</div>";
-    html += '<button type="button" class="hero-share" id="btn-share-hero">이 결과 공유하기 <span aria-hidden="true">↗</span></button>';
+    html += '<div class="hero-actions"><button type="button" class="hero-share" id="btn-share-hero">이 결과 공유하기 <span aria-hidden="true">↗</span></button>'
+      + '<button type="button" class="hero-share" id="btn-save-card-top">결과 카드 저장</button></div>';
     html += "</section>";
 
     if (isMinor) {
@@ -1170,7 +1211,10 @@
 
     /* ===== 어? 내 얘기잖아 ===== */
     html += '<section class="sec" aria-label="내 이야기">';
-    html += '<h2 class="sec-title"><span class="sec-badge">소름 포인트</span> 어? 이거 내 얘기잖아?</h2>';
+    html += '<h2 class="sec-title"><span class="sec-badge">계산 근거</span> 내 사주 구조</h2>';
+    if (topic && TOPIC_LABEL[topic]) {
+      html += '<p class="topic-note">고른 주제: <b>' + TOPIC_LABEL[topic] + '</b> — 아래 2027 항목에서 이 주제를 먼저 보여줘요.</p>';
+    }
 
     /* ① 일간 + 오행 수치 */
     html += '<article class="card talk-card">'
@@ -1178,20 +1222,20 @@
       + "<p>" + dm.core + "</p>"
       + "</article>";
 
-    /* ② 연애 패턴 양면성 (미성년자는 학교생활·관계 패턴으로 중립화) */
-    if (isMinor) {
+    /* ② 관계 패턴 (미성년·고령은 중립 문구) */
+    if (isMinor || isSenior) {
       html += '<article class="card talk-card">'
-        + '<h3 class="card-h">② 학교생활·관계 패턴 — 이렇게 빛나고, 이렇게 힘들어져요</h3>'
+        + '<h3 class="card-h">② ' + (isMinor ? "학교생활·관계 패턴" : "가족·관계 패턴") + '</h3>'
         + '<div class="two-face">'
-        + '<div class="face good"><span class="face-tag">✓ 빛나는 점</span><p>' + dm.image + " 같은 기운이라, " + dm.keyword + " 쪽으로 강점이 드러나요. 좋아하는 과목·활동에서는 집중력이 확 올라가요.</p></div>"
+        + '<div class="face good"><span class="face-tag">✓ 강점</span><p>' + dm.image + " 같은 기운이라, " + dm.keyword + " 쪽으로 강점이 드러나요." + (isMinor ? " 좋아하는 과목·활동에서는 집중력이 올라가요." : " 가족과 가까운 사람 사이에서 중심을 잡아 주는 편이에요.") + '</p></div>'
         + '<div class="face shadow"><span class="face-tag">⟳ 힘들어지는 패턴</span><p>컨디션이 떨어지면 하던 것도 손에 안 잡히기 쉬워요. 짧게 끊어 쉬고 다시 시작하는 리듬이 이 사주에는 잘 맞아요.</p></div>'
         + "</div>";
     } else {
       html += '<article class="card talk-card">'
-        + '<h3 class="card-h">② 연애 패턴 — 이렇게 끌리고, 이렇게 무너져요</h3>'
+        + '<h3 class="card-h">② 연애 패턴</h3>'
         + '<div class="two-face">'
-        + '<div class="face good"><span class="face-tag">✓ 끌리는 점</span><p>' + dm.loveGood + "</p></div>"
-        + '<div class="face shadow"><span class="face-tag">⟳ 반복해서 무너지는 패턴</span><p>' + dm.loveShadow + "</p></div>"
+        + '<div class="face good"><span class="face-tag">✓ 강점</span><p>' + dm.loveGood + "</p></div>"
+        + '<div class="face shadow"><span class="face-tag">⟳ 반복되기 쉬운 패턴</span><p>' + dm.loveShadow + "</p></div>"
         + "</div>";
     }
     html += ""
@@ -1202,8 +1246,8 @@
     html += '<article class="card talk-card">'
       + '<h3 class="card-h">③ 일간 ' + dm.name + " + 월지 " + TEN_GODS[an.monthTG] + " — " + mt.title + "</h3>"
       + "<p>" + mt.line + "</p>"
-      + (isMinor
-        ? '<p class="love-line"><b>친구·가족 관계에서는</b> 가까운 사람과 동등하게 지낼 때 마음이 편해요. 혼자만의 시간도 꼭 챙겨 주세요.</p>'
+      + ((isMinor || isSenior)
+        ? '<p class="love-line"><b>' + (isMinor ? "친구·가족 관계에서는" : "가족 관계에서는") + '</b> 가까운 사람과 동등하게 지낼 때 마음이 편해요. 혼자만의 시간도 꼭 챙겨 주세요.</p>'
           + '<p class="ilji-line"><b>일지(가까운 사람 자리) ' + TEN_GODS[an.dayTG] + "</b> 가족·친구처럼 가까운 사람과의 관계 방식을 보여주는 자리예요.</p>"
         : '<p class="love-line"><b>연애에서는</b> ' + mt.love + "</p>"
           + '<p class="ilji-line"><b>일지(배우자 자리) ' + TEN_GODS[an.dayTG] + "</b> " + ILJI_TG[an.dayTG] + "</p>")
@@ -1211,47 +1255,52 @@
       + "</article>";
     html += "</section>";
 
-    /* ===== 2027년, 핵심만 딱 4가지 ===== */
-    html += '<section class="sec" aria-label="2027 정미년 핵심">';
-    html += '<h2 class="sec-title">2027년, 핵심만 딱 4가지 <span class="sec-sub">붉은 양의 해 · 정미(丁未)</span></h2>';
-    html += '<div class="luck-grid">';
-
+    /* ===== 2027년 항목별 정리 (고른 주제를 먼저) ===== */
+    html += '<section class="sec" aria-label="2027 정미년 항목">';
+    html += '<h2 class="sec-title">2027년 항목별 정리 <span class="sec-sub">정미(丁未)년 · 천간 정화 = ' + TEN_GODS[an.yearTG_stem] + ' · 지지 미토 = ' + TEN_GODS[an.yearTG_branch] + '</span></h2>';
+    var luckCards = {};
     if (isMinor) {
-      html += '<article class="card luck-card"><div class="luck-icon" aria-hidden="true">📚</div><h3>① 학업·진로운</h3>'
+      luckCards.love = '<article class="card luck-card" data-luck="love"><div class="luck-icon" aria-hidden="true">📚</div><h3>학업·진로운</h3>'
         + "<p>2027년은 " + dm.name + "에게 " + TEN_GODS[an.yearTG_stem] + "·" + TEN_GODS[an.yearTG_branch] + " 기운이 들어오는 해예요. 공부 리듬을 잡고 진로를 천천히 정하기 좋은 흐름이에요. 무리해서 속도를 내기보다, 꾸준히 쌓는 쪽이 결과가 좋아요.</p>"
-        + '<p class="luck-foot">' + (an.cheonul2027 ? "2027 미(未)년 = 천을귀인 들어오는 해 · " : "") + "집중이 잘 되는 달은 1,000원 풀버전에서 달력으로 확인할 수 있어요.</p>"
-        + "</article>";
+        + '<p class="luck-foot">' + (an.cheonul2027 ? "2027 미(未)년은 천을귀인이 드는 해예요. " : "") + "월별 흐름은 신년운세 리포트(1,000원)에 정리돼 있어요.</p></article>";
+    } else if (isSenior) {
+      luckCards.love = '<article class="card luck-card" data-luck="love"><div class="luck-icon" aria-hidden="true">🌿</div><h3>건강·생활·가족운</h3>'
+        + "<p>" + ageText(y27text.love) + "</p>"
+        + '<p class="luck-foot">' + (an.cheonul2027 ? "2027 미(未)년은 천을귀인이 드는 해예요. " : "") + "월별 흐름은 신년운세 리포트(1,000원)에 정리돼 있어요.</p></article>";
     } else {
-      html += '<article class="card luck-card"><div class="luck-icon" aria-hidden="true">💘</div><h3>① 연애·결혼운</h3>'
+      luckCards.love = '<article class="card luck-card" data-luck="love"><div class="luck-icon" aria-hidden="true">💘</div><h3>연애·결혼운</h3>'
         + "<p>" + y27text.love + "</p>"
-        + '<p class="luck-foot">' + (an.cheonul2027 ? "2027 미(未)년 = 천을귀인 들어오는 해 · " : "") + "인연 기운이 몰리는 달은 1,000원 풀버전에서 달력으로 확인할 수 있어요.</p>"
-        + "</article>";
+        + '<p class="luck-foot">' + (an.cheonul2027 ? "2027 미(未)년은 천을귀인이 드는 해예요. " : "") + "월별 흐름은 신년운세 리포트(1,000원)에 정리돼 있어요.</p></article>";
     }
-
-    html += '<article class="card luck-card"><div class="luck-icon" aria-hidden="true">💰</div><h3>② 재물·커리어운</h3>'
-      + "<p>" + y27text.money + "</p>"
-      + '<p class="luck-foot">2027년 십성: 천간 정화 = ' + TEN_GODS[an.yearTG_stem] + " · 지지 미토 = " + TEN_GODS[an.yearTG_branch] + "</p>"
-      + "</article>";
-
-    html += '<article class="card luck-card"><div class="luck-icon" aria-hidden="true">🍀</div><h3>③ 귀인운 vs 조심할 점</h3>'
-      + "<p>" + y27text.noble + "</p>"
-      + '<p class="luck-foot warn">⚠ ' + y27text.careful + "</p>"
-      + "</article>";
-
-    html += '<article class="card luck-card"><div class="luck-icon" aria-hidden="true">📅</div><h3>④ 오늘 · 이번 달 한 줄 조언</h3>'
-      + "<p><b>오늘(" + now.m + "." + now.d + " · " + todayP.day.gz + "일)</b> " + todayAdvice + "</p>"
-      + '<p class="luck-foot">' + monthAdvice + "</p>"
-      + "</article>";
-    html += "</div></section>";
+    luckCards.money = '<article class="card luck-card" data-luck="money"><div class="luck-icon" aria-hidden="true">💰</div><h3>'
+      + (isMinor ? "생활 리듬·용돈" : isSenior ? "생활비·가족 지출" : "재물·커리어운") + '</h3>'
+      + "<p>" + ageText(y27text.money) + "</p>"
+      + '<p class="luck-foot">2027년 십성: 천간 정화 = ' + TEN_GODS[an.yearTG_stem] + " · 지지 미토 = " + TEN_GODS[an.yearTG_branch] + "</p></article>";
+    luckCards.noble = '<article class="card luck-card" data-luck="noble"><div class="luck-icon" aria-hidden="true">🍀</div><h3>귀인운 · 조심할 점</h3>'
+      + "<p>" + ageText(y27text.noble) + "</p>"
+      + '<p class="luck-foot warn">⚠ ' + ageText(y27text.careful) + "</p></article>";
+    luckCards.today = '<article class="card luck-card" data-luck="today"><div class="luck-icon" aria-hidden="true">📅</div><h3>오늘 · 이번 달</h3>'
+      + "<p><b>오늘(" + now.m + "." + now.d + " · " + todayP.day.gz + "일)</b> " + ageText(todayAdvice) + "</p>"
+      + '<p class="luck-foot">' + ageText(monthAdvice) + "</p></article>";
+    var luckOrder = ["love", "money", "noble", "today"];
+    if (topic === "money" || topic === "career") luckOrder = ["money", "love", "noble", "today"];
+    else if (topic === "daewoon") luckOrder = ["today", "love", "money", "noble"];
+    html += '<div class="luck-grid">'
+      + luckOrder.map(function (k, i) {
+          return i === 0 && topic ? luckCards[k].replace('class="card luck-card"', 'class="card luck-card is-focus"') : luckCards[k];
+        }).join("")
+      + "</div></section>";
 
     /* ===== 천 원 리포트 바로가기 — 긴 스크롤 끝까지 안 가도 상품이 보이게 ===== */
+    var reportCount = isMinor ? 2 : 4;
+    function anchorCls(key) { return "pay-anchor-btn" + (topic === key ? " is-focus" : ""); }
     html += '<nav class="pay-anchor" aria-label="천 원 리포트 바로가기">'
-      + '<p class="pay-anchor-t">복채 천 원 리포트 ' + (isMinor ? "2종" : "4종") + ', 바로 보기</p>'
+      + '<p class="pay-anchor-t">복채 천 원 리포트 ' + reportCount + '종, 바로 보기</p>'
       + '<div class="pay-anchor-row">'
-      + '<a class="pay-anchor-btn" href="#pay-card">2027 신년운세 · 1,000원 ↓</a>'
-      + '<a class="pay-anchor-btn" href="#pay-daewoon">10년 대운 · 1,000원 ↓</a>'
-      + (isMinor ? "" : '<a class="pay-anchor-btn" href="#pay-love">연애·결혼 · 1,000원 ↓</a>'
-        + '<a class="pay-anchor-btn" href="#pay-couple">2인 궁합 · 1,000원 ↓</a>')
+      + '<a class="' + anchorCls("curious") + '" href="#pay-card">2027 신년운세 · 1,000원 ↓</a>'
+      + '<a class="' + anchorCls("daewoon") + '" href="#pay-daewoon">10년 대운 · 1,000원 ↓</a>'
+      + (isMinor ? "" : '<a class="' + anchorCls("love") + '" href="#pay-love">연애·결혼 · 1,000원 ↓</a>'
+        + '<a class="' + anchorCls("love") + '" href="#pay-couple">2인 궁합 · 1,000원 ↓</a>')
       + "</div></nav>";
 
     /* ===== 내 10년 대운 (무료 계산 · 1,000원 대운 리포트 티저) ===== */
@@ -1262,7 +1311,12 @@
       html += '<section class="sec" aria-label="내 10년 대운">';
       html += '<h2 class="sec-title">내 10년 대운 <span class="sec-sub">순행·역행 · 대운수 실제 계산</span></h2>';
       html += '<article class="card dw-free">';
-      if (dwCur) {
+      if (dw.ended) {
+        var dwLast = dw.list[dw.list.length - 1];
+        html += '<p class="dw-eyebrow">대운 계산 범위 이후 · ' + dw.ageNow + '세</p>'
+          + '<h3 class="dw-now">마지막으로 계산된 대운은 <em>' + dwLast.gz + '</em> <small>' + dwLast.startYear + '~' + dwLast.endYear + '년</small></h3>'
+          + '<p class="dw-now-sub">계산된 대운 구간이 이미 지나, 지금 구간을 현재 대운으로 표시하지 않아요. 올해 흐름은 위 2027년 항목으로 봐 주세요.</p>';
+      } else if (dwCur) {
         html += '<p class="dw-eyebrow">지금 나의 대운 · ' + dw.ageNow + '세</p>'
           + '<h3 class="dw-now">' + dwCur.startAge + '세 <em>' + dwCur.gz + '</em> 대운 <small>' + dwCur.startYear + '~' + dwCur.endYear + '년</small></h3>'
           + '<p class="dw-now-sub">천간 ' + STEMS[dwCur.stem] + ' = ' + TEN_GODS[dwCur.stemTG] + ' · 지지 ' + BRANCHES[dwCur.branch] + ' = ' + TEN_GODS[dwCur.branchTG] + ' — ' + TG_GROUP_LINE[tgGroup(dwCur.branchTG)] + '</p>'
@@ -1279,28 +1333,27 @@
     }
 
     /* ===== 천원복채 — 1,000원 리포트 4종 ===== */
-    html += '<section class="sec" aria-label="천원복채 1,000원 리포트 4종">';
-    html += '<h2 class="sec-title">천원복채 <span class="sec-sub">복채 천 원 · 사주 전용 리포트 4종</span></h2>';
+    html += '<section class="sec" aria-label="천원복채 1,000원 리포트 ' + reportCount + '종">';
+    html += '<h2 class="sec-title">천원복채 <span class="sec-sub">복채 천 원 · 리포트 ' + reportCount + '종</span></h2>';
     html += '<div class="card pay-card" id="pay-card" data-pay-card="full1000">'
-      + '<div class="pay-head"><span class="pay-badge">대표 리포트</span><span class="pay-lock">🔒 풀버전</span></div>'
+      + '<div class="pay-head"><span class="pay-badge">2027 신년운세 리포트</span><span class="pay-lock">구성 7개 항목</span></div>'
       + '<h2 class="pay-title">2027 정미년 신년운세</h2>'
       + '<p class="pay-price"><span class="price-num">1,000</span><span class="price-won">원</span><span class="price-note">한 번 결제 · 이 사주 전용 리포트</span></p>'
       + '<p class="pay-teaser">' + teaser + "</p>"
       + '<ul class="locked-list">'
-      + (isMinor
-        ? '<li><span class="locked-no">1</span><div><p class="locked-title">공부가 잘 풀리는 리듬 — 2027년에 달라지는 지점</p><p class="locked-text blur">' + dm.name + "의 " + TEN_GODS[an.monthTG] + " 구조가 만드는 집중 패턴이 있어요. 2027년엔 이 지점이 이렇게 바뀝니다…</p></div><span class=\"lock-tag\">🔒 잠금</span></li>"
-        : '<li><span class="locked-no">1</span><div><p class="locked-title">그 사람과 엇갈린 진짜 이유 — 2027년에 달라지는 지점</p><p class="locked-text blur">마음이 없어서가 아니라, ' + dm.name + "의 " + TEN_GODS[an.monthTG] + " 구조가 만든 그 순간 때문이에요. 2027년엔 이 지점이 이렇게 바뀝니다…</p></div><span class=\"lock-tag\">🔒 잠금</span></li>")
-      + '<li><span class="locked-no">2</span><div><p class="locked-title">2027년 ' + (isMinor ? "집중·변동" : "인연·변동") + '이 들어오는 정확한 달 캘린더</p><p class="locked-text blur">인연·변동이 들어오는 달과 결정해야 할 달을 월별로 하나씩 짚어 드려요…</p></div><span class="lock-tag">🔒 잠금</span></li>'
-      + '<li><span class="locked-no">3</span><div><p class="locked-title">2027년에 특히 조심해야 할 사람 유형과 결정 시기</p><p class="locked-text blur">2027년 당신의 ' + TEN_GODS[an.monthTG] + " 기운이 겹칠 때 — 이런 유형에게 마음을 뺏기면…</p></div><span class=\"lock-tag\">🔒 잠금</span></li>"
+      + '<li><span class="locked-no">1</span><div><p class="locked-title">' + (isMinor ? "2027년 학업 리듬과 진로 흐름" : isSenior ? "2027년 생활·가족 관계 흐름" : "2027년 관계 패턴과 인연 시기") + '</p><p class="locked-text">일간 ' + dm.name + ' · 월지 ' + TEN_GODS[an.monthTG] + ' 구조를 기준으로 정리해요.</p></div><span class="lock-tag">리포트 포함</span></li>'
+      + '<li><span class="locked-no">2</span><div><p class="locked-title">2027년 월별 흐름 (인연·변동·결정 시기)</p><p class="locked-text">1월부터 12월까지 월별 십성과 흐름을 표로 정리해요.</p></div><span class="lock-tag">리포트 포함</span></li>'
+      + '<li><span class="locked-no">3</span><div><p class="locked-title">2027년에 겹치는 십성과 관계 패턴</p><p class="locked-text">2027년 정미년 십성이 내 사주와 겹치는 지점을 항목별로 정리해요.</p></div><span class="lock-tag">리포트 포함</span></li>'
       + "</ul>"
+      + '<p class="pay-teaser">리포트 구성: 관계·월별 흐름·재물 등 7개 항목 · 1~12월 월별 표 포함</p>'
       + '<button type="button" class="cta-gold' + payBtnClass + '" id="btn-buy-1000" data-product="full1000"' + payBtnAttr + '>' + payLabel("1,000원", true) + "</button>"
       + '<p class="pay-cap" id="pay-cap">' + payCap + "</p>"
       + "</div>";
 
     html += '<div class="pay-grid">'
-      + '<article class="card pay-mini pay-mini-wide" id="pay-daewoon" data-pay-card="daewoon1000"><div class="pay-mini-head"><span class="pay-mini-badge">NEW</span><h3>내 10년 대운 풀이</h3></div><p class="pay-mini-desc">지금 대운 · 다음 전환 나이<br>10년마다 바뀌는 대운 타임라인</p><p class="pay-mini-price">1,000<span>원</span><small> · 한 번 결제</small></p><button type="button" class="cta-buy' + payBtnClass + '" data-product="daewoon1000"' + payBtnAttr + '>' + payLabel("1,000원") + '</button></article>'
-      + (isMinor ? "" : '<article class="card pay-mini" id="pay-love" data-pay-card="love1000"><h3>연애·결혼 집중 풀이</h3><p class="pay-mini-desc">내 연애 패턴<br>2027 이상형 · 만남 경로</p><p class="pay-mini-price">1,000<span>원</span><small> · 한 번 결제</small></p><button type="button" class="cta-buy' + payBtnClass + '" data-product="love1000"' + payBtnAttr + '>' + payLabel("1,000원") + '</button></article>'
-      + '<article class="card pay-mini" id="pay-couple" data-pay-card="couple1000"><h3>2인 궁합 정밀 리포트</h3><p class="pay-mini-desc">두 사람 오행·일주 합충<br>궁합 점수</p><p class="pay-mini-price">1,000<span>원</span><small> · 한 번 결제</small></p><button type="button" class="cta-buy' + payBtnClass + '" data-product="couple1000"' + payBtnAttr + '>' + payLabel("1,000원") + '</button></article>')
+      + '<article class="card pay-mini pay-mini-wide' + (topic === "daewoon" ? " is-focus" : "") + '" id="pay-daewoon" data-pay-card="daewoon1000"><div class="pay-mini-head"><span class="pay-mini-badge">대운 리포트</span><h3>내 10년 대운</h3></div><p class="pay-mini-desc">지금 대운 · 다음 전환 나이<br>10년마다 바뀌는 대운 타임라인</p><p class="pay-mini-price">1,000<span>원</span><small> · 한 번 결제</small></p><button type="button" class="cta-buy' + payBtnClass + '" data-product="daewoon1000"' + payBtnAttr + '>' + payLabel("1,000원") + '</button></article>'
+      + (isMinor ? "" : '<article class="card pay-mini' + (topic === "love" ? " is-focus" : "") + '" id="pay-love" data-pay-card="love1000"><h3>연애·결혼 리포트</h3><p class="pay-mini-desc">연애 패턴 · 이상형<br>만남 경로 · 결혼 시기 항목</p><p class="pay-mini-price">1,000<span>원</span><small> · 한 번 결제</small></p><button type="button" class="cta-buy' + payBtnClass + '" data-product="love1000"' + payBtnAttr + '>' + payLabel("1,000원") + '</button></article>'
+      + '<article class="card pay-mini" id="pay-couple" data-pay-card="couple1000"><h3>2인 궁합 리포트</h3><p class="pay-mini-desc">두 사람 오행·일주 합충<br>궁합 점수</p><p class="pay-mini-price">1,000<span>원</span><small> · 한 번 결제</small></p><button type="button" class="cta-buy' + payBtnClass + '" data-product="couple1000"' + payBtnAttr + '>' + payLabel("1,000원") + '</button></article>')
       + "</div>";
 
     html += "</section>";
@@ -1317,7 +1370,7 @@
     /* ===== 공유 링크로 들어온 사람에게: 나도 내 사주 보기 ===== */
     if (opts.shared) {
       html += '<section class="shared-cta" aria-label="나도 내 사주 보기">'
-        + '<p class="shared-cta-t">내 사주도 궁금하지?</p>'
+        + '<p class="shared-cta-t">내 사주도 보기</p>'
         + '<p class="shared-cta-s">복채 천 원 · 생년월일만 넣으면 3초</p>'
         + '<a class="shared-cta-btn" href="' + location.pathname + '">나도 내 사주 보기 <span aria-hidden="true">→</span></a>'
         + "</section>";
@@ -1330,6 +1383,8 @@
     $("btn-open-share").addEventListener("click", function () { openShareSheet(res, input); });
     var heroShareBtn = $("btn-share-hero");
     if (heroShareBtn) heroShareBtn.addEventListener("click", function () { openShareSheet(res, input); });
+    var saveTopBtn = $("btn-save-card-top");
+    if (saveTopBtn) saveTopBtn.addEventListener("click", function () { saveShareCard(res, { share: false }); });
   }
 
   /* 공유 시트 열기 — share.js 가 있으면 그쪽으로, 없으면 링크 복사 */
@@ -1366,6 +1421,7 @@
     if (input.calendar === "lunar" && input.leap) sp.set("leap", "1");
     if (input.hour !== null && input.hour !== undefined && input.hour !== "") sp.set("h", String(input.hour));
     sp.set("g", input.gender === "m" ? "m" : "f");
+    if (input.topic) sp.set("topic", input.topic);
     return location.origin + location.pathname + "?" + sp.toString();
   }
 
@@ -1466,10 +1522,11 @@
     /* 2027 키워드 */
     txt("2027 정미년 핵심", 84, 878, 32, "#E8C27A", 700);
     var nowC = kstNow();
-    var minorCard = (nowC.y - res.solar.y - ((nowC.m < res.solar.m || (nowC.m === res.solar.m && nowC.d < res.solar.d)) ? 1 : 0)) < 19;
+    var ageCard = nowC.y - res.solar.y - ((nowC.m < res.solar.m || (nowC.m === res.solar.m && nowC.d < res.solar.d)) ? 1 : 0);
+    var minorCard = ageCard < 19, seniorCard = ageCard >= 70;
     var rows = [
-      [minorCard ? "학업·진로" : "연애·결혼", minorCard ? "꾸준히 쌓이는 해" : dm.k.love],
-      ["재물·커리어", dm.k.money],
+      [minorCard ? "학업·진로" : seniorCard ? "건강·가족" : "연애·결혼", minorCard ? "꾸준히 쌓이는 해" : seniorCard ? "생활 리듬을 챙기는 해" : dm.k.love],
+      [minorCard ? "생활 리듬" : seniorCard ? "생활비" : "재물·커리어", minorCard ? "꾸준함이 쌓이는 해" : seniorCard ? "지출을 정리하는 해" : dm.k.money],
       ["귀인", dm.k.noble]
     ];
     for (var r = 0; r < rows.length; r++) {
@@ -1483,7 +1540,7 @@
     roundRect(ctx, 84, 1142, W - 168, 88, 22); ctx.fill();
     ctx.strokeStyle = "rgba(232,194,122,0.45)"; ctx.lineWidth = 2;
     roundRect(ctx, 84, 1142, W - 168, 88, 22); ctx.stroke();
-    txt("천원복채 · 2027 신년운세 풀버전 1,000원", 112, 1198, 32, "#F6D992", 700);
+    txt("천원복채 · 2027 신년운세 리포트 1,000원", 112, 1198, 32, "#F6D992", 700);
     txt("@cheonwon.saju", W - 112, 1198, 28, "#BCA88E", 600, "right");
 
     txt("akmal.akitech@gmail.com", 84, 1278, 24, "#BCA88E", 500);
@@ -1620,7 +1677,8 @@
       y: Number(sp.get(prefix + "y")), m: Number(sp.get(prefix + "m")), d: Number(sp.get(prefix + "d")),
       leap: sp.get(prefix + "leap") === "1",
       hour: sp.get(prefix + "h") === null ? "" : sp.get(prefix + "h"),
-      gender: sp.get(prefix + "g") === "m" ? "m" : "f"
+      gender: sp.get(prefix + "g") === "m" ? "m" : "f",
+      topic: prefix ? null : sp.get("topic")
     };
   }
 

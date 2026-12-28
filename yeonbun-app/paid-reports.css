@@ -235,3 +235,21 @@
 .rp-shared-end-s{margin:4px 0 13px;font-size:13px;color:#FFE1E8;font-weight:700}
 .rp-share-cta{margin:6px 0 16px;text-align:center}
 .rp-share-cta .share-privacy{margin:9px 2px 0;text-align:center}
+
+/* ===== 30명 테스트: 샘플 가독성·대비 (2026-12-29) ===== */
+.rp-screen{background-color:#FFF7F3!important;color:#3A2A32!important;color-scheme:light only}
+.rp-sec-t{color:#3A2A32!important}
+.rp-sec-sub{font-size:13.5px;color:#6B4F59;font-weight:700;line-height:1.55}
+.rp-hero-who{font-size:13.5px;color:#6B4F59}
+.rp-hero-sub{color:#5C4750}
+.rp-tiny,.rp-dw-agenote{font-size:12.5px;color:#6B4F59}
+.rp-sample-note{font-size:13.5px;color:#5C4750}
+.rp-sum span{color:#6B4F59}
+.rp-mo-gz,.rp-top-gz{color:#6B4F59}
+.rp-unlock{background:#FFE1E8;color:#C21847}
+@media(prefers-color-scheme:dark){
+  .rp-screen,.rp-topbar{background-color:#FFF7F3!important;color:#3A2A32!important}
+  .rp-card,.rp-top-card,.rp-warn-card,.rp-route-card,.rp-hero{background-color:#FFFFFF!important;color:#3A2A32!important}
+  .rp-sec-t,.rp-h3,.rp-hero-title{color:#3A2A32!important}
+  .rp-p,.rp-lead,.rp-hero-sub{color:#5C4750!important}
+}

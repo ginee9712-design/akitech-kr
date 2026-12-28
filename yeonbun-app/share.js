@@ -18,7 +18,7 @@
   "use strict";
 
   var PRODUCT_TITLE = {
-    full1000: "2027 정미년 신년운세 풀버전",
+    full1000: "2027 정미년 신년운세 리포트",
     daewoon1000: "내 10년 대운 풀이",
     love1000: "연애·결혼 집중 풀이",
     couple1000: "2인 궁합 정밀 리포트",
@@ -208,7 +208,7 @@
     html += '<div class="share-linkbox" id="share-linkbox"><code>' + esc(url) + '</code></div>';
     html += '<p class="share-privacy">링크에 담기는 건 생년월일·시간·성별뿐이에요. 이름·연락처는 안 들어가요.</p>';
     html += '<div class="share-methods">';
-    html += methodBtn("kakao", "💬", key ? "카카오톡으로 보내기" : "공유 문구 복사하기", key ? "카드로 바로 보내기" : "복사해서 카카오톡에 붙여넣기");
+    html += methodBtn("kakao", "💬", "카카오톡으로 보내기", key ? "카드로 바로 보내기" : (native ? "공유 시트에서 카카오톡 선택" : "링크 복사 → 카카오톡에 붙여넣기"));
     html += methodBtn("insta", "📸", "인스타그램으로 보내기", native ? "공유 시트 → 인스타 DM·스토리" : "링크 복사 → 인스타 DM에 붙여넣기");
     html += methodBtn("native", "📨", "문자·이메일·더보기", native ? "휴대폰 공유 시트 열기" : "공유 시트 없는 브라우저 · 링크 복사");
     html += methodBtn("copy", "🔗", "링크 복사", "어디에 붙여넣어도 돼요");
@@ -234,10 +234,19 @@
     if (kind === "kakao") {
       ensureKakao(function (ok) {
         if (ok && window.Kakao && window.Kakao.Share) {
-          try { kakaoSend(current); return; } catch (e) { /* 아래 복사 폴백 */ }
+          try { kakaoSend(current); return; } catch (e) { /* 아래 폴백 */ }
         }
-        copy(url).then(function () {
-          toast("링크를 복사했어요 · 카카오톡에 붙여넣으면 카드로 떠요");
+        if (canNativeShare()) {
+          nativeShare({ title: kakaoInfo(current).title, text: shareText(current), url: url }).then(function (r) {
+            if (r === "shared" || r === "cancelled") return;
+            copy(url).then(function (copied) {
+              toast(copied ? "링크를 복사했어요 · 카카오톡에 붙여넣으면 카드로 떠요" : "복사가 막혀 있어요. 링크를 길게 눌러 복사해 주세요");
+            });
+          });
+          return;
+        }
+        copy(url).then(function (copied) {
+          toast(copied ? "링크를 복사했어요 · 카카오톡에 붙여넣으면 카드로 떠요" : "복사가 막혀 있어요. 링크를 길게 눌러 복사해 주세요");
         });
       });
       return;

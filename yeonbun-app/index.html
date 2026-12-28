@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#FFF7F3">
 <meta name="color-scheme" content="light only">
-<meta name="description" content="복채 천 원, 천원복채. 생년월일만 넣으면 3초 만에 2027 정미년 신년운세·10년 대운·연애·결혼·2인 궁합을 진짜 만세력(절입·60갑자)으로 계산해 풀어드려요.">
+<meta name="description" content="복채 천 원, 천원복채. 생년월일만 넣으면 3초 만에 2027 정미년 신년운세·10년 대운·연애·결혼·2인 궁합을 만세력(절입·60갑자)으로 계산해 정리해 드려요.">
 <title>천원복채 — 2027 정미년 신년운세 · 내 10년 대운</title>
 <meta property="og:title" content="천원복채 — 2027 정미년 내 사주">
 <meta property="og:description" content="복채 천 원, 사주 한 판. 생년월일만 넣으면 3초, 2027 신년운세·10년 대운·연애·궁합.">
@@ -13,8 +13,8 @@
 <meta property="og:url" content="https://akitech.kr/yeonbun-app/">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="style.css?v=20261228d">
-<link rel="stylesheet" href="paid-reports.css?v=20261228d">
+<link rel="stylesheet" href="style.css?v=20261229a">
+<link rel="stylesheet" href="paid-reports.css?v=20261229a">
 </head>
 <body>
 <div id="app" class="app">
@@ -67,6 +67,18 @@
           </div>
         </div>
 
+        <div class="field">
+          <label class="label" id="label-topic">관심 주제 (선택)</label>
+          <div class="topic-row" id="topic-row" role="group" aria-labelledby="label-topic">
+            <button type="button" class="topic-btn" data-topic="love" aria-pressed="false">연애·결혼</button>
+            <button type="button" class="topic-btn" data-topic="money" aria-pressed="false">재물·사업</button>
+            <button type="button" class="topic-btn" data-topic="career" aria-pressed="false">이직·커리어</button>
+            <button type="button" class="topic-btn" data-topic="daewoon" aria-pressed="false">대운</button>
+            <button type="button" class="topic-btn" data-topic="curious" aria-pressed="false">그냥 궁금</button>
+          </div>
+          <p class="hint">고른 주제를 결과에서 먼저 보여줘요. 안 골라도 볼 수 있어요.</p>
+        </div>
+
         <button type="submit" id="btn-submit" class="cta-primary">
           <span>무료로 먼저 보기</span><span class="cta-arrow" aria-hidden="true">→</span>
         </button>
@@ -75,9 +87,9 @@
 
       <ul class="trust-list">
         <li><b>궁합만 아니에요</b> 사주·신년운세·대운·연애운·궁합 전부 천 원</li>
-        <li><b>소름 포인트</b> 어려운 사주 용어 없이, 내 얘기로 풀어줘요</li>
-        <li><b>2027년 핵심만</b> 연애·재물·귀인운과 10년 대운까지</li>
-        <li><b>결과 카드</b> 저장해서 친구한테 바로 자랑 가능</li>
+        <li><b>계산 근거 표시</b> 일간·월지 십성·오행 개수를 함께 보여줘요</li>
+        <li><b>2027년 항목별 정리</b> 연애·재물·귀인운과 10년 대운</li>
+        <li><b>결과 카드</b> 이미지로 저장해 볼 수 있어요</li>
       </ul>
     </main>
 
@@ -134,10 +146,10 @@
 <!-- 결과 카드 PNG 저장용 캔버스 (숨김) -->
 <canvas id="share-canvas" width="1080" height="1350" hidden></canvas>
 
-<script src="config.js?v=20261228d"></script>
-<script src="payment.js?v=20261228d"></script>
-<script src="app.js?v=20261228d"></script>
-<script src="paid-reports.js?v=20261228d"></script>
-<script src="share.js?v=20261228d"></script>
+<script src="config.js?v=20261229a"></script>
+<script src="payment.js?v=20261229a"></script>
+<script src="app.js?v=20261229a"></script>
+<script src="paid-reports.js?v=20261229a"></script>
+<script src="share.js?v=20261229a"></script>
 </body>
 </html>
