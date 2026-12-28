@@ -1217,12 +1217,6 @@
       + '<article class="card pay-mini" data-pay-card="couple1000"><h3>2인 궁합 정밀 리포트</h3><p class="pay-mini-desc">두 사람 오행·일주 합충<br>궁합 점수</p><p class="pay-mini-price">1,000<span>원</span><small> · 한 번 결제</small></p><button type="button" class="cta-buy' + payBtnClass + '" data-product="couple1000"' + payBtnAttr + '>' + payLabel("1,000원") + '</button></article>'
       + "</div>";
 
-    html += '<div class="card bundle-card" data-pay-card="bundle2900">'
-      + '<div class="bundle-head"><span class="pay-badge">전체 패키지</span><span class="bundle-save">4종 4,000원 → 2,900원</span></div>'
-      + '<h3>신년운세 + 대운 + 연애·결혼 + 2인 궁합</h3>'
-      + '<p>네 가지 리포트를 한 번에 — 1,000원씩 따로 열면 4,000원, 전체 패키지는 2,900원이에요.</p>'
-      + '<button type="button" class="cta-buy cta-buy-bundle' + payBtnClass + '" data-product="bundle2900"' + payBtnAttr + '>' + payLabel("2,900원") + '</button>'
-      + "</div>";
     html += "</section>";
 
     /* ===== 공유 ===== */
