@@ -483,7 +483,7 @@
       name: "을목", hanja: "乙木", image: "바위도 타고오르는 덩굴", keyword: "유연하게 이기는 사람",
       core: "을목은 바위를 타고오르는 덩굴이에요. 부드러워 보이지만 환경을 읽고 질기게 살아남는 힘이 있어요. 누구와도 잘 어울려요.",
       loveGood: "상대의 기분을 먼저 읽고 맞춰주는 섬세함. 곁에 있으면 편안해지는 사람이에요.",
-      loveShadow: "맞춰주다 보면 ‘내가 원하는 것’을 말하지 않게 돼요. 쌓인 서운함이 립스틱처럼 한 번에 터지는 게 을목의 반복 패턴이에요.",
+      loveShadow: "맞춰주다 보면 ‘내가 원하는 것’을 말하지 않게 돼요. 쌓인 서운함이 한 번에 터지는 게 을목의 반복 패턴이에요.",
       classicSrc: "《적천수》 을목론",
       classic: "‘乙木雖柔 刈羊解牛’ — 을목은 비록 부드럽지만 풀을 베고 소를 풀어낼 만큼 질기다. 혼자 견디지 말고 큰 나무(갑목)처럼 기댈 언덕을 곁에 두세요.",
       k: { love: "꾸준함이 사랑이 되는 해", money: "부수입이 보이는 해", noble: "내가 도운 사람이 귀인" }
@@ -783,7 +783,10 @@
       return {
         label: q.label,
         months: ms,
-        line: meanings.join("과 ") + " 흐름이 이어지는 구간이에요.",
+        line: (function () {
+          var tails = ["흐름이 먼저 움직이는 구간이에요.", "쪽에 무게가 실리는 구간이에요.", "흐름을 챙기면 좋은 구간이에요.", "쪽으로 방향이 잡히는 구간이에요."];
+          return meanings.join(" · ") + " " + tails[quarters.indexOf(q)];
+        })(),
         basis: ms.map(function (x) { return x.m + "월 " + x.gz + "월"; }).join(" · ")
           + " · 월지 십성 " + branchNames
       };
@@ -1436,7 +1439,7 @@
       + '<p class="luck-foot">' + ageText(monthAdvice) + "</p></article>";
     var luckOrder = ["love", "money", "noble", "today"];
     if (topic === "money" || topic === "career") luckOrder = ["money", "love", "noble", "today"];
-    else if (topic === "daewoon") luckOrder = ["today", "love", "money", "noble"];
+    else if (topic === "daewoon") luckOrder = ["love", "money", "noble", "today"];
     html += '<div class="luck-grid">'
       + luckOrder.map(function (k, i) {
           return i === 0 && topic ? luckCards[k].replace('class="card luck-card"', 'class="card luck-card is-focus"') : luckCards[k];
@@ -1497,11 +1500,11 @@
       + '<p class="pay-price"><span class="price-num">1,000</span><span class="price-won">원</span><span class="price-note">한 번 결제 · 이 사주 전용 리포트</span></p>'
       + '<p class="pay-teaser">' + teaser + "</p>"
       + '<ul class="locked-list">'
-      + '<li><span class="locked-no">1</span><div><p class="locked-title">' + (isMinor ? "2027년 학업 리듬과 진로 흐름" : isSenior ? "2027년 생활·가족 관계 흐름" : "2027년 관계 패턴과 인연 시기") + '</p><p class="locked-text">일간 ' + dm.name + ' · 월지 ' + TEN_GODS[an.monthTG] + ' 구조를 기준으로 정리해요.</p></div><span class="lock-tag">리포트 포함</span></li>'
+      + '<li><span class="locked-no">1</span><div><p class="locked-title">' + (isMinor ? "2027년 학업 리듬과 진로 흐름" : isSenior ? "2027년 생활·가족 관계 흐름" : topic === "money" ? "2027년 재물 흐름과 돈이 움직이는 시기" : topic === "career" ? "2027년 커리어 흐름과 결정 시기" : topic === "daewoon" ? "2027년과 지금 대운이 겹치는 지점" : "2027년 관계 패턴과 인연 시기") + '</p><p class="locked-text">일간 ' + dm.name + ' · 월지 ' + TEN_GODS[an.monthTG] + ' 구조를 기준으로 정리해요.</p></div><span class="lock-tag">리포트 포함</span></li>'
       + '<li><span class="locked-no">2</span><div><p class="locked-title">2027년 월별 흐름 (인연·변동·결정 시기)</p><p class="locked-text">1월부터 12월까지 월별 십성과 흐름을 표로 정리해요.</p></div><span class="lock-tag">리포트 포함</span></li>'
-      + '<li><span class="locked-no">3</span><div><p class="locked-title">2027년에 겹치는 십성과 관계 패턴</p><p class="locked-text">2027년 정미년 십성이 내 사주와 겹치는 지점을 항목별로 정리해요.</p></div><span class="lock-tag">리포트 포함</span></li>'
+      + '<li><span class="locked-no">3</span><div><p class="locked-title">' + (topic === "money" ? "2027년에 겹치는 십성과 재물 패턴" : topic === "career" ? "2027년에 겹치는 십성과 일 패턴" : "2027년에 겹치는 십성과 관계 패턴") + '</p><p class="locked-text">2027년 정미년 십성이 내 사주와 겹치는 지점을 항목별로 정리해요.</p></div><span class="lock-tag">리포트 포함</span></li>'
       + "</ul>"
-      + '<p class="pay-teaser">리포트 구성: 관계·월별 흐름·재물 등 7개 항목 · 1~12월 월별 표 포함</p>'
+      + '<p class="pay-teaser">리포트 구성: 월별 흐름·관계·재물 등 7개 항목 · 1~12월 월별 표 포함</p>'
       + '<button type="button" class="cta-gold' + payBtnClass + '" id="btn-buy-1000" data-product="full1000"' + payBtnAttr + '>' + payLabel("1,000원", true) + "</button>"
       + '<p class="pay-cap" id="pay-cap">' + payCap + "</p>"
       + "</div>";
