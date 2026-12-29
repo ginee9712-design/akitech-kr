@@ -13,7 +13,7 @@
    ============================================================ */
 window.YEONBUN_CONFIG = {
   /* "preview" = 결제 준비 중(기본) | "test" = 테스트 키 | "live" = 실결제 */
-  mode: "preview",
+  mode: "test",
 
   brand: {
     name: "천원복채",
@@ -22,8 +22,8 @@ window.YEONBUN_CONFIG = {
 
   portone: {
     /* ↓↓↓ 실결제 키를 넣는 곳 (여기만 바꾸면 됨) ↓↓↓ */
-    storeId: "",          // 예: "store-xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
-    channelKey: "",       // 예: "channel-key-xxxxxxxx-..." (KG이니시스·토스페이먼츠 등 PG 채널)
+    storeId: "store-d3c0d546-5286-4289-ad31-0e71e72d5add",          // 아키테크 대표 상점 (공개 클라이언트 키)
+    channelKey: "channel-key-121d437d-5ffc-40a8-b689-d7bd3f3ad269", // KICC 이지페이 테스트 채널 "천원복채 KICC 테스트 결제" (공개 클라이언트 키)
     /* ↑↑↑ 여기까지 ↑↑↑ */
 
     sdkUrl: "https://cdn.portone.io/v2/browser-sdk/v2/payment.js",
