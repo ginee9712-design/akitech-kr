@@ -1797,6 +1797,7 @@
           '<div class="sheet-head"><span class="sheet-badge">결제 확인 완료</span><h3 id="pay-sheet-title">결제가 확인됐어요</h3></div>'
           + '<div class="sheet-body"><div class="sheet-product"><div class="sp-row"><span>' + res.product.label + '</span><b>' + res.product.price + '원</b></div><small>' + res.product.orderName + '</small></div>'
           + '<p class="sheet-note">결제 번호: ' + res.paymentId + '</p>'
+          + sheetBizFoot()
           + '<div class="sheet-actions"><button type="button" class="cta-ghost" data-sheet-close>확인</button></div></div>'
         );
       } else if (res.state === "paid_unverified") {
@@ -1805,6 +1806,7 @@
           + '<div class="sheet-body"><div class="sheet-product"><div class="sp-row"><span>' + res.product.label + '</span><b>' + res.product.price + '원</b></div><small>' + res.product.orderName + '</small></div>'
           + '<p>서버 확인(검증)이 아직 연결되지 않아 <b>최종 완료로 표시하지 않아요</b>. 결제 내역과 결제 번호를 확인해 주세요.</p>'
           + '<p class="sheet-note">결제 번호: ' + res.paymentId + ' · 결제 확인이 끝나면 이 사주 전용 리포트가 바로 열려요.</p>'
+          + sheetBizFoot()
           + '<div class="sheet-actions"><button type="button" class="cta-ghost" data-sheet-close>확인</button></div></div>'
         );
       } else if (res.state === "failed" || res.state === "cancelled") {
@@ -1822,15 +1824,22 @@
       + '<p>지금은 <b>실제 결제가 진행되지 않아요.</b> 결제 심사가 끝나면 이 버튼으로 바로 열려요.</p>'
       + '<div class="sheet-product"><div class="sp-row"><span>' + product.label + '</span><b>' + (product.price ? product.price.toLocaleString("ko-KR") : "") + '원</b></div><small>' + product.orderName + '</small></div>'
       + '<p class="sheet-note">결제 심사 진행 중이에요. 열리면 인스타그램 @cheonwon.saju에서 가장 먼저 알려드릴게요.</p>'
+      + sheetBizFoot()
       + '<div class="sheet-actions"><a class="cta-insta" href="https://www.instagram.com/cheonwon.saju" target="_blank" rel="noopener">인스타그램 팔로우하고 소식 받기</a><button type="button" class="cta-ghost" data-sheet-close>확인</button></div>'
       + '</div>'
     );
   }
 
+  /* 결제 안내 시트 하단 — 사업자 정보·정책 링크 한 줄 (2026-12-29) */
+  function sheetBizFoot() {
+    return '<p class="sheet-biz">' + bizInfoText() + '</p>'
+      + '<p class="sheet-links"><a href="store-pack/terms-of-service.html">이용약관</a> · <a href="store-pack/privacy-policy.html">개인정보처리방침</a> · <a href="store-pack/refund-policy.html">환불규정</a></p>';
+  }
+
   /* ============================================================
      9. 초기화
      ============================================================ */
-  function renderBizInfo() {
+  function bizInfoText() {
     var cfg = window.YEONBUN_CONFIG || {};
     var b = cfg.business || {};
     var parts = [];
@@ -1839,7 +1848,12 @@
     if (b.bizNumber) parts.push("사업자등록번호 " + b.bizNumber);
     if (b.address) parts.push(b.address);
     if (b.telecomSalesNumber) parts.push("통신판매업 신고번호 " + b.telecomSalesNumber);
-    var text = "사업자 정보 · " + parts.join(" · ");
+    else parts.push("통신판매업 신고번호 준비 중");
+    if (b.contactEmail) parts.push("이메일 " + b.contactEmail);
+    return "사업자 정보 · " + parts.join(" · ");
+  }
+  function renderBizInfo() {
+    var text = bizInfoText();
     document.querySelectorAll("[data-biz-info]").forEach(function (el) { el.textContent = text; });
   }
 
@@ -1907,6 +1921,7 @@
       months2027: months2027,
       quarterFlow2027: quarterFlow2027,
       renderResult: renderResult,
+      bizInfoText: bizInfoText,
       jieqiBoundaryNote: jieqiBoundaryNote,
       openShare: openShareSheet,
       saveShareCard: saveShareCard,

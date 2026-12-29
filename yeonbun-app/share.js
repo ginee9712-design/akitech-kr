@@ -18,11 +18,10 @@
   "use strict";
 
   var PRODUCT_TITLE = {
-    full1000: "2027 정미년 신년운세 리포트",
-    daewoon1000: "내 10년 대운 풀이",
-    love1000: "연애·결혼 집중 풀이",
-    couple1000: "2인 궁합 정밀 리포트",
-    bundle2900: "천원복채 4종 전체 패키지"
+    full1000: "2027 정미년 신년운세",
+    daewoon1000: "내 10년 대운",
+    love1000: "연애·결혼 리포트",
+    couple1000: "2인 궁합 리포트"
   };
 
   var sheet = null, bodyEl = null, current = null;

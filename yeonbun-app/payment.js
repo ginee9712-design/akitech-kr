@@ -128,8 +128,7 @@
         paymentId: paymentId,
         orderName: product.orderName,
         totalAmount: { currency: product.currency, amount: product.price },
-        payMethod: product.payMethod || "CARD",
-        currency: product.currency
+        payMethod: product.payMethod || "CARD"
       };
 
       return PortOne.requestPayment(request).then(function (response) {

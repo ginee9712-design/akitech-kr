@@ -44,45 +44,35 @@ window.YEONBUN_CONFIG = {
       orderName: "천원복채 2027 정미년 신년운세 (자동 생성 운세 콘텐츠)",
       badge: "대표 리포트"
     },
-    /* NEW — 내 10년 대운 풀이 (복채 1,000원) */
+    /* NEW — 내 10년 대운 (복채 1,000원) */
     daewoon1000: {
       id: "chunwon-2027-daewoon",
       price: 1000,
       currency: "CURRENCY_KRW",
       payMethod: "CARD",
-      label: "내 10년 대운 풀이",
-      orderName: "천원복채 내 10년 대운 풀이 (자동 생성 운세 콘텐츠)",
+      label: "내 10년 대운",
+      orderName: "천원복채 내 10년 대운 (자동 생성 운세 콘텐츠)",
       badge: "NEW"
     },
-    /* 연애·결혼 집중 풀이 (복채 1,000원) */
+    /* 연애·결혼 리포트 (복채 1,000원) */
     love1000: {
       id: "chunwon-2027-love",
       price: 1000,
       currency: "CURRENCY_KRW",
       payMethod: "CARD",
-      label: "연애·결혼 집중 풀이",
-      orderName: "천원복채 2027 연애·결혼 집중 풀이 (자동 생성 운세 콘텐츠)",
+      label: "연애·결혼 리포트",
+      orderName: "천원복채 연애·결혼 리포트 (자동 생성 운세 콘텐츠)",
       badge: "연애·결혼"
     },
-    /* 2인 궁합 정밀 리포트 (복채 1,000원) */
+    /* 2인 궁합 리포트 (복채 1,000원) */
     couple1000: {
       id: "chunwon-2027-couple",
       price: 1000,
       currency: "CURRENCY_KRW",
       payMethod: "CARD",
-      label: "2인 궁합 정밀 리포트",
-      orderName: "천원복채 2인 궁합 정밀 리포트 (자동 생성 운세 콘텐츠)",
+      label: "2인 궁합 리포트",
+      orderName: "천원복채 2인 궁합 리포트 (자동 생성 운세 콘텐츠)",
       badge: "궁합"
-    },
-    /* 전체 패키지 — 4종 묶음 (앵커 상품) */
-    bundle2900: {
-      id: "chunwon-2027-bundle",
-      price: 2900,
-      currency: "CURRENCY_KRW",
-      payMethod: "CARD",
-      label: "전체 패키지 (신년운세+대운+연애·결혼+궁합)",
-      orderName: "천원복채 전체 패키지 4종 (자동 생성 운세 콘텐츠)",
-      badge: "전체 패키지"
     }
   },
 

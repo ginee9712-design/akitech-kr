@@ -2,10 +2,9 @@
    천원복채 — 복채 리포트 모듈 paid-reports.js
    ------------------------------------------------------------
    · 1,000원: 2027 정미년 신년운세        (productId: full1000)
-   · 1,000원: 내 10년 대운 풀이           (productId: daewoon1000)
-   · 1,000원: 연애·결혼 집중 풀이         (productId: love1000)
-   · 1,000원: 2인 궁합 정밀 리포트        (productId: couple1000)
-   · 2,900원: 전체 패키지 4종             (productId: bundle2900)
+   · 1,000원: 내 10년 대운                (productId: daewoon1000)
+   · 1,000원: 연애·결혼 리포트            (productId: love1000)
+   · 1,000원: 2인 궁합 리포트             (productId: couple1000)
 
    · 입력: app.js(YeonbunSaju.calc)의 만세력 계산 결과(res) 그대로.
      (연·월·일·시주 60갑자, 일간, 월지·일지 십성, 오행 분포, 2027 정미년 십성)
@@ -1077,11 +1076,26 @@
       + (unlock ? '<span class="rp-unlock">리포트 항목 ' + unlock + '</span>' : '')
       + '</div></div>';
   }
+  function bizInfoFromConfig() {
+    var cfg = window.YEONBUN_CONFIG || {};
+    var b = cfg.business || {};
+    var parts = [];
+    if (b.name) parts.push(b.name);
+    if (b.ceo) parts.push("대표 " + b.ceo);
+    if (b.bizNumber) parts.push("사업자등록번호 " + b.bizNumber);
+    if (b.address) parts.push(b.address);
+    if (b.telecomSalesNumber) parts.push("통신판매업 신고번호 " + b.telecomSalesNumber);
+    else parts.push("통신판매업 신고번호 준비 중");
+    if (b.contactEmail) parts.push("이메일 " + b.contactEmail);
+    return "사업자 정보 · " + parts.join(" · ");
+  }
   function reportFoot() {
     return '<footer class="rp-foot">'
       + '<p>이 리포트는 자평진전·적천수·궁통보감·삼명통회 등 <b>전통 명리학 이론</b>을 바탕으로 <b>참고·오락 목적</b>으로 자동 생성된 콘텐츠예요. 과학적으로 검증된 사실이 아니며, 결혼·연애·재물 등 특정 결과를 보장하지 않아요. 중요한 결정은 직접 판단해 주세요.</p>'
       + '<p>입력한 생년월일은 브라우저 안에서만 계산되고 서버에 저장되지 않아요.</p>'
       + '<p>문의 · <a href="mailto:akmal.akitech@gmail.com">akmal.akitech@gmail.com</a> · 인스타그램 @cheonwon.saju</p>'
+      + '<p class="rp-foot-links"><a href="store-pack/terms-of-service.html">이용약관</a> · <a href="store-pack/privacy-policy.html">개인정보처리방침</a> · <a href="store-pack/refund-policy.html">환불규정</a></p>'
+      + '<p class="rp-foot-biz">' + esc(bizInfoFromConfig()) + '</p>'
       + '</footer>';
   }
   function changeBullets(f) {
@@ -1750,40 +1764,8 @@
     return coupleHeroCard(fA, fB, opts) + sampleNote(opts) + renderCoupleBody(fA, fB, opts);
   }
 
-  /* 전체 패키지(2,900원) — 4종 리포트를 한 화면에서 열어 보는 패키지 샘플 */
-  function bundleHeroCard(f, opts) {
-    opts = opts || {};
-    return '<section class="rp-hero' + (opts.isSample ? ' is-sample' : '') + '">'
-      + ribbonHtml(opts)
-      + '<p class="rp-hero-eyebrow">천원복채 · 전체 패키지</p>'
-      + '<h1 class="rp-hero-title">네 가지 복채를<br>한 번에</h1>'
-      + '<p class="rp-hero-sub">복채 1,000원씩 따로 열면 4,000원 — 전체 패키지는 2,900원</p>'
-      + (f ? '<p class="rp-hero-who">' + fmtSolar(f) + ' (' + (f.gender === 'm' ? '남성' : '여성') + ') · ' + f.dayGZ + '일주 · ' + DAY[f.dayStem].name + '</p>' : '')
-      + '</section>';
-  }
-  function renderBundle2900(resA, resB, opts) {
-    opts = opts || {};
-    var fA = resA && resA.ok ? buildFacts(resA) : null;
-    var html = bundleHeroCard(fA, opts) + sampleNote(opts);
-    html += '<section class="rp-sec">';
-    html += secHead("📦", "패키지에 들어 있는 4종", "각 리포트의 샘플을 바로 열어 볼 수 있어요", 0);
-    var items = [
-      { key: "full1000", t: "2027 정미년 신년운세", d: "관계 패턴 · 1~12월 월별 흐름 · 십성 겹침과 결정 시기" },
-      { key: "daewoon1000", t: "내 10년 대운 풀이", d: "순행·역행 · 대운수 · 10년 대운 타임라인 · 지금 대운과 다음 전환" },
-      { key: "love1000", t: "연애·결혼 집중 풀이", d: "내 연애 패턴 · 2027 이상형 · 만남 경로 · 상황별 조언 · 화해법" },
-      { key: "couple1000", t: "2인 궁합 정밀 리포트", d: "오행 상생·상극 · 일주 합·충 · 궁합 점수 · 2027 관계 흐름" }
-    ];
-    items.forEach(function (it) {
-      html += '<article class="rp-top-card"><div class="rp-top-head"><span class="rp-rank">1,000원</span><div><b class="rp-top-m">' + it.t + '</b><span class="rp-top-gz">' + it.d + '</span></div></div>'
-        + '<button type="button" class="rp-sample-btn" data-rp-sample="' + it.key + '">샘플 보기 →</button></article>';
-    });
-    html += '</section>';
-    html += reportFoot();
-    return html;
-  }
-
-  /* 상품 키 정규화 — 1,000원 4종 + 전체 패키지 2,900원 */
-  var PRODUCT_KEYS = { full1000: 1, daewoon1000: 1, love1000: 1, couple1000: 1, bundle2900: 1 };
+  /* 상품 키 정규화 — 1,000원 4종 */
+  var PRODUCT_KEYS = { full1000: 1, daewoon1000: 1, love1000: 1, couple1000: 1 };
   function normalizeProductKey(k) {
     k = String(k || "");
     return PRODUCT_KEYS[k] ? k : null;
@@ -1953,10 +1935,6 @@
       else if (VIEW.product === "daewoon1000") page.innerHTML = finalizeReportHtml(renderDaewoon1000(VIEW.inputA, resA, optsBase));
       else page.innerHTML = finalizeReportHtml(renderLove1000(VIEW.inputA, resA, optsBase));
       badge.textContent = viewBadgeText();
-    } else if (VIEW.product === "bundle2900") {
-      var rAb = calcSafe(VIEW.inputA);
-      page.innerHTML = finalizeReportHtml(renderBundle2900(rAb, null, optsBase));
-      badge.textContent = viewBadgeText();
     } else {
       var rA = calcSafe(VIEW.inputA);
       var rB = VIEW.inputB ? calcSafe(VIEW.inputB) : null;
@@ -2037,7 +2015,7 @@
     renderView();
   }
 
-  /* 무료 결과 화면의 1,000원 리포트 카드 4종(+패키지)에 "샘플 보기" 버튼을 붙인다 */
+  /* 무료 결과 화면의 1,000원 리포트 카드 4종에 "샘플 보기" 버튼을 붙인다 */
   function decorateResult() {
     var cards = document.querySelectorAll("[data-pay-card]");
     for (var i = 0; i < cards.length; i++) {
@@ -2103,7 +2081,6 @@
     renderDaewoon1000: renderDaewoon1000,
     renderLove1000: renderLove1000,
     renderCouple1000: renderCouple1000,
-    renderBundle2900: renderBundle2900,
     renderCoupleBody: renderCoupleBody,
     openSample: openSample,
     openShared: openShared,

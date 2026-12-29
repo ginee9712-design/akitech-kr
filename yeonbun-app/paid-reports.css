@@ -1,6 +1,6 @@
 /* ============================================================
    천원복채 — 복채 리포트 스타일 (v5 토큰 위에 얹는 확장)
-   · 1,000원 4종: 신년운세 / 내 10년 대운 / 연애·결혼 / 2인 궁합 · 전체 패키지 2,900원
+   · 1,000원 4종: 2027 정미년 신년운세 / 내 10년 대운 / 연애·결혼 리포트 / 2인 궁합 리포트
    · 기존 style.css(v5)의 :root 변수(--pink, --ink, --pink-soft …)를 그대로 사용
    ============================================================ */
 
@@ -194,6 +194,8 @@
 .rp-foot{margin:18px 4px 0;padding:16px 0 6px;border-top:1.5px dashed var(--pink-line);font-size:11.5px;color:var(--muted);line-height:1.65}
 .rp-foot p{margin:0 0 6px}
 .rp-foot b{color:var(--ink-soft)}
+.rp-foot-links a{color:var(--pink-deep);font-weight:700;text-decoration:underline;text-underline-offset:2px}
+.rp-foot-biz{font-size:11px;color:var(--muted);line-height:1.55}
 
 @media(min-width:720px){.rp-page{max-width:560px}}
 
