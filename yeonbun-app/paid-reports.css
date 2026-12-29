@@ -261,3 +261,18 @@
 .rp-quarter{padding:11px 13px;border-radius:16px;background:#FFF0F3;border:1px solid #FFD3DC}
 .rp-quarter b{display:block;font-size:14.5px;font-weight:900;color:#F23D63}
 .rp-quarter span{font-size:12.5px;line-height:1.5;color:#5C4750}
+
+/* ===== 2026-12-29: 테스트 결제 프리뷰 리본 · 샘플 안 구매 CTA ===== */
+.rp-ribbon-test{background:#FFF1E4;color:#8A4B00;border:1.5px solid #E0A83F;border-style:solid}
+.rp-sample-cta{margin:0 0 14px;padding:14px 14px 12px;border-radius:22px;background:#fff;border:2px solid var(--pink);box-shadow:0 10px 24px rgba(242,61,99,.16);text-align:center}
+.rp-sample-cta p{margin:0 0 9px;font-size:13.5px;line-height:1.55;color:var(--ink-soft)}
+.rp-sample-cta p b{color:var(--ink)}
+.rp-sample-cta .cta-gold{min-height:52px;font-size:16px}
+.rp-sample-buy-note{margin:8px 0 0!important;font-size:11.5px!important;color:#5C4750!important;font-weight:600;line-height:1.5}
+.rp-sample-buy-note a{color:#B3153F;font-weight:800;text-decoration:underline;text-underline-offset:2px}
+.rp-sample-cta-mid{margin:2px 0 18px}
+.rp-sample-bottom{position:sticky;bottom:8px;z-index:7;margin:16px 0 4px;padding:11px 12px 10px;border-radius:20px;background:rgba(255,247,243,.97);border:2px solid var(--pink);box-shadow:0 -6px 22px rgba(242,61,99,.22)}
+.rp-sample-bottom-t{margin:0 0 7px;font-size:12.5px;font-weight:800;color:var(--ink);text-align:center}
+.rp-sample-bottom-t b{color:var(--pink-deep)}
+.rp-sample-bottom .cta-gold{min-height:48px;font-size:15px}
+.rp-sample-bottom .rp-sample-buy-note{margin-top:5px!important}

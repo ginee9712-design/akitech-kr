@@ -166,7 +166,7 @@
     if (p && PRODUCT_TITLE[p]) {
       return {
         title: PRODUCT_TITLE[p] + " · 천원복채",
-        description: "친구가 보낸 사주 리포트예요. 생년월일만 넣으면 나도 바로 볼 수 있어요."
+        description: "천원복채 리포트 링크예요. 받은 사람은 샘플을 먼저 보고 내 사주로 열 수 있어요."
       };
     }
     return {
@@ -209,7 +209,7 @@
     var native = canNativeShare();
     var title = state.product ? "이 리포트 보내기" : "내 사주 결과 보내기";
     var lead = state.product
-      ? "내 리포트 링크를 보내면, 받은 사람도 같은 결과를 그대로 봐요."
+      ? "유료 리포트 링크예요. 받은 사람은 샘플을 먼저 보고, 내 사주는 내 생년월일로 따로 열 수 있어요."
       : "링크를 보내면 받은 사람도 같은 사주 결과를 그대로 봐요.";
     var html = "";
     html += '<div class="sheet-head"><span class="sheet-badge">공유하기</span><h3 id="share-sheet-title">' + esc(title) + '</h3></div>';

@@ -848,7 +848,8 @@
   /* ============================================================
      5. 입력 폼
      ============================================================ */
-  var state = { calendar: null, gender: null, topic: null };
+  /* 양력을 기본값으로 둔다 — 양력/음력 미선택 오류로 첫 제출이 막히지 않게 (음력은 눌러서 선택) */
+  var state = { calendar: "solar", gender: null, topic: null };
 
   /* ※ 생년월일은 기본값 없이 비워 둔다 — 잘못된 기본 날짜로 결과가 나오지 않게.
      연·월·일 모두 숫자 타이핑 (연도 1900~2026 — 만세력 계산 지원 범위 1900~2050 안) */
@@ -916,7 +917,7 @@
     var v = $("sel-hour").value;
     if (v === "23") hint.textContent = "밤 11시~11시 59분 출생은 다음 날 일주로 계산해요 (조자시 기준). 날짜는 태어난 날 그대로 넣어 주세요.";
     else if (v === "0") hint.textContent = "새벽 0시~0시 59분 출생은 그날 일주로 계산해요 (자정 지난 자시). 날짜는 태어난 날 그대로 넣어 주세요.";
-    else hint.textContent = "밤 11시~새벽 1시에 태어났다면 자시를 골라 주세요. 모르면 패스해도 돼요.";
+    else hint.textContent = "밤 11시~새벽 1시는 자시를 골라요. 모르면 비워도 돼요.";
   }
 
   /* ---------- 생년월일 제출 전 검증 (빈 값이면 계산하지 않고 인라인 안내 + 포커스/스크롤) ---------- */
@@ -1025,7 +1026,14 @@
   }
 
   function bindForm() {
-    fillHours(); updateLeapVisibility(); updateHourHint();
+    fillHours();
+    /* 양력 기본 선택 상태를 버튼에도 반영 */
+    document.querySelectorAll("[data-cal]").forEach(function (b) {
+      var on = b.getAttribute("data-cal") === state.calendar;
+      b.classList.toggle("is-active", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    updateLeapVisibility(); updateHourHint();
 
     document.querySelectorAll("[data-cal]").forEach(function (btn) {
       btn.addEventListener("click", function () {
@@ -1167,6 +1175,8 @@
      6. 결과 렌더
      ============================================================ */
   var CURRENT = null;
+  /* 결제 버튼 바로 아래 법적·환불 안내 1줄 (2026-12-29) */
+  var PAY_NOTICE_TEXT = '1회 단건 결제(자동결제 아님) · 열람 전 환불 가능 · <a href="store-pack/refund-policy.html">환불규정</a>';
 
   function pillarCell(label, p, isDay, emptyText) {
     if (!p) {
@@ -1294,9 +1304,20 @@
 
     var html = "";
 
+    /* ===== 유료 리포트 링크(p=)인데 결제 확인이 없을 때: 본문을 열지 않고 안내 + 해당 상품 카드로 ===== */
+    var BLOCKED_LABEL = { full1000: "2027 정미년 신년운세", daewoon1000: "내 10년 대운", love1000: "연애·결혼 리포트", couple1000: "2인 궁합 리포트" };
+    var BLOCKED_CARD = { full1000: "pay-card", daewoon1000: "pay-daewoon", love1000: "pay-love", couple1000: "pay-couple" };
+    if (opts.blockedProduct) {
+      html += '<div class="shared-banner pay-blocked-banner" role="note"><div class="sb-main"><span class="sb-badge">유료 리포트</span>'
+        + '<p><b>' + (BLOCKED_LABEL[opts.blockedProduct] || "유료 리포트") + '</b> 링크예요. 결제 확인이 없으면 전체 본문은 열리지 않아요. 샘플로 먼저 보거나, 내 사주로 결제해서 열 수 있어요.</p></div>'
+        + '<div class="sb-actions"><a class="sb-cta" href="#' + (BLOCKED_CARD[opts.blockedProduct] || "pay-card") + '">1,000원으로 내 리포트 보기 ↓</a>'
+        + '<button type="button" class="sb-sample" data-rp-sample="' + opts.blockedProduct + '">샘플 보기 →</button></div></div>';
+    }
+
     /* ===== 공유 링크로 열었을 때 ===== */
     if (opts.shared) {
-      html += '<div class="shared-banner" role="note"><span class="sb-badge">공유된 결과</span><p>친구가 보낸 2027년 결과예요. 내 2027년도 궁금하면 맨 아래 <b>나도 내 사주 보기</b>를 눌러요.</p></div>';
+      html += '<div class="shared-banner" role="note"><div class="sb-main"><span class="sb-badge">공유된 결과</span><p>친구가 보낸 2027년 결과예요. 내 2027년도 궁금하면 바로 볼 수 있어요.</p></div>'
+        + '<a class="sb-cta" href="' + location.pathname + '">내 사주도 무료로 보기 →</a></div>';
     }
 
     /* ===== 2027년 결론 먼저 ===== */
@@ -1448,7 +1469,11 @@
 
     /* ===== 천 원 리포트 바로가기 — 긴 스크롤 끝까지 안 가도 상품이 보이게 ===== */
     var reportCount = isMinor ? 2 : 4;
-    function anchorCls(key) { return "pay-anchor-btn" + (topic === key ? " is-focus" : ""); }
+    function anchorCls(key) {
+      /* 재물·사업 / 이직·커리어를 골라도 2027 신년운세 카드를 강조한다 (기존 curious만 체크하던 누락 수정) */
+      var on = topic === key || (key === "curious" && (topic === "money" || topic === "career"));
+      return "pay-anchor-btn" + (on ? " is-focus" : "");
+    }
     html += '<nav class="pay-anchor" aria-label="천 원 리포트 바로가기">'
       + '<p class="pay-anchor-t">복채 천 원 리포트 ' + reportCount + '종, 바로 보기</p>'
       + '<div class="pay-anchor-row">'
@@ -1503,16 +1528,21 @@
       + '<li><span class="locked-no">1</span><div><p class="locked-title">' + (isMinor ? "2027년 학업 리듬과 진로 흐름" : isSenior ? "2027년 생활·가족 관계 흐름" : topic === "money" ? "2027년 재물 흐름과 돈이 움직이는 시기" : topic === "career" ? "2027년 커리어 흐름과 결정 시기" : topic === "daewoon" ? "2027년과 지금 대운이 겹치는 지점" : "2027년 관계 패턴과 인연 시기") + '</p><p class="locked-text">일간 ' + dm.name + ' · 월지 ' + TEN_GODS[an.monthTG] + ' 구조를 기준으로 정리해요.</p></div><span class="lock-tag">리포트 포함</span></li>'
       + '<li><span class="locked-no">2</span><div><p class="locked-title">2027년 월별 흐름 (인연·변동·결정 시기)</p><p class="locked-text">1월부터 12월까지 월별 십성과 흐름을 표로 정리해요.</p></div><span class="lock-tag">리포트 포함</span></li>'
       + '<li><span class="locked-no">3</span><div><p class="locked-title">' + (topic === "money" ? "2027년에 겹치는 십성과 재물 패턴" : topic === "career" ? "2027년에 겹치는 십성과 일 패턴" : "2027년에 겹치는 십성과 관계 패턴") + '</p><p class="locked-text">2027년 정미년 십성이 내 사주와 겹치는 지점을 항목별로 정리해요.</p></div><span class="lock-tag">리포트 포함</span></li>'
+      + '<li class="locked-extra"><span class="locked-no">4</span><div><p class="locked-title">인연·귀인 기운이 강한 달 2개</p></div><span class="lock-tag">리포트 포함</span></li>'
+      + '<li class="locked-extra"><span class="locked-no">5</span><div><p class="locked-title">주의가 필요한 달 2개와 피하는 법</p></div><span class="lock-tag">리포트 포함</span></li>'
+      + '<li class="locked-extra"><span class="locked-no">6</span><div><p class="locked-title">재물·커리어 항목 — 돈과 일의 월별 흐름</p></div><span class="lock-tag">리포트 포함</span></li>'
+      + '<li class="locked-extra"><span class="locked-no">7</span><div><p class="locked-title">내 일주 기준 2027년 정리</p></div><span class="lock-tag">리포트 포함</span></li>'
       + "</ul>"
       + '<p class="pay-teaser">리포트 구성: 월별 흐름·관계·재물 등 7개 항목 · 1~12월 월별 표 포함</p>'
       + '<button type="button" class="cta-gold' + payBtnClass + '" id="btn-buy-1000" data-product="full1000"' + payBtnAttr + '>' + payLabel("1,000원", true) + "</button>"
+      + '<p class="pay-notice">' + PAY_NOTICE_TEXT + '</p>'
       + '<p class="pay-cap" id="pay-cap">' + payCap + "</p>"
       + "</div>";
 
     html += '<div class="pay-grid">'
-      + '<article class="card pay-mini pay-mini-wide' + (topic === "daewoon" ? " is-focus" : "") + '" id="pay-daewoon" data-pay-card="daewoon1000"><div class="pay-mini-head"><span class="pay-mini-badge">대운 리포트</span><h3>내 10년 대운</h3></div><p class="pay-mini-desc">지금 대운 · 다음 전환 나이<br>10년마다 바뀌는 대운 타임라인</p><p class="pay-mini-price">1,000<span>원</span><small> · 한 번 결제</small></p><button type="button" class="cta-buy' + payBtnClass + '" data-product="daewoon1000"' + payBtnAttr + '>' + payLabel("1,000원") + '</button></article>'
-      + (isMinor ? "" : '<article class="card pay-mini' + (topic === "love" ? " is-focus" : "") + '" id="pay-love" data-pay-card="love1000"><h3>연애·결혼 리포트</h3><p class="pay-mini-desc">연애 패턴 · 이상형<br>만남 경로 · 결혼 시기 항목</p><p class="pay-mini-price">1,000<span>원</span><small> · 한 번 결제</small></p><button type="button" class="cta-buy' + payBtnClass + '" data-product="love1000"' + payBtnAttr + '>' + payLabel("1,000원") + '</button></article>'
-      + '<article class="card pay-mini" id="pay-couple" data-pay-card="couple1000"><h3>2인 궁합 리포트</h3><p class="pay-mini-desc">두 사람 오행·일주 합충<br>궁합 점수</p><p class="pay-mini-price">1,000<span>원</span><small> · 한 번 결제</small></p><button type="button" class="cta-buy' + payBtnClass + '" data-product="couple1000"' + payBtnAttr + '>' + payLabel("1,000원") + '</button></article>')
+      + '<article class="card pay-mini pay-mini-wide' + (topic === "daewoon" ? " is-focus" : "") + '" id="pay-daewoon" data-pay-card="daewoon1000"><div class="pay-mini-head"><span class="pay-mini-badge">대운 리포트</span><h3>내 10년 대운</h3></div><p class="pay-mini-desc">지금 대운 · 다음 전환 나이<br>10년마다 바뀌는 대운 타임라인</p><p class="pay-mini-price">1,000<span>원</span><small> · 한 번 결제</small></p><button type="button" class="cta-buy' + payBtnClass + '" data-product="daewoon1000"' + payBtnAttr + '>' + payLabel("1,000원") + '</button><p class="pay-notice pay-notice-mini">' + PAY_NOTICE_TEXT + '</p></article>'
+      + (isMinor ? "" : '<article class="card pay-mini' + (topic === "love" ? " is-focus" : "") + '" id="pay-love" data-pay-card="love1000"><h3>연애·결혼 리포트</h3><p class="pay-mini-desc">연애 패턴 · 이상형<br>만남 경로 · 결혼 시기 항목</p><p class="pay-mini-price">1,000<span>원</span><small> · 한 번 결제</small></p><button type="button" class="cta-buy' + payBtnClass + '" data-product="love1000"' + payBtnAttr + '>' + payLabel("1,000원") + '</button><p class="pay-notice pay-notice-mini">' + PAY_NOTICE_TEXT + '</p></article>'
+      + '<article class="card pay-mini" id="pay-couple" data-pay-card="couple1000"><h3>2인 궁합 리포트</h3><p class="pay-mini-desc">두 사람 오행·일주 합충<br>궁합 점수</p><p class="pay-mini-price">1,000<span>원</span><small> · 한 번 결제</small></p><button type="button" class="cta-buy' + payBtnClass + '" data-product="couple1000"' + payBtnAttr + '>' + payLabel("1,000원") + '</button><p class="pay-notice pay-notice-mini">' + PAY_NOTICE_TEXT + '</p></article>')
       + "</div>";
 
     html += "</section>";
@@ -1537,6 +1567,19 @@
     }
 
     $("result-body").innerHTML = html;
+
+    /* p= 유료 링크 차단 시: 해당 상품 카드에 안내 한 줄 + 강조 테두리 */
+    if (opts.blockedProduct) {
+      var bmap = { full1000: "pay-card", daewoon1000: "pay-daewoon", love1000: "pay-love", couple1000: "pay-couple" };
+      var bcard = document.getElementById(bmap[opts.blockedProduct] || "pay-card");
+      if (bcard) {
+        bcard.classList.add("is-blocked-target");
+        var bnote = document.createElement("p");
+        bnote.className = "pay-blocked-note";
+        bnote.textContent = "유료 리포트 공유 링크로 들어오셨어요 — 결제 확인 후 열려요.";
+        bcard.insertBefore(bnote, bcard.firstChild);
+      }
+    }
 
     /* 이벤트 바인딩 (결과 카드) */
     $("btn-save-card").addEventListener("click", function () { saveShareCard(res, { share: false }); });
@@ -1781,34 +1824,93 @@
     return e.target.closest && (e.target.closest("[data-sheet-close]") || e.target.id === "pay-sheet" || e.target.id === "pay-sheet-close");
   }
 
+  /* ---------- 구매 확인(엔타이틀먼트) — 서버 검증(paid) 응답으로만 발급 ----------
+     · test 모드의 paid_unverified 응답은 저장하지 않는다 (실결제 아님)
+     · p= 공유 링크는 live 서버 검증 구매 기록이 있을 때만 열린다 */
+  var ENT_KEY = "cheonwon-entitlements-v1";
+  function currentPayInput() {
+    if (CURRENT && CURRENT.input) return CURRENT.input;
+    try { return readForm(); } catch (e) { return null; }
+  }
+  function inputSig(input) {
+    if (!input) return "";
+    return [input.calendar === "lunar" ? "lunar" : "solar", input.y, input.m, input.d, input.leap ? 1 : 0,
+      (input.hour === null || input.hour === undefined) ? "" : String(input.hour), input.gender === "m" ? "m" : "f"].join("|");
+  }
+  function loadEntitlements() {
+    try { return JSON.parse((window.localStorage && window.localStorage.getItem(ENT_KEY)) || "{}") || {}; } catch (e) { return {}; }
+  }
+  function saveEntitlement(productKey, input, meta) {
+    try {
+      if (!window.localStorage || !input) return;
+      var all = loadEntitlements();
+      all[productKey + "|" + inputSig(input)] = { paymentId: (meta && meta.paymentId) || "", mode: (meta && meta.mode) || "live", ts: Date.now() };
+      window.localStorage.setItem(ENT_KEY, JSON.stringify(all));
+    } catch (e) {}
+  }
+  function hasEntitlement(productKey, input) {
+    if (!productKey || !input) return false;
+    var e = loadEntitlements()[productKey + "|" + inputSig(input)];
+    /* 실결제(live) 서버 검증을 통과한 기록만 인정 — 테스트 응답은 인정하지 않는다 */
+    return !!(e && e.mode === "live" && e.paymentId);
+  }
+  function openReportAfterPay(productId, opts) {
+    var R = window.YeonbunReports;
+    var input = currentPayInput();
+    if (!R || typeof R.openPaid !== "function" || !input) { toast("리포트를 여는 모듈을 불러오지 못했어요"); return false; }
+    return R.openPaid(productId, input, null, opts || {}) !== false;
+  }
+
   function handlePay(productId) {
     var P = window.YeonbunPayment;
     if (!P) { toast("결제 모듈을 불러오지 못했어요"); return; }
     var st = P.status();
     if (!st.ready) {
-      /* preview / missing_keys / bad_mode → 결제 시도 자체를 하지 않고 안내만 */
-      var product = P.getProduct(productId) || { label: "2027 정미년 신년운세", price: 1000, orderName: "천원복채 2027 정미년 신년운세 (자동 생성 운세 콘텐츠)" };
+      /* preview / missing_keys / bad_mode / verify_missing → 결제 시도 자체를 하지 않고 안내만 */
+      var product = P.getProduct(productId) || { label: "2027 정미년 신년운세", price: 1000, orderName: "천원복채 2027 신년운세" };
       openPayNotice(product, st);
       return;
     }
     P.pay(productId).then(function (res) {
+      var mode = (P.status() || {}).mode || st.mode;
       if (res.state === "paid") {
-        openSheet(
-          '<div class="sheet-head"><span class="sheet-badge">결제 확인 완료</span><h3 id="pay-sheet-title">결제가 확인됐어요</h3></div>'
-          + '<div class="sheet-body"><div class="sheet-product"><div class="sp-row"><span>' + res.product.label + '</span><b>' + res.product.price + '원</b></div><small>' + res.product.orderName + '</small></div>'
-          + '<p class="sheet-note">결제 번호: ' + res.paymentId + '</p>'
-          + sheetBizFoot()
-          + '<div class="sheet-actions"><button type="button" class="cta-ghost" data-sheet-close>확인</button></div></div>'
-        );
+        /* 서버 검증(verifyUrl) 통과 → 구매 기록 저장 + 해당 상품 리포트 바로 열기 */
+        saveEntitlement(productId, currentPayInput(), { paymentId: res.paymentId, mode: mode });
+        closeSheet();
+        if (openReportAfterPay(productId, { paid: true, isTest: mode === "test" })) {
+          toast(mode === "test" ? "테스트 결제 확인 — 리포트를 열었어요" : "결제가 확인됐어요 — 리포트를 열었어요");
+        } else {
+          openSheet(
+            '<div class="sheet-head"><span class="sheet-badge">결제 확인 완료</span><h3 id="pay-sheet-title">결제가 확인됐어요</h3></div>'
+            + '<div class="sheet-body"><div class="sheet-product"><div class="sp-row"><span>' + res.product.label + '</span><b>' + res.product.price + '원</b></div><small>' + res.product.orderName + '</small></div>'
+            + '<p class="sheet-note">결제 번호: ' + res.paymentId + '</p>'
+            + sheetBizFoot()
+            + '<div class="sheet-actions"><button type="button" class="cta-gold" data-open-paid="' + productId + '">리포트 열기 →</button><button type="button" class="cta-ghost" data-sheet-close>확인</button></div></div>'
+          );
+        }
       } else if (res.state === "paid_unverified") {
-        openSheet(
-          '<div class="sheet-head"><span class="sheet-badge">결제 응답 접수</span><h3 id="pay-sheet-title">결제 응답을 받았어요</h3></div>'
-          + '<div class="sheet-body"><div class="sheet-product"><div class="sp-row"><span>' + res.product.label + '</span><b>' + res.product.price + '원</b></div><small>' + res.product.orderName + '</small></div>'
-          + '<p>서버 확인(검증)이 아직 연결되지 않아 <b>최종 완료로 표시하지 않아요</b>. 결제 내역과 결제 번호를 확인해 주세요.</p>'
-          + '<p class="sheet-note">결제 번호: ' + res.paymentId + ' · 결제 확인이 끝나면 이 사주 전용 리포트가 바로 열려요.</p>'
-          + sheetBizFoot()
-          + '<div class="sheet-actions"><button type="button" class="cta-ghost" data-sheet-close>확인</button></div></div>'
-        );
+        if (mode === "test") {
+          /* 테스트 채널: 실제 청구 없음. 서버 검증 전이므로 안내 + 열기 버튼 (live 에서는 절대 열지 않는다) */
+          openSheet(
+            '<div class="sheet-head"><span class="sheet-badge">실결제 미청구 테스트 응답</span><h3 id="pay-sheet-title">테스트 결제가 성공했어요</h3></div>'
+            + '<div class="sheet-body"><div class="sheet-product"><div class="sp-row"><span>' + res.product.label + '</span><b>' + res.product.price.toLocaleString("ko-KR") + '원</b></div><small>' + res.product.orderName + '</small></div>'
+            + '<p><b>실제로 청구된 금액은 없어요.</b> 테스트 결제 채널이 정상 응답했어요.</p>'
+            + '<p>서버 검증(verifyUrl)은 아직 연결되지 않아 정식 결제 완료 처리 전 단계예요. 아래 버튼으로 이 사주 리포트를 바로 열어볼 수 있어요.</p>'
+            + '<p class="sheet-note">테스트 결제 번호: ' + res.paymentId + '</p>'
+            + sheetBizFoot()
+            + '<div class="sheet-actions"><button type="button" class="cta-gold" data-open-paid="' + productId + '" data-open-paid-test="1">테스트 리포트 열기 →</button><button type="button" class="cta-ghost" data-sheet-close>닫기</button></div></div>'
+          );
+        } else {
+          /* live 인데 verifyUrl 없음 — 서버 검증 없이 유료 리포트를 절대 열지 않는다 */
+          openSheet(
+            '<div class="sheet-head"><span class="sheet-badge">결제 확인 필요</span><h3 id="pay-sheet-title">결제 확인 서버가 연결되지 않았어요</h3></div>'
+            + '<div class="sheet-body"><div class="sheet-product"><div class="sp-row"><span>' + res.product.label + '</span><b>' + res.product.price + '원</b></div><small>' + res.product.orderName + '</small></div>'
+            + '<p>서버 검증 없이는 리포트를 열지 않아요. 실제 청구가 됐다면 결제 번호를 적어 문의해 주세요.</p>'
+            + '<p class="sheet-note">결제 번호: ' + res.paymentId + '</p>'
+            + sheetBizFoot()
+            + '<div class="sheet-actions"><button type="button" class="cta-ghost" data-sheet-close>확인</button></div></div>'
+          );
+        }
       } else if (res.state === "failed" || res.state === "cancelled") {
         toast(res.message || "결제가 취소됐어요");
       } else {
@@ -1818,10 +1920,11 @@
   }
 
   function openPayNotice(product, st) {
+    var verifyMissing = st && st.state === "verify_missing";
     openSheet(
-      '<div class="sheet-head"><span class="sheet-badge">결제 준비 중</span><h3 id="pay-sheet-title">결제 심사 진행 중이에요</h3></div>'
+      '<div class="sheet-head"><span class="sheet-badge">' + (verifyMissing ? "실결제 준비 중" : "결제 준비 중") + '</span><h3 id="pay-sheet-title">' + (verifyMissing ? "결제 확인 서버 연결 전이에요" : "결제 심사 진행 중이에요") + '</h3></div>'
       + '<div class="sheet-body">'
-      + '<p>지금은 <b>실제 결제가 진행되지 않아요.</b> 결제 심사가 끝나면 이 버튼으로 바로 열려요.</p>'
+      + '<p>지금은 <b>실제 결제가 진행되지 않아요.</b> ' + (verifyMissing ? "결제 확인(검증) 서버가 연결되면 이 버튼으로 바로 열려요." : "결제 심사가 끝나면 이 버튼으로 바로 열려요.") + '</p>'
       + '<div class="sheet-product"><div class="sp-row"><span>' + product.label + '</span><b>' + (product.price ? product.price.toLocaleString("ko-KR") : "") + '원</b></div><small>' + product.orderName + '</small></div>'
       + '<p class="sheet-note">결제 심사 진행 중이에요. 열리면 인스타그램 @cheonwon.saju에서 가장 먼저 알려드릴게요.</p>'
       + sheetBizFoot()
@@ -1890,19 +1993,36 @@
     var res = calc(input);
     if (!res.ok) return false;
     applyInput(input);
-    renderResult(input, res, { shared: true });
-    showResult(true);
 
-    /* 공유 링크에 리포트 키(p)가 있으면 그 리포트도 바로 연다 (궁합은 상대 b값까지) */
     var R = window.YeonbunReports;
     var pKey = (R && typeof R.normalizeProductKey === "function") ? R.normalizeProductKey(sp.get("p")) : null;
-    if (pKey && typeof R.openShared === "function") {
-      var inputB = null;
+    var inputB = null;
+    var blocked = null;
+    var paidAllowed = false;
+
+    if (pKey) {
       if (pKey === "couple1000" && sp.has("by") && sp.has("bm") && sp.has("bd")) {
         inputB = readQueryInput(sp, "b");
         if (!calc(inputB).ok) inputB = null;
       }
-      R.openShared(pKey, input, inputB);
+      /* P0: p= 링크는 검증된 실결제 구매 기록(entitlement)이 있을 때만 연다.
+         없으면 유료 본문을 차단하고 무료 결과 + 해당 상품 결제 카드로 안내한다. */
+      paidAllowed = hasEntitlement(pKey, input);
+      if (!paidAllowed) blocked = pKey;
+    }
+
+    renderResult(input, res, { shared: true, blockedProduct: blocked });
+    showResult(true);
+
+    if (paidAllowed && R && typeof R.openShared === "function") {
+      R.openShared(pKey, input, inputB, { paid: true });
+    } else if (blocked) {
+      /* 유료 본문은 막고, 해당 상품 결제 카드로 이동 */
+      setTimeout(function () {
+        var map = { full1000: "pay-card", daewoon1000: "pay-daewoon", love1000: "pay-love", couple1000: "pay-couple" };
+        var t = document.getElementById(map[blocked] || "pay-card");
+        if (t && t.scrollIntoView) t.scrollIntoView({ block: "start" });
+      }, 80);
     }
     return true;
   }
@@ -1918,7 +2038,18 @@
     $("result-body").addEventListener("click", onResultClick);
     $("pay-sheet-close").addEventListener("click", closeSheet);
     $("pay-sheet").addEventListener("click", function (e) { if (closed(e)) closeSheet(); });
-    $("pay-sheet-body").addEventListener("click", function (e) { if (closed(e)) closeSheet(); });
+    $("pay-sheet-body").addEventListener("click", function (e) {
+      if (closed(e)) closeSheet();
+      /* 테스트 결제 응답 시트의 '테스트 리포트 열기' 버튼 (test 모드에서만 렌더됨) */
+      var op = e.target.closest ? e.target.closest("[data-open-paid]") : null;
+      if (!op) return;
+      var pid = op.getAttribute("data-open-paid");
+      var isTest = op.getAttribute("data-open-paid-test") === "1";
+      closeSheet();
+      if (openReportAfterPay(pid, { isTest: isTest })) {
+        toast(isTest ? "테스트 리포트를 열었어요 · 실제 청구 없음" : "리포트를 열었어요");
+      }
+    });
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !$("pay-sheet").hidden) closeSheet(); });
 
     /* 테스트·디버깅용 공개 API — 공유 링크(p)로 리포트를 여는 tryAutoFromQuery 보다 먼저 준비 */
@@ -1941,6 +2072,8 @@
       openShare: openShareSheet,
       saveShareCard: saveShareCard,
       drawShareCard: function () { if (!CURRENT) return false; drawShareCard(CURRENT.res); return true; },
+      buyProduct: handlePay,
+      hasEntitlement: hasEntitlement,
       getCurrent: function () { return CURRENT; }
     };
 

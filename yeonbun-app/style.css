@@ -437,3 +437,66 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 .sheet-biz{margin:12px 0 2px!important;font-size:11px!important;color:var(--muted)!important;line-height:1.55!important}
 .sheet-links{margin:0 0 4px!important;font-size:11.5px!important;line-height:1.5!important}
 .sheet-links a{color:var(--pink-deep);font-weight:700;text-decoration:underline;text-underline-offset:2px}
+
+/* ===== 2026-12-29 UX P0·P1 수정 ===== */
+/* 결제 버튼 아래 법적·환불 안내 1줄 */
+.pay-notice{margin:8px 0 0;font-size:12px;font-weight:700;color:#5C4750;line-height:1.5;text-align:center;word-break:keep-all}
+.pay-notice a{color:#B3153F;font-weight:800;text-decoration:underline;text-underline-offset:2px}
+.pay-notice-mini,.pay-mini p.pay-notice-mini{font-size:10.5px;line-height:1.45;margin:6px 0 0;color:#5C4750}
+/* 미니카드 가격: .pay-mini p(13px)에 덮이던 문제 수정 */
+.pay-mini p.pay-mini-price{font-size:20px;font-weight:900;line-height:1.1;color:var(--pink-deep)!important;margin:0 0 8px!important}
+.pay-mini p.pay-mini-price span{font-size:13px;font-weight:800}
+.pay-mini p.pay-mini-price small{font-size:12px;font-weight:700;color:#6B4F59}
+/* 7개 항목 목차 추가 4개 컴팩트 */
+.locked-list li.locked-extra{padding:9px 12px;align-items:center}
+.locked-list li.locked-extra .locked-title{margin:0;font-size:13.5px}
+.locked-list li.locked-extra .lock-tag{margin-top:0}
+/* 공유 유입 상단 CTA · 유료 링크 차단 안내 */
+.shared-banner{flex-wrap:wrap;align-items:center}
+.shared-banner .sb-main{flex:1 1 100%;display:flex;gap:9px;align-items:flex-start}
+.shared-banner .sb-main p{flex:1;min-width:0}
+.sb-cta{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:8px 15px;border-radius:999px;background:linear-gradient(135deg,#FF7A93,var(--pink) 55%,var(--pink-deep));color:#fff!important;font-size:13.5px;font-weight:900;text-decoration:none;white-space:nowrap}
+.sb-actions{display:flex;gap:8px;flex-wrap:wrap;width:100%}
+.sb-sample{min-height:42px;padding:8px 14px;border-radius:999px;border:1.5px solid var(--pink);background:#fff;color:var(--pink-deep);font-family:inherit;font-size:13.5px;font-weight:900;cursor:pointer}
+.pay-blocked-banner{border-style:solid;border-color:var(--pink);background:#FFF1F4}
+/* 색 대비·작은 글씨 개선 */
+.badge-free,.sb-badge,.pay-badge,.sec-badge,.pay-mini-badge{background:#C21847}
+.lock-tag{color:#B3153F;font-size:11.5px}
+.form-error{color:#A8381A}
+.quarter-row small,.hero-card-top{color:#6B4F59}
+.pay-cap,.price-note{font-size:13px;color:#5C4750}
+.foot{font-size:13px;color:#5C4750}
+.biz-info{font-size:12px;color:#6B4F59}
+.biz-bar{font-size:11px}
+.biz-bar-info,.biz-bar-links{font-size:11px}
+body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+.toast{bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+
+.is-blocked-target{outline:3px solid var(--pink-deep);outline-offset:3px}
+.pay-blocked-note{margin:0 0 10px;padding:8px 11px;border-radius:12px;background:#FFE1E8;color:#8E1235;font-size:12px;font-weight:800;line-height:1.45}
+#pay-card .pay-blocked-note{margin-right:36px}
+
+/* ===== 모바일 첫 화면 컴팩트 — 주 CTA '2027년 흐름 무료로 보기'가 844px 안에 ===== */
+@media(max-width:767px){
+  .screen-input{padding:8px 14px 24px}
+  .brand{margin-bottom:8px}
+  .brand-mark{font-size:19px}
+  .brand-sub{font-size:11.5px}
+  .hero-eyebrow{margin:0 0 5px;padding:2px 10px;font-size:11.5px}
+  .hero-title{font-size:clamp(29px,8.2vw,36px);line-height:1.12;margin:0 0 5px}
+  .hero-sub{margin:0 0 6px;font-size:14.5px;line-height:1.48}
+  .hero-trust{margin:0 0 8px;font-size:12px}
+  .form-card{padding:10px 13px 10px;border-radius:20px}
+  #saju-form .field{margin-bottom:9px}
+  #saju-form .field:last-of-type{margin-bottom:9px}
+  #saju-form .label{margin-bottom:5px;font-size:12.5px}
+  #saju-form .seg{padding:3px;margin-bottom:5px}
+  #saju-form .seg-btn{min-height:42px;padding:8px 22px;font-size:15px}
+  .date-row input{height:44px}
+  #saju-form select,.select-full{height:42px}
+  #saju-form .hint{margin:3px 0 0;font-size:12px;line-height:1.45}
+  #saju-form .topic-row{gap:6px}
+  #saju-form .topic-btn{min-height:36px;padding:6px 12px;font-size:13.5px}
+  #saju-form .cta-primary{min-height:52px;font-size:16.5px}
+  #saju-form .form-note{margin:6px 0 0;font-size:12px}
+}

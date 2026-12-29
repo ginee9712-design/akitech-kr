@@ -53,6 +53,16 @@
         message: "config.js의 mode는 preview / test / live 중 하나여야 해요"
       };
     }
+    /* 실결제(live)는 서버 검증(verifyUrl)이 있을 때만 연다 —
+       검증 없이 결제가 먼저 나가고 리포트가 안 열리는 사고를 막는다. */
+    if (mode === "live" && !p.verifyUrl) {
+      return {
+        mode: mode,
+        state: "verify_missing",
+        ready: false,
+        message: "실결제 확인 서버 연결 전이에요 — 지금은 결제가 열리지 않아요"
+      };
+    }
     return {
       mode: mode,
       state: "ready",

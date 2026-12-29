@@ -41,7 +41,7 @@ window.YEONBUN_CONFIG = {
       currency: "CURRENCY_KRW",
       payMethod: "CARD",
       label: "2027 정미년 신년운세",
-      orderName: "천원복채 2027 정미년 신년운세 (자동 생성 운세 콘텐츠)",
+      orderName: "천원복채 2027 신년운세",
       badge: "대표 리포트"
     },
     /* NEW — 내 10년 대운 (복채 1,000원) */
@@ -51,7 +51,7 @@ window.YEONBUN_CONFIG = {
       currency: "CURRENCY_KRW",
       payMethod: "CARD",
       label: "내 10년 대운",
-      orderName: "천원복채 내 10년 대운 (자동 생성 운세 콘텐츠)",
+      orderName: "천원복채 10년 대운",
       badge: "NEW"
     },
     /* 연애·결혼 리포트 (복채 1,000원) */
@@ -61,7 +61,7 @@ window.YEONBUN_CONFIG = {
       currency: "CURRENCY_KRW",
       payMethod: "CARD",
       label: "연애·결혼 리포트",
-      orderName: "천원복채 연애·결혼 리포트 (자동 생성 운세 콘텐츠)",
+      orderName: "천원복채 연애·결혼",
       badge: "연애·결혼"
     },
     /* 2인 궁합 리포트 (복채 1,000원) */
@@ -71,7 +71,7 @@ window.YEONBUN_CONFIG = {
       currency: "CURRENCY_KRW",
       payMethod: "CARD",
       label: "2인 궁합 리포트",
-      orderName: "천원복채 2인 궁합 리포트 (자동 생성 운세 콘텐츠)",
+      orderName: "천원복채 2인 궁합",
       badge: "궁합"
     }
   },
