@@ -26,7 +26,7 @@ window.YEONBUN_CONFIG = {
     channelKey: "channel-key-121d437d-5ffc-40a8-b689-d7bd3f3ad269", // KICC 이지페이 테스트 채널 "천원복채 KICC 테스트 결제" (공개 클라이언트 키)
     /* ↑↑↑ 여기까지 ↑↑↑ */
 
-    sdkUrl: "https://cdn.portone.io/v2/browser-sdk/v2/payment.js",
+    sdkUrl: "https://cdn.portone.io/v2/browser-sdk.js",
     /* 결제 성공 후 서버에서 결제를 검증할 URL (선택).
        비워 두면 서버 검증 없이 "결제 응답 접수" 상태로만 표시됩니다.
        실서비스 전에는 반드시 서버 검증(포트원 결제 조회 API)을 붙이세요. */

@@ -127,7 +127,9 @@
         channelKey: p.channelKey,
         paymentId: paymentId,
         orderName: product.orderName,
-        totalAmount: { currency: product.currency, amount: product.price },
+        /* 포트원 V2 브라우저 SDK 규격: totalAmount 는 숫자, currency 는 최상위 문자열 */
+        totalAmount: product.price,
+        currency: product.currency || "CURRENCY_KRW",
         payMethod: product.payMethod || "CARD"
       };
 
