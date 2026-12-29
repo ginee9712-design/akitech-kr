@@ -1852,9 +1852,24 @@
     if (b.contactEmail) parts.push("이메일 " + b.contactEmail);
     return "사업자 정보 · " + parts.join(" · ");
   }
+  function bizBarText() {
+    var cfg = window.YEONBUN_CONFIG || {};
+    var b = cfg.business || {};
+    var parts = [];
+    if (b.name) parts.push(b.name);
+    if (b.ceo) parts.push("대표 " + b.ceo);
+    if (b.bizNumber) parts.push("사업자등록번호 " + b.bizNumber);
+    if (b.address) parts.push(b.address);
+    if (b.telecomSalesNumber) parts.push("통신판매업 신고번호 " + b.telecomSalesNumber);
+    else parts.push("통신판매업 신고번호 준비 중");
+    if (b.contactEmail) parts.push(b.contactEmail);
+    return parts.join(" · ");
+  }
   function renderBizInfo() {
     var text = bizInfoText();
     document.querySelectorAll("[data-biz-info]").forEach(function (el) { el.textContent = text; });
+    var barText = bizBarText();
+    document.querySelectorAll("[data-biz-bar]").forEach(function (el) { el.textContent = barText; });
   }
 
   function readQueryInput(sp, prefix) {
