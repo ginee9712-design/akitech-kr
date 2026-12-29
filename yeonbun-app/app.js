@@ -1304,12 +1304,12 @@
 
     var html = "";
 
-    /* ===== 유료 리포트 링크(p=)인데 결제 확인이 없을 때: 본문을 열지 않고 안내 + 해당 상품 카드로 ===== */
+    /* 유료 리포트 링크(p=)인데 결제 확인이 없을 때: 본문을 열지 않고 상단 안내 배너만 보여준다(자동 스크롤로 카드까지 내려가지 않음) */
     var BLOCKED_LABEL = { full1000: "2027 정미년 신년운세", daewoon1000: "내 10년 대운", love1000: "연애·결혼 리포트", couple1000: "2인 궁합 리포트" };
     var BLOCKED_CARD = { full1000: "pay-card", daewoon1000: "pay-daewoon", love1000: "pay-love", couple1000: "pay-couple" };
     if (opts.blockedProduct) {
       html += '<div class="shared-banner pay-blocked-banner" role="note"><div class="sb-main"><span class="sb-badge">유료 리포트</span>'
-        + '<p><b>' + (BLOCKED_LABEL[opts.blockedProduct] || "유료 리포트") + '</b> 링크예요. 결제 확인이 없으면 전체 본문은 열리지 않아요. 샘플로 먼저 보거나, 내 사주로 결제해서 열 수 있어요.</p></div>'
+        + '<p><b>' + (BLOCKED_LABEL[opts.blockedProduct] || "유료 리포트") + '</b> · 친구가 보낸 유료 리포트는 결제한 사람만 열 수 있어요. 샘플을 보거나 1,000원으로 내 리포트를 열어 보세요.</p></div>'
         + '<div class="sb-actions"><a class="sb-cta" href="#' + (BLOCKED_CARD[opts.blockedProduct] || "pay-card") + '">1,000원으로 내 리포트 보기 ↓</a>'
         + '<button type="button" class="sb-sample" data-rp-sample="' + opts.blockedProduct + '">샘플 보기 →</button></div></div>';
     }
@@ -1480,7 +1480,7 @@
       + '<a class="' + anchorCls("curious") + '" href="#pay-card">2027 신년운세 · 1,000원 ↓</a>'
       + '<a class="' + anchorCls("daewoon") + '" href="#pay-daewoon">10년 대운 · 1,000원 ↓</a>'
       + (isMinor ? "" : '<a class="' + anchorCls("love") + '" href="#pay-love">연애·결혼 · 1,000원 ↓</a>'
-        + '<a class="' + anchorCls("love") + '" href="#pay-couple">2인 궁합 · 1,000원 ↓</a>')
+        + '<a class="pay-anchor-btn" href="#pay-couple">2인 궁합 · 1,000원 ↓</a>')
       + "</div></nav>";
 
     /* ===== 계산 근거 (접이식) — 만세력·일주·구조 설명은 아래로 ===== */
@@ -1542,7 +1542,7 @@
     html += '<div class="pay-grid">'
       + '<article class="card pay-mini pay-mini-wide' + (topic === "daewoon" ? " is-focus" : "") + '" id="pay-daewoon" data-pay-card="daewoon1000"><div class="pay-mini-head"><span class="pay-mini-badge">대운 리포트</span><h3>내 10년 대운</h3></div><p class="pay-mini-desc">지금 대운 · 다음 전환 나이<br>10년마다 바뀌는 대운 타임라인</p><p class="pay-mini-price">1,000<span>원</span><small> · 한 번 결제</small></p><button type="button" class="cta-buy' + payBtnClass + '" data-product="daewoon1000"' + payBtnAttr + '>' + payLabel("1,000원") + '</button><p class="pay-notice pay-notice-mini">' + PAY_NOTICE_TEXT + '</p></article>'
       + (isMinor ? "" : '<article class="card pay-mini' + (topic === "love" ? " is-focus" : "") + '" id="pay-love" data-pay-card="love1000"><h3>연애·결혼 리포트</h3><p class="pay-mini-desc">연애 패턴 · 이상형<br>만남 경로 · 결혼 시기 항목</p><p class="pay-mini-price">1,000<span>원</span><small> · 한 번 결제</small></p><button type="button" class="cta-buy' + payBtnClass + '" data-product="love1000"' + payBtnAttr + '>' + payLabel("1,000원") + '</button><p class="pay-notice pay-notice-mini">' + PAY_NOTICE_TEXT + '</p></article>'
-      + '<article class="card pay-mini" id="pay-couple" data-pay-card="couple1000"><h3>2인 궁합 리포트</h3><p class="pay-mini-desc">두 사람 오행·일주 합충<br>궁합 점수</p><p class="pay-mini-price">1,000<span>원</span><small> · 한 번 결제</small></p><button type="button" class="cta-buy' + payBtnClass + '" data-product="couple1000"' + payBtnAttr + '>' + payLabel("1,000원") + '</button><p class="pay-notice pay-notice-mini">' + PAY_NOTICE_TEXT + '</p></article>')
+      + '<article class="card pay-mini" id="pay-couple" data-pay-card="couple1000"><h3>2인 궁합 리포트</h3><p class="pay-mini-desc">두 사람 오행·일주 합충<br>궁합 점수</p><p class="pay-mini-sub">결제 후 상대 생년월일(양력/음력)만 넣으면 바로</p><p class="pay-mini-price">1,000<span>원</span><small> · 한 번 결제</small></p><button type="button" class="cta-buy' + payBtnClass + '" data-product="couple1000"' + payBtnAttr + '>' + payLabel("1,000원") + '</button><p class="pay-notice pay-notice-mini">' + PAY_NOTICE_TEXT + '</p></article>')
       + "</div>";
 
     html += "</section>";
@@ -1576,7 +1576,7 @@
         bcard.classList.add("is-blocked-target");
         var bnote = document.createElement("p");
         bnote.className = "pay-blocked-note";
-        bnote.textContent = "유료 리포트 공유 링크로 들어오셨어요 — 결제 확인 후 열려요.";
+        bnote.textContent = "결제한 사람만 열 수 있어요";
         bcard.insertBefore(bnote, bcard.firstChild);
       }
     }
@@ -2016,14 +2016,10 @@
 
     if (paidAllowed && R && typeof R.openShared === "function") {
       R.openShared(pKey, input, inputB, { paid: true });
-    } else if (blocked) {
-      /* 유료 본문은 막고, 해당 상품 결제 카드로 이동 */
-      setTimeout(function () {
-        var map = { full1000: "pay-card", daewoon1000: "pay-daewoon", love1000: "pay-love", couple1000: "pay-couple" };
-        var t = document.getElementById(map[blocked] || "pay-card");
-        if (t && t.scrollIntoView) t.scrollIntoView({ block: "start" });
-      }, 80);
     }
+    /* p= 차단 시에는 자동으로 상품 카드까지 스크롤하지 않는다 — 맨 위 차단 배너가 먼저 보이게 두고,
+       카드 이동은 배너의 '1,000원으로 내 리포트 보기 ↓' 버튼을 눌렀을 때만 일어난다. */
+    if (blocked) window.scrollTo(0, 0);
     return true;
   }
 

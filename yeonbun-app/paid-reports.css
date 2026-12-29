@@ -262,6 +262,25 @@
 .rp-quarter b{display:block;font-size:14.5px;font-weight:900;color:#F23D63}
 .rp-quarter span{font-size:12.5px;line-height:1.5;color:#5C4750}
 
+/* ===== 2026-12-29: 궁합 폼 양력·음력 토글 · 샘플 03~ 잠금 · 슬림 sticky CTA ===== */
+.rp-cal-row{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.rp-cal-seg{display:inline-flex;gap:4px;padding:3px;border-radius:999px;background:#fff;border:1.5px solid var(--pink-line)}
+.rp-cal-btn{appearance:none;border:0;border-radius:999px;background:transparent;color:#6B4F59;font-family:inherit;font-size:12.5px;font-weight:800;padding:7px 13px;min-height:36px;cursor:pointer;line-height:1.2}
+.rp-cal-btn.is-active{background:var(--pink-deep);color:#fff;font-weight:900}
+.rp-leap-wrap{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:#5C4750;cursor:pointer}
+.rp-leap-wrap input{width:16px;height:16px;accent-color:var(--pink)}
+.rp-leap-wrap.is-hidden{display:none}
+
+.rp-lock-zone{margin:0 0 14px}
+.rp-lock-cta{background:#fff;border:2px solid var(--pink);border-radius:24px;padding:16px 14px 14px;margin:0 0 10px;text-align:center;box-shadow:0 10px 24px rgba(242,61,99,.16)}
+.rp-lock-t{margin:0 0 4px;font-size:17px;font-weight:900;color:var(--ink);letter-spacing:-.02em}
+.rp-lock-s{margin:0 0 11px;font-size:13.5px;line-height:1.55;color:var(--ink-soft);word-break:keep-all}
+.rp-lock-s b{color:var(--pink-deep)}
+.rp-lock-cta .cta-gold{min-height:52px;font-size:15.5px}
+.rp-lock-blur{position:relative;max-height:300px;overflow:hidden;border-radius:22px}
+.rp-lock-blur-in{filter:blur(5px);opacity:.8;user-select:none;-webkit-user-select:none;pointer-events:none}
+.rp-lock-blur::after{content:"";position:absolute;left:0;right:0;bottom:0;height:150px;background:linear-gradient(180deg,rgba(255,247,243,0) 0%,#FFF7F3 94%);pointer-events:none}
+
 /* ===== 2026-12-29: 테스트 결제 프리뷰 리본 · 샘플 안 구매 CTA ===== */
 .rp-ribbon-test{background:#FFF1E4;color:#8A4B00;border:1.5px solid #E0A83F;border-style:solid}
 .rp-sample-cta{margin:0 0 14px;padding:14px 14px 12px;border-radius:22px;background:#fff;border:2px solid var(--pink);box-shadow:0 10px 24px rgba(242,61,99,.16);text-align:center}
@@ -276,3 +295,9 @@
 .rp-sample-bottom-t b{color:var(--pink-deep)}
 .rp-sample-bottom .cta-gold{min-height:48px;font-size:15px}
 .rp-sample-bottom .rp-sample-buy-note{margin-top:5px!important}
+
+/* ===== 2026-12-29 (fix): 샘플 하단 sticky CTA 슬림 확정 — 76px 이하 ===== */
+.rp-sample-bottom{position:sticky;bottom:4px;z-index:7;margin:12px 0 2px;padding:4px 9px;border-radius:18px;background:rgba(255,247,243,.97);border:1.5px solid var(--pink);box-shadow:0 -6px 22px rgba(242,61,99,.22)}
+.rp-sample-bottom .cta-gold{min-height:44px;font-size:14.5px;padding:8px 12px;border-bottom-width:3px;border-radius:999px}
+.rp-sample-bottom .rp-sample-buy-note-slim{margin:3px 0 0!important;font-size:11.5px!important;line-height:1.35!important}
+.rp-sample-bottom .rp-sample-buy-note-slim a{display:inline-block;padding:4px 2px;margin:-4px -2px}

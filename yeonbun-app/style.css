@@ -41,6 +41,7 @@ a{color:var(--pink-deep);text-decoration:none}
 .field{margin-bottom:16px}
 .field:last-of-type{margin-bottom:18px}
 .label{display:block;font-size:13px;font-weight:800;color:var(--ink);margin-bottom:8px;letter-spacing:-.01em}
+.label-req{color:#B3153F;font-weight:800}
 .seg{display:inline-flex;background:var(--bg2);border-radius:999px;padding:5px;gap:5px;margin-bottom:10px}
 .seg-2{display:flex;width:100%}
 .seg-2 .seg-btn{flex:1}
@@ -262,8 +263,8 @@ select[aria-invalid="true"],input[aria-invalid="true"]{border-color:#F08A5D;back
 .dw-age-note{margin:7px 0 0;font-size:11.5px;color:var(--muted);line-height:1.55;word-break:keep-all}
 
 /* ===== 천원복채: 1,000원 리포트 4종 ===== */
-.pay-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:0 0 12px}
-.pay-mini{margin:0;padding:14px 12px 12px;display:flex;flex-direction:column;min-width:0;word-break:keep-all;overflow-wrap:break-word}
+.pay-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:0 0 12px;align-items:stretch}
+.pay-mini{margin:0;padding:14px 12px 12px;display:flex;flex-direction:column;min-width:0;word-break:keep-all;overflow-wrap:break-word;height:100%}
 .pay-mini-wide{grid-column:1/-1;background:linear-gradient(165deg,#fff,#FFF1E4 75%,#FFE9EE);border:1.5px solid var(--pink)}
 .pay-mini-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .pay-mini-badge{display:inline-block;font-size:10.5px;font-weight:900;color:#fff;background:var(--pink-deep);border-radius:999px;padding:3px 8px;transform:rotate(-2deg)}
@@ -441,10 +442,12 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 /* ===== 2026-12-29 UX P0·P1 수정 ===== */
 /* 결제 버튼 아래 법적·환불 안내 1줄 */
 .pay-notice{margin:8px 0 0;font-size:12px;font-weight:700;color:#5C4750;line-height:1.5;text-align:center;word-break:keep-all}
-.pay-notice a{color:#B3153F;font-weight:800;text-decoration:underline;text-underline-offset:2px}
-.pay-notice-mini,.pay-mini p.pay-notice-mini{font-size:10.5px;line-height:1.45;margin:6px 0 0;color:#5C4750}
+.pay-notice a{display:inline-block;color:#B3153F;font-weight:800;text-decoration:underline;text-underline-offset:2px;padding:10px 4px;margin:-10px -4px}
+.pay-notice-mini,.pay-mini p.pay-notice-mini{font-size:12px;line-height:1.45;margin:6px 0 0;color:#5C4750}
+/* 2인 궁합 미니카드 안내 — 결제 후 상대 생년월일 입력 */
+.pay-mini p.pay-mini-sub{font-size:12px;font-weight:700;color:#B3153F;line-height:1.45;margin:-2px 0 8px}
 /* 미니카드 가격: .pay-mini p(13px)에 덮이던 문제 수정 */
-.pay-mini p.pay-mini-price{font-size:20px;font-weight:900;line-height:1.1;color:var(--pink-deep)!important;margin:0 0 8px!important}
+.pay-mini p.pay-mini-price{font-size:20px;font-weight:900;line-height:1.1;color:var(--pink-deep)!important;margin:auto 0 8px!important}
 .pay-mini p.pay-mini-price span{font-size:13px;font-weight:800}
 .pay-mini p.pay-mini-price small{font-size:12px;font-weight:700;color:#6B4F59}
 /* 7개 항목 목차 추가 4개 컴팩트 */
@@ -499,4 +502,41 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
   #saju-form .topic-btn{min-height:36px;padding:6px 12px;font-size:13.5px}
   #saju-form .cta-primary{min-height:52px;font-size:16.5px}
   #saju-form .form-note{margin:6px 0 0;font-size:12px}
+}
+
+/* ===== 2026-12-29: 20대 MZ 잔여 이슈 — 320px 여백 최소화 · 데스크톱 첫 화면 CTA 잘림 수정 ===== */
+@media(max-width:359px){
+  .screen-input{padding-left:10px;padding-right:10px}
+  .brand-mark{font-size:18px}
+  .hero-eyebrow{font-size:11.5px;padding:2px 8px;margin-bottom:4px}
+  .hero-title{font-size:27px}
+  .hero-sub{font-size:13.5px}
+  .hero-trust{font-size:12px}
+  .form-card{padding:9px 10px;border-radius:18px}
+  .date-row{gap:6px}
+  .date-row input{padding:0 9px}
+  #saju-form .seg-btn{padding:8px 14px;font-size:14px}
+  #saju-form .topic-row{gap:5px}
+  #saju-form .topic-btn{padding:6px 10px;font-size:13px}
+  #saju-form .hint{font-size:12px}
+  .home-products{padding:13px 12px 10px}
+  #saju-form .field{margin-bottom:7px}
+  #saju-form .field:last-of-type{margin-bottom:7px}
+  .brand{margin-bottom:5px}
+  .hero-sub{margin-bottom:4px}
+  .hero-trust{margin-bottom:6px}
+  .date-row input{height:42px}
+  #saju-form select,.select-full{height:40px}
+}
+@media(min-width:768px){
+  .screen-input{padding-top:26px}
+  .brand{margin-bottom:14px}
+  .hero-sub{margin-bottom:12px}
+  .hero-trust{margin-bottom:12px}
+  .form-card{padding:20px 28px 16px}
+  .form-card .field{margin-bottom:13px}
+  .form-card .field:last-of-type{margin-bottom:14px}
+  .form-card .seg-btn{min-height:44px;padding:10px 24px}
+  .form-card .date-row input,.form-card select{height:46px}
+  .form-card .cta-primary{min-height:54px}
 }

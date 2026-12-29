@@ -1616,9 +1616,11 @@
         : '<b>생년월일 입력 전</b><small>아래 B 칸에 넣어 주세요</small>') + '</div>'
       + '</div></section>';
   }
-  /* 생년월일 기본값 없음 — 년/월/일 placeholder만 두고, 제출 시 검증한다 (A·B 공통) */
+  /* 생년월일 기본값 없음 — 년/월/일 placeholder만 두고, 제출 시 검증한다 (A·B 공통)
+     양력/음력 토글 + 음력일 때 윤달 체크를 함께 둔다(2026-12-29: 음력 입력이 양력으로 재계산되던 버그 수정) */
   function personBlock(key, label, inp) {
     inp = inp || {};
+    var cal = inp.calendar === "lunar" ? "lunar" : "solar";
     var y = (inp.y === "" || inp.y == null) ? 0 : Number(inp.y);
     var m = (inp.m === "" || inp.m == null) ? 0 : Number(inp.m);
     var d = (inp.d === "" || inp.d == null) ? 0 : Number(inp.d);
@@ -1639,6 +1641,13 @@
       + '<option value="m"' + (inp.gender === 'm' ? ' selected' : '') + '>남성</option>';
     return '<div class="rp-person" data-person="' + key + '">'
       + '<div class="rp-person-tag"><b>' + label + '</b></div>'
+      + '<div class="rp-cal-row">'
+      + '<div class="rp-cal-seg" role="group" aria-label="양력 음력 선택">'
+      + '<button type="button" class="rp-cal-btn' + (cal === 'solar' ? ' is-active' : '') + '" data-rp-cal="solar" aria-pressed="' + (cal === 'solar' ? 'true' : 'false') + '">양력</button>'
+      + '<button type="button" class="rp-cal-btn' + (cal === 'lunar' ? ' is-active' : '') + '" data-rp-cal="lunar" aria-pressed="' + (cal === 'lunar' ? 'true' : 'false') + '">음력</button>'
+      + '</div>'
+      + '<label class="rp-leap-wrap' + (cal === 'lunar' ? '' : ' is-hidden') + '"><input type="checkbox" data-rp-f="leap"' + (inp.leap ? ' checked' : '') + '> 윤달</label>'
+      + '</div>'
       + '<div class="rp-date-row">'
       + '<select data-rp-f="y" aria-label="태어난 해" aria-describedby="rp-couple-error">' + years + '</select>'
       + '<select data-rp-f="m" aria-label="태어난 달" aria-describedby="rp-couple-error">' + months + '</select>'
@@ -1653,7 +1662,7 @@
   function coupleFormHtml(inputA, inputB, errMsg) {
     return '<section class="rp-card rp-couple-form" id="rp-couple-form">'
       + '<h3 class="rp-h3">두 사람 생년월일</h3>'
-      + '<p class="rp-tiny">양력 기준 · 바꿔서 [궁합 다시 보기]를 누르면 이 리포트 전체가 그 사주로 다시 계산돼요.</p>'
+      + '<p class="rp-tiny">양력·음력은 각자 골라 주세요 · 바꿔서 [궁합 다시 보기]를 누르면 이 리포트 전체가 그 사주로 다시 계산돼요.</p>'
       + personBlock("a", "A · 내 사주", inputA)
       + personBlock("b", "B · 상대 사주", inputB)
       + (errMsg ? '<p class="rp-error" id="rp-couple-error" role="alert">⚠ ' + esc(errMsg) + '</p>' : '')
@@ -1812,6 +1821,26 @@
       el.addEventListener("click", function (e) {
         if (e.target.closest && e.target.closest("[data-rp-close]")) closeReport();
         if (e.target.closest && e.target.closest("[data-rp-couple-go]")) onCoupleGo();
+        /* 궁합 폼 양력/음력 토글 */
+        var calBtn = e.target.closest ? e.target.closest("[data-rp-cal]") : null;
+        if (calBtn) {
+          var person = calBtn.closest(".rp-person");
+          if (person) {
+            var calVal = calBtn.getAttribute("data-rp-cal") === "lunar" ? "lunar" : "solar";
+            var calBtns = person.querySelectorAll("[data-rp-cal]");
+            for (var ci = 0; ci < calBtns.length; ci++) {
+              var calOn = calBtns[ci] === calBtn;
+              calBtns[ci].classList.toggle("is-active", calOn);
+              calBtns[ci].setAttribute("aria-pressed", calOn ? "true" : "false");
+            }
+            var leapWrap = person.querySelector(".rp-leap-wrap");
+            if (leapWrap) leapWrap.classList.toggle("is-hidden", calVal !== "lunar");
+            if (calVal !== "lunar") {
+              var leapChk = person.querySelector('[data-rp-f="leap"]');
+              if (leapChk) leapChk.checked = false;
+            }
+          }
+        }
       });
       el.addEventListener("change", function (e) {
         var sel = e.target;
@@ -1842,7 +1871,11 @@
     var root = document.querySelector('#rp-page .rp-person[data-person="' + key + '"]');
     if (!root) return null;
     var g = function (f) { var el = root.querySelector('[data-rp-f="' + f + '"]'); return el ? el.value : ""; };
-    return { y: g("y"), m: g("m"), d: g("d"), hour: g("hour"), gender: g("gender") };
+    var calBtn = root.querySelector('[data-rp-cal][aria-pressed="true"]');
+    var leapChk = root.querySelector('[data-rp-f="leap"]');
+    return { y: g("y"), m: g("m"), d: g("d"), hour: g("hour"), gender: g("gender"),
+      calendar: calBtn && calBtn.getAttribute("data-rp-cal") === "lunar" ? "lunar" : "solar",
+      leap: !!(leapChk && leapChk.checked) };
   }
   function findMissingDate(key) {
     var raw = readPersonRaw(key);
@@ -1855,11 +1888,11 @@
   function readPersonInput(key) {
     var raw = readPersonRaw(key);
     if (!raw) return null;
-    return { calendar: "solar", y: Number(raw.y), m: Number(raw.m), d: Number(raw.d), leap: false, hour: raw.hour, gender: raw.gender === "m" ? "m" : "f" };
+    return { calendar: raw.calendar, y: Number(raw.y), m: Number(raw.m), d: Number(raw.d), leap: raw.calendar === "lunar" && raw.leap, hour: raw.hour, gender: raw.gender === "m" ? "m" : "f" };
   }
   function draftFromRaw(raw) {
     if (!raw) return null;
-    return { calendar: "solar", y: raw.y, m: raw.m, d: raw.d, leap: false, hour: raw.hour, gender: raw.gender === "m" ? "m" : "f" };
+    return { calendar: raw.calendar, y: raw.y, m: raw.m, d: raw.d, leap: raw.calendar === "lunar" && raw.leap, hour: raw.hour, gender: raw.gender === "m" ? "m" : "f" };
   }
   /* 궁합 다시 보기 — A·B 생년월일이 비어 있으면 계산하지 않고 인라인 안내 + 해당 칸으로 포커스/스크롤 */
   function onCoupleGo() {
@@ -1909,48 +1942,59 @@
       + '<a class="shared-cta-btn" href="' + location.pathname + '">나도 내 사주 보기 <span aria-hidden="true">→</span></a>'
       + '</section>';
   }
-  /* ---------- 샘플 리포트 구매 CTA (상단·중간·하단) ----------
+  /* ---------- 샘플 리포트 구매 CTA (02섹션 끝 잠금 경계 · 하단 sticky) ----------
      샘플은 데모 사주라 내 사주로 바로 결제해 열 수 있게 연결한다 */
   var SAMPLE_PRODUCT_LABEL = { full1000: "2027 신년운세", daewoon1000: "10년 대운", love1000: "연애·결혼", couple1000: "2인 궁합" };
-  function sampleBuyBtnHtml() {
-    var label = (VIEW && SAMPLE_PRODUCT_LABEL[VIEW.product]) || "리포트";
+  function sampleBuyBtnHtml(slim) {
     return '<button type="button" class="cta-gold rp-sample-buy" data-rp-sample-buy="' + VIEW.product + '">1,000원으로 내 사주 전체 열기 →</button>'
-      + '<p class="rp-sample-buy-note">1회 단건 결제(자동결제 아님) · 열람 전 환불 가능 · <a href="store-pack/refund-policy.html">환불규정</a></p>';
+      + (slim
+        ? '<p class="rp-sample-buy-note rp-sample-buy-note-slim">1회 단건 결제 · 열람 전 환불 · <a href="store-pack/refund-policy.html">환불규정</a></p>'
+        : '<p class="rp-sample-buy-note">1회 단건 결제(자동결제 아님) · 열람 전 환불 가능 · <a href="store-pack/refund-policy.html">환불규정</a></p>');
   }
   function sampleCtaHtml(kind) {
     if (!VIEW || !VIEW.isSample) return "";
-    var label = SAMPLE_PRODUCT_LABEL[VIEW.product] || "리포트";
-    if (kind === "top") {
-      return '<div class="rp-sample-cta rp-sample-cta-top"><p><b>샘플은 데모 사주예요.</b> 내 생년월일로 계산한 ' + label + ' 리포트는 1,000원이에요.</p>'
-        + sampleBuyBtnHtml() + '</div>';
+    if (kind === "bottom") {
+      /* 슬림 sticky — 제목 줄을 빼고 고지를 1줄로 줄여 높이 76px 이하 */
+      return '<div class="rp-sample-bottom">' + sampleBuyBtnHtml(true) + '</div>';
     }
-    if (kind === "mid") {
-      return '<div class="rp-sample-cta rp-sample-cta-mid"><p>샘플은 여기까지예요. <b>내 사주로 계산한 ' + label + ' 전체</b>를 1,000원에 열어볼까요?</p>'
-        + sampleBuyBtnHtml() + '</div>';
-    }
-    return '<div class="rp-sample-bottom"><p class="rp-sample-bottom-t">내 생년월일로 <b>' + label + '</b> 전체 열기</p>'
-      + sampleBuyBtnHtml() + '</div>';
+    return "";
   }
-  /* 중간 지점: rp-sec 섹션이 4개 이상이면 3번째 섹션 뒤에 CTA 를 넣는다 */
-  function insertMidSampleCta(html) {
+  function padSecNo(n) { return n < 10 ? "0" + n : String(n); }
+  /* 샘플: 02섹션까지 보여주고, 그 뒤 03~섹션은 흐림(blur)+잠금(🔒)으로 가린다.
+     잠금 경계에 '1,000원으로 내 사주 전체 열기 →' 버튼을 배치한다.
+     full/daewoon은 맨 위에 요약 rp-sec이 하나 더 있어 잠금 시작이 4번째, love/couple은 3번째. */
+  function lockSampleBody(html) {
     var marker = '<section class="rp-sec"';
-    var idx = -1, count = 0;
+    var lockAt = (VIEW.product === "full1000" || VIEW.product === "daewoon1000") ? 4 : 3;
+    var idx = -1, count = 0, cut = -1;
     while ((idx = html.indexOf(marker, idx + 1)) !== -1) {
       count++;
-      if (count === 4) return html.slice(0, idx) + sampleCtaHtml("mid") + html.slice(idx);
+      if (count === lockAt) { cut = idx; break; }
     }
-    return html;
+    if (cut === -1) return null;
+    var head = html.slice(0, cut), tail = html.slice(cut);
+    var footIdx = tail.indexOf('<footer class="rp-foot">');
+    var foot = "";
+    if (footIdx !== -1) { foot = tail.slice(footIdx); tail = tail.slice(0, footIdx); }
+    var nums = [], m, re = /<span class="rp-sec-no">(\d+)<\/span>/g;
+    while ((m = re.exec(tail)) !== null) nums.push(Number(m[1]));
+    var secCount = (tail.match(/<section class="rp-sec"/g) || []).length;
+    var range = "";
+    if (nums.length) range = padSecNo(nums[0]) + (nums.length > 1 ? "~" + padSecNo(nums[nums.length - 1]) : "");
+    var label = SAMPLE_PRODUCT_LABEL[VIEW.product] || "리포트";
+    var cta = '<div class="rp-lock-cta" id="rp-lock-boundary">'
+      + '<p class="rp-lock-t">🔒 샘플은 여기까지예요</p>'
+      + '<p class="rp-lock-s">' + (range ? range + " · " : "") + '나머지 ' + secCount + '개 섹션은 <b>내 사주로 계산한 ' + label + ' 전체</b>에서 열려요.</p>'
+      + sampleBuyBtnHtml(false) + '</div>';
+    return head + '<div class="rp-lock-zone">' + cta
+      + '<div class="rp-lock-blur" aria-hidden="true"><div class="rp-lock-blur-in">' + tail + '</div></div></div>' + foot;
   }
   function finalizeReportHtml(html) {
     if (VIEW && VIEW.isSample) {
-      /* 샘플: 상단·중간·하단(스크롤 따라오는 sticky) 구매 CTA — 결제 버튼에서 바로 구매 흐름으로 */
-      html = sampleCtaHtml("top") + insertMidSampleCta(html);
-      var bottom = sampleCtaHtml("bottom");
-      if (html.indexOf('<footer class="rp-foot">') !== -1) {
-        html = html.replace('<footer class="rp-foot">', shareBoxHtml() + bottom + '<footer class="rp-foot">');
-      } else {
-        html += shareBoxHtml() + bottom;
-      }
+      /* 샘플: 상단 CTA 카드 없음(중복 제거) · 02섹션까지 공개 → 03~ 잠금 · 하단 sticky 슬림 CTA */
+      var locked = lockSampleBody(html);
+      if (locked) html = locked;
+      html += shareBoxHtml() + sampleCtaHtml("bottom");
       return html;
     }
     if (html.indexOf('<footer class="rp-foot">') !== -1) {
