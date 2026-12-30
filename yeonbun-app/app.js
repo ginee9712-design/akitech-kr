@@ -1176,7 +1176,7 @@
      ============================================================ */
   var CURRENT = null;
   /* 결제 버튼 바로 아래 법적·환불 안내 1줄 (2026-12-29) */
-  var PAY_NOTICE_TEXT = '1회 단건 결제(자동결제 아님) · 열람 전 환불 가능 · <a href="store-pack/refund-policy.html">환불규정</a>';
+  var PAY_NOTICE_TEXT = '1회 단건 결제(자동결제 아님) · 결제하면 리포트가 바로 열리며, 연 뒤에는 단순 변심 환불이 안 돼요(오류·중복 결제는 환불) · 미성년자는 보호자 동의가 필요해요 · <a href="store-pack/refund-policy.html">환불규정</a>';
 
   function pillarCell(label, p, isDay, emptyText) {
     if (!p) {
@@ -1864,6 +1864,11 @@
   function handlePay(productId) {
     var P = window.YeonbunPayment;
     if (!P) { toast("결제 모듈을 불러오지 못했어요"); return; }
+    /* 같은 상품·같은 사주를 이미 결제했다면 다시 결제하지 않고 리포트를 연다 (중복 결제 방지) */
+    if (hasEntitlement(productId, currentPayInput())) {
+      if (openReportAfterPay(productId, { paid: true })) toast("이미 결제한 리포트예요 — 다시 열었어요");
+      return;
+    }
     var st = P.status();
     if (!st.ready) {
       /* preview / missing_keys / bad_mode / verify_missing → 결제 시도 자체를 하지 않고 안내만 */
@@ -1871,52 +1876,153 @@
       openPayNotice(product, st);
       return;
     }
-    P.pay(productId).then(function (res) {
-      var mode = (P.status() || {}).mode || st.mode;
-      if (res.state === "paid") {
-        /* 서버 검증(verifyUrl) 통과 → 구매 기록 저장 + 해당 상품 리포트 바로 열기 */
-        saveEntitlement(productId, currentPayInput(), { paymentId: res.paymentId, mode: mode });
-        closeSheet();
-        if (openReportAfterPay(productId, { paid: true, isTest: mode === "test" })) {
-          toast(mode === "test" ? "테스트 결제 확인 — 리포트를 열었어요" : "결제가 확인됐어요 — 리포트를 열었어요");
-        } else {
-          openSheet(
-            '<div class="sheet-head"><span class="sheet-badge">결제 확인 완료</span><h3 id="pay-sheet-title">결제가 확인됐어요</h3></div>'
-            + '<div class="sheet-body"><div class="sheet-product"><div class="sp-row"><span>' + res.product.label + '</span><b>' + res.product.price + '원</b></div><small>' + res.product.orderName + '</small></div>'
-            + '<p class="sheet-note">결제 번호: ' + res.paymentId + '</p>'
-            + sheetBizFoot()
-            + '<div class="sheet-actions"><button type="button" class="cta-gold" data-open-paid="' + productId + '">리포트 열기 →</button><button type="button" class="cta-ghost" data-sheet-close>확인</button></div></div>'
-          );
-        }
-      } else if (res.state === "paid_unverified") {
-        if (mode === "test") {
-          /* 테스트 채널: 실제 청구 없음. 서버 검증 전이므로 안내 + 열기 버튼 (live 에서는 절대 열지 않는다) */
-          openSheet(
-            '<div class="sheet-head"><span class="sheet-badge">실결제 미청구 테스트 응답</span><h3 id="pay-sheet-title">테스트 결제가 성공했어요</h3></div>'
-            + '<div class="sheet-body"><div class="sheet-product"><div class="sp-row"><span>' + res.product.label + '</span><b>' + res.product.price.toLocaleString("ko-KR") + '원</b></div><small>' + res.product.orderName + '</small></div>'
-            + '<p><b>실제로 청구된 금액은 없어요.</b> 테스트 결제 채널이 정상 응답했어요.</p>'
-            + '<p>서버 검증(verifyUrl)은 아직 연결되지 않아 정식 결제 완료 처리 전 단계예요. 아래 버튼으로 이 사주 리포트를 바로 열어볼 수 있어요.</p>'
-            + '<p class="sheet-note">테스트 결제 번호: ' + res.paymentId + '</p>'
-            + sheetBizFoot()
-            + '<div class="sheet-actions"><button type="button" class="cta-gold" data-open-paid="' + productId + '" data-open-paid-test="1">테스트 리포트 열기 →</button><button type="button" class="cta-ghost" data-sheet-close>닫기</button></div></div>'
-          );
-        } else {
-          /* live 인데 verifyUrl 없음 — 서버 검증 없이 유료 리포트를 절대 열지 않는다 */
-          openSheet(
-            '<div class="sheet-head"><span class="sheet-badge">결제 확인 필요</span><h3 id="pay-sheet-title">결제 확인 서버가 연결되지 않았어요</h3></div>'
-            + '<div class="sheet-body"><div class="sheet-product"><div class="sp-row"><span>' + res.product.label + '</span><b>' + res.product.price + '원</b></div><small>' + res.product.orderName + '</small></div>'
-            + '<p>서버 검증 없이는 리포트를 열지 않아요. 실제 청구가 됐다면 결제 번호를 적어 문의해 주세요.</p>'
-            + '<p class="sheet-note">결제 번호: ' + res.paymentId + '</p>'
-            + sheetBizFoot()
-            + '<div class="sheet-actions"><button type="button" class="cta-ghost" data-sheet-close>확인</button></div></div>'
-          );
-        }
-      } else if (res.state === "failed" || res.state === "cancelled") {
-        toast(res.message || "결제가 취소됐어요");
-      } else {
-        openPayNotice(res.product, P.status());
+    /* 결과를 모르는 이전 결제가 있으면 먼저 확인한다 — 이미 낸 돈을 또 내지 않게 */
+    var old = loadPending();
+    if (old && (P.getConfig().portone || {}).verifyUrl) {
+      toast("이전 결제를 먼저 확인하고 있어요");
+      P.verify(old.paymentId, old.productKey).then(function (res) {
+        if (res.state === "paid") restoreAndHandle(old, res);
+        else if (res.state === "verify_pending") markUnconfirmed(old, res);
+        else { clearPending(); startPay(productId); }
+      });
+      return;
+    }
+    startPay(productId);
+  }
+  function startPay(productId) {
+    var P = window.YeonbunPayment, payInput = currentPayInput();
+    P.pay(productId, function (paymentId) {
+      savePending({ paymentId: paymentId, productKey: productId, input: payInput, ts: Date.now() });
+    }).then(function (res) { handlePayResult(productId, payInput, res); });
+  }
+  function markUnconfirmed(p, res) {
+    p.unconfirmed = true; savePending(p);
+    openVerifyPending(p.paymentId, res.product);
+  }
+
+  /* ---------- 진행 중 결제 기록 — 모바일 복귀·확인 지연 복구용 ----------
+     결제창을 열 때 저장하고, 결과가 확정되면 바로 지운다. 최대 7일 보관. */
+  var PEND_KEY = "cheonwon-pending-payment-v1";
+  function loadPending() {
+    try {
+      var p = JSON.parse(window.localStorage.getItem(PEND_KEY) || "null");
+      if (!p || !p.paymentId || !p.productKey || !p.input) return null;
+      if (Date.now() - p.ts > 7 * 86400000) { clearPending(); return null; }
+      return p;
+    } catch (e) { return null; }
+  }
+  function savePending(p) { try { window.localStorage.setItem(PEND_KEY, JSON.stringify(p)); } catch (e) {} }
+  function clearPending() { try { window.localStorage.removeItem(PEND_KEY); } catch (e) {} }
+
+  function openVerifyPending(paymentId, product) {
+    openSheet(
+      '<div class="sheet-head"><span class="sheet-badge">결제 확인 중</span><h3 id="pay-sheet-title">결제 확인이 늦어지고 있어요</h3></div>'
+      + '<div class="sheet-body">' + (product ? '<div class="sheet-product"><div class="sp-row"><span>' + product.label + '</span><b>' + product.price.toLocaleString("ko-KR") + '원</b></div></div>' : '')
+      + '<p><b>다시 결제하지 마세요.</b> 결제가 됐는지 확인하는 중이에요. 아래 버튼으로 다시 확인할 수 있어요.</p>'
+      + '<p class="sheet-note">결제 번호: <span id="pending-payid"></span><br>계속 안 되면 이 번호를 akmal.akitech@gmail.com으로 보내 주세요.</p>'
+      + sheetBizFoot()
+      + '<div class="sheet-actions"><button type="button" class="cta-gold" data-verify-retry>다시 확인하기</button><button type="button" class="cta-ghost" data-sheet-close>닫기</button></div></div>'
+    );
+    var el = $("pending-payid"); if (el) el.textContent = paymentId;   /* 주소에서 온 값일 수 있어 텍스트로만 넣는다 */
+  }
+  function retryPending() {
+    var p = loadPending(), P = window.YeonbunPayment;
+    if (!p || !P) { closeSheet(); return; }
+    toast("결제를 확인하고 있어요");
+    P.verify(p.paymentId, p.productKey).then(function (res) { restoreAndHandle(p, res); });
+  }
+  /* 새로고침·모바일 복귀 뒤: 결제 때 쓴 사주를 되살리고 결과를 처리한다 */
+  function restoreAndHandle(p, res) {
+    var r = calc(p.input);
+    if (r.ok) { applyInput(p.input); renderResult(p.input, r); showResult(true); }
+    handlePayResult(p.productKey, p.input, res);
+  }
+  function resumePayment() {
+    var sp = new URLSearchParams(location.search || "");
+    var back = sp.get("pay") === "return";
+    var p = loadPending(), P = window.YeonbunPayment;
+    if (back && history.replaceState) { try { history.replaceState(null, "", location.pathname); } catch (e) {} }
+    if (!P) return back;
+    if (!back) {
+      /* 결제 뒤 창을 닫아 돌아오지 못한 경우 — 서버로 조용히 확인하고 결제된 건만 연다 */
+      if (p && (P.status() || {}).ready && ((P.getConfig().portone || {}).verifyUrl)) {
+        P.verify(p.paymentId, p.productKey).then(function (res) {
+          if (res.state === "paid") restoreAndHandle(p, res);
+          else if (res.state === "failed") clearPending();
+          else if (p.unconfirmed) openVerifyPending(p.paymentId, res.product);
+        });
       }
-    });
+      return false;
+    }
+    var id = sp.get("paymentId") || "";
+    if (!p || (id && id !== p.paymentId)) {
+      openSheet('<div class="sheet-head"><span class="sheet-badge">결제 확인 필요</span><h3 id="pay-sheet-title">결제 정보를 찾지 못했어요</h3></div>'
+        + '<div class="sheet-body"><p>결제를 시작한 브라우저와 다른 곳에서 열렸을 수 있어요. 결제를 시작한 앱이나 브라우저에서 다시 열어 주세요.</p>'
+        + '<p class="sheet-note">결제 번호: <span id="pending-payid"></span></p>' + sheetBizFoot()
+        + '<div class="sheet-actions"><button type="button" class="cta-ghost" data-sheet-close>확인</button></div></div>');
+      $("pending-payid").textContent = id || "없음";
+      return true;
+    }
+    if (sp.get("code")) {
+      restoreAndHandle(p, { ok: false, state: "failed", message: "결제가 취소됐거나 완료되지 않았어요", product: P.getProduct(p.productKey), paymentId: p.paymentId });
+      return true;
+    }
+    P.verify(p.paymentId, p.productKey, true).then(function (res) { restoreAndHandle(p, res); });
+    return true;
+  }
+
+  function handlePayResult(productId, payInput, res) {
+    var P = window.YeonbunPayment;
+    var mode = (P.status() || {}).mode;
+    if (res.state === "verify_pending") {
+      savePending({ paymentId: res.paymentId, productKey: productId, input: payInput, ts: Date.now(), unconfirmed: true });
+      openVerifyPending(res.paymentId, res.product);
+      return;
+    }
+    clearPending();
+    if (res.state === "paid") {
+      /* 서버 검증(verifyUrl) 통과 → 구매 기록 저장 + 해당 상품 리포트 바로 열기 */
+      saveEntitlement(productId, payInput, { paymentId: res.paymentId, mode: mode });
+      closeSheet();
+      if (openReportAfterPay(productId, { paid: true, isTest: mode === "test" })) {
+        toast(mode === "test" ? "테스트 결제 확인 — 리포트를 열었어요" : "결제가 확인됐어요 — 리포트를 열었어요");
+      } else {
+        openSheet(
+          '<div class="sheet-head"><span class="sheet-badge">결제 확인 완료</span><h3 id="pay-sheet-title">결제가 확인됐어요</h3></div>'
+          + '<div class="sheet-body"><div class="sheet-product"><div class="sp-row"><span>' + res.product.label + '</span><b>' + res.product.price + '원</b></div><small>' + res.product.orderName + '</small></div>'
+          + '<p class="sheet-note">결제 번호: ' + res.paymentId + '</p>'
+          + sheetBizFoot()
+          + '<div class="sheet-actions"><button type="button" class="cta-gold" data-open-paid="' + productId + '">리포트 열기 →</button><button type="button" class="cta-ghost" data-sheet-close>확인</button></div></div>'
+        );
+      }
+    } else if (res.state === "paid_unverified") {
+      if (mode === "test") {
+        /* 테스트 채널: 실제 청구 없음. 서버 검증 전이므로 안내 + 열기 버튼 (live 에서는 절대 열지 않는다) */
+        openSheet(
+          '<div class="sheet-head"><span class="sheet-badge">실결제 미청구 테스트 응답</span><h3 id="pay-sheet-title">테스트 결제가 성공했어요</h3></div>'
+          + '<div class="sheet-body"><div class="sheet-product"><div class="sp-row"><span>' + res.product.label + '</span><b>' + res.product.price.toLocaleString("ko-KR") + '원</b></div><small>' + res.product.orderName + '</small></div>'
+          + '<p><b>실제로 청구된 금액은 없어요.</b> 테스트 결제 채널이 정상 응답했어요.</p>'
+          + '<p>서버 검증(verifyUrl)은 아직 연결되지 않아 정식 결제 완료 처리 전 단계예요. 아래 버튼으로 이 사주 리포트를 바로 열어볼 수 있어요.</p>'
+          + '<p class="sheet-note">테스트 결제 번호: ' + res.paymentId + '</p>'
+          + sheetBizFoot()
+          + '<div class="sheet-actions"><button type="button" class="cta-gold" data-open-paid="' + productId + '" data-open-paid-test="1">테스트 리포트 열기 →</button><button type="button" class="cta-ghost" data-sheet-close>닫기</button></div></div>'
+        );
+      } else {
+        /* live 인데 verifyUrl 없음 — 서버 검증 없이 유료 리포트를 절대 열지 않는다 */
+        openSheet(
+          '<div class="sheet-head"><span class="sheet-badge">결제 확인 필요</span><h3 id="pay-sheet-title">결제 확인 서버가 연결되지 않았어요</h3></div>'
+          + '<div class="sheet-body"><div class="sheet-product"><div class="sp-row"><span>' + res.product.label + '</span><b>' + res.product.price + '원</b></div><small>' + res.product.orderName + '</small></div>'
+          + '<p>서버 검증 없이는 리포트를 열지 않아요. 실제 청구가 됐다면 결제 번호를 적어 문의해 주세요.</p>'
+          + '<p class="sheet-note">결제 번호: ' + res.paymentId + '</p>'
+          + sheetBizFoot()
+          + '<div class="sheet-actions"><button type="button" class="cta-ghost" data-sheet-close>확인</button></div></div>'
+        );
+      }
+    } else if (res.state === "failed" || res.state === "cancelled") {
+      toast(res.message || "결제가 취소됐어요");
+    } else {
+      openPayNotice(res.product, P.status());
+    }
   }
 
   function openPayNotice(product, st) {
@@ -2036,6 +2142,7 @@
     $("pay-sheet").addEventListener("click", function (e) { if (closed(e)) closeSheet(); });
     $("pay-sheet-body").addEventListener("click", function (e) {
       if (closed(e)) closeSheet();
+      if (e.target.closest && e.target.closest("[data-verify-retry]")) { closeSheet(); retryPending(); return; }
       /* 테스트 결제 응답 시트의 '테스트 리포트 열기' 버튼 (test 모드에서만 렌더됨) */
       var op = e.target.closest ? e.target.closest("[data-open-paid]") : null;
       if (!op) return;
@@ -2073,7 +2180,7 @@
       getCurrent: function () { return CURRENT; }
     };
 
-    tryAutoFromQuery();
+    if (!resumePayment()) tryAutoFromQuery();
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
