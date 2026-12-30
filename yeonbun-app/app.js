@@ -875,6 +875,25 @@
     if (state.calendar === "lunar") return lunarMonthDays(y, m, $("chk-leap").checked);
     return solarDaysInMonth(y, m);
   }
+  /* 입력한 생일의 띠 캐릭터를 첫 화면에 보여준다 (사주 기준 = 입춘 기준 연주) */
+  function zodiacOf(res) { var Z = window.YEONBUN_ZODIAC; return Z && res && res.ok ? Z[res.pillars.year.branch] : null; }
+  function updateHeroZodiac() {
+    var pic = $("hz-pic"), name = $("hz-name"), Z = window.YEONBUN_ZODIAC;
+    if (!pic || !Z) return;
+    var z = null;
+    if (!birthDateIssueOnly()) z = zodiacOf(calc(readForm()));
+    var key = z ? z.name : "";
+    if (pic.getAttribute("data-z") === key && pic.innerHTML) return;
+    pic.setAttribute("data-z", key);
+    pic.innerHTML = (z || Z[7]).svg;
+    name.textContent = z ? z.name : "양의 해";
+    pic.classList.remove("pop"); void pic.offsetWidth; if (z) pic.classList.add("pop");
+  }
+  function birthDateIssueOnly() {
+    var y = $("sel-year").value, m = Number($("sel-month").value), d = Number($("sel-day").value);
+    return !(validYear(y) && m >= 1 && m <= 12 && d >= 1 && d <= maxDayForInput());
+  }
+
   function updateLeapVisibility() {
     var wrap = $("lunar-leap-wrap"), chk = $("chk-leap"), hint = $("leap-hint"), label = $("leap-label-text");
     var yRaw = $("sel-year").value, mRaw = $("sel-month").value;
@@ -1109,6 +1128,9 @@
     });
     $("chk-leap").addEventListener("change", function () { refreshBirthError(); });
     $("sel-hour").addEventListener("change", updateHourHint);
+    ["sel-year", "sel-month", "sel-day", "chk-leap"].forEach(function (id) { $(id).addEventListener("input", updateHeroZodiac); });
+    $("seg-cal").addEventListener("click", function () { setTimeout(updateHeroZodiac, 0); });
+    updateHeroZodiac();
 
     $("saju-form").addEventListener("submit", function (e) {
       e.preventDefault();
@@ -1161,6 +1183,8 @@
     updateLeapVisibility();
     $("sel-day").value = String(input.d);
     $("sel-hour").value = input.hour === null || input.hour === undefined ? "" : String(input.hour);
+    if ($("more-opt") && ($("sel-hour").value !== "" || state.topic)) $("more-opt").open = true;
+    updateHeroZodiac();
     updateHourHint();
     showBirthError(null);
   }
@@ -1176,6 +1200,7 @@
      ============================================================ */
   var CURRENT = null;
   /* 결제 버튼 바로 아래 법적·환불 안내 1줄 (2026-12-29) */
+  var PAY_NOTICE_MINI = '단건 결제 · 연 뒤에는 단순 변심 환불 불가 · <a href="store-pack/refund-policy.html">환불규정</a>';
   var PAY_NOTICE_TEXT = '1회 단건 결제(자동결제 아님) · 결제하면 리포트가 바로 열리며, 연 뒤에는 단순 변심 환불이 안 돼요(오류·중복 결제는 환불) · 미성년자는 보호자 동의가 필요해요 · <a href="store-pack/refund-policy.html">환불규정</a>';
 
   function pillarCell(label, p, isDay, emptyText) {
@@ -1330,20 +1355,21 @@
     }
     var boundaryNote = jieqiBoundaryNote(res.solar, res.hourStart);
     if (boundaryNote) html += '<p class="boundary-note">⚠ ' + boundaryNote + "</p>";
-    html += '<p class="year-eyebrow">2027 정미년 · 내 흐름</p>';
+    var zod = zodiacOf(res);
+    if (zod) html += '<div class="zod-card"><div class="zod-pic">' + zod.svg + '</div><div><p class="zod-name">' + zod.name + '</p><p class="zod-role">2027년 ' + zod.role + '</p><p class="zod-text">' + zod.text + '</p></div></div>';
     html += '<h2 class="year-conclusion-title">2027년 한 줄 결론</h2>';
     html += '<p class="year-conclusion">' + yearConclusion + '</p>';
-    html += '<p class="year-basis">계산 근거 · 세운 천간 정화 = ' + TEN_GODS[an.yearTG_stem] + '(' + TG_MEANING[an.yearTG_stem] + ') · 세운 지지 미토 = ' + TEN_GODS[an.yearTG_branch] + '(' + TG_MEANING[an.yearTG_branch] + ') · 일간 ' + dm.name + '</p>';
+    html += '<details class="basis-more"><summary>계산 근거 보기</summary><p class="year-basis">세운과 일간 · 세운 천간 정화 = ' + TEN_GODS[an.yearTG_stem] + '(' + TG_MEANING[an.yearTG_stem] + ') · 세운 지지 미토 = ' + TEN_GODS[an.yearTG_branch] + '(' + TG_MEANING[an.yearTG_branch] + ') · 일간 ' + dm.name + '</p>';
     html += '<div class="chips">'
       + '<span class="chip">2027 세운 ' + TEN_GODS[an.yearTG_stem] + '·' + TEN_GODS[an.yearTG_branch] + '</span>'
       + '<span class="chip">일간 ' + dm.name + "(" + dm.hanja + ")</span>"
       + cheonulChip
-      + "</div>";
+      + "</div>" + '<ul class="q-basis">' + quarters.map(function (q) { return '<li><b>' + q.label + '</b> ' + q.basis + '</li>'; }).join("") + "</ul></details>";
     html += '<div class="quarter-block"><h3>2027년 분기별 흐름 미리보기</h3>'
       + quarters.map(function (q) {
-          return '<div class="quarter-row"><b>' + q.label + '</b><div><p>' + ageText(q.line) + '</p><small>' + q.basis + '</small></div></div>';
+          return '<div class="quarter-row"><b>' + q.label + '</b><div><p>' + ageText(q.line) + '</p></div></div>';
         }).join("")
-      + '<p class="quarter-note">무료에서는 분기 요약까지 보여줘요. 1~12월 월별 표 전체는 2027 신년운세 리포트(1,000원)에 있어요.</p></div>';
+      + '<a class="month-cta" href="#pay-card"><span>1~12월, 달마다 어떤지 보기</span><b>1,000원 ↓</b></a></div>';
     html += '<div class="hero-actions"><button type="button" class="hero-share" id="btn-share-hero">이 결과 공유하기 <span aria-hidden="true">↗</span></button>'
       + '<button type="button" class="hero-share" id="btn-save-result">내 결과 저장하기</button>'
       + '<button type="button" class="hero-share" id="btn-save-card-top">결과 카드 저장</button></div>';
@@ -1477,7 +1503,7 @@
     html += '<nav class="pay-anchor" aria-label="천 원 리포트 바로가기">'
       + '<p class="pay-anchor-t">복채 천 원 리포트 ' + reportCount + '종, 바로 보기</p>'
       + '<div class="pay-anchor-row">'
-      + '<a class="' + anchorCls("curious") + '" href="#pay-card">2027 신년운세 · 1,000원 ↓</a>'
+      + '<a class="' + anchorCls("curious") + '" href="#pay-card">신년운세 · 1,000원 ↓</a>'
       + '<a class="' + anchorCls("daewoon") + '" href="#pay-daewoon">10년 대운 · 1,000원 ↓</a>'
       + (isMinor ? "" : '<a class="' + anchorCls("love") + '" href="#pay-love">연애·결혼 · 1,000원 ↓</a>'
         + '<a class="pay-anchor-btn" href="#pay-couple">2인 궁합 · 1,000원 ↓</a>')
@@ -1502,13 +1528,13 @@
           + '<p class="dw-now-sub">계산된 대운 구간이 이미 지나, 지금 구간을 현재 대운으로 표시하지 않아요. 올해 흐름은 위 2027년 항목으로 봐 주세요.</p>';
       } else if (dwCur) {
         html += '<p class="dw-eyebrow">지금 나의 대운 · ' + dw.ageNow + '세</p>'
-          + '<h3 class="dw-now">' + dwCur.startAge + '세 <em>' + dwCur.gz + '</em> 대운 <small>' + dwCur.startYear + '~' + dwCur.endYear + '년</small></h3>'
+          + '<h3 class="dw-now">' + dwCur.startAge + '세 <em>' + dwCur.gz + '</em><i class="dw-hj">' + gzHanja(dwCur.stem, dwCur.branch) + '</i> 대운 <small>' + dwCur.startYear + '~' + dwCur.endYear + '년</small></h3>'
           + '<p class="dw-now-sub">천간 ' + STEMS[dwCur.stem] + ' = ' + TEN_GODS[dwCur.stemTG] + ' · 지지 ' + BRANCHES[dwCur.branch] + ' = ' + TEN_GODS[dwCur.branchTG] + ' — ' + TG_GROUP_LINE[tgGroup(dwCur.branchTG)] + '</p>'
-          + (dwNext ? '<p class="dw-next">다음 전환 · <b>' + dwNext.startYear + '년 ' + dwNext.startAge + '세</b> ' + dwNext.gz + ' 대운</p>' : '');
+          + (dwNext ? '<p class="dw-next">다음 전환 · <b>' + dwNext.startYear + '년 ' + dwNext.startAge + '세</b> ' + dwNext.gz + '(' + gzHanja(dwNext.stem, dwNext.branch) + ') 대운</p>' : '');
       } else {
         var dwFirst = dw.list[0];
         html += '<p class="dw-eyebrow">첫 대운 전 · ' + dw.ageNow + '세</p>'
-          + '<h3 class="dw-now">' + dwFirst.startAge + '세 <em>' + dwFirst.gz + '</em> 대운 <small>' + dwFirst.startYear + '년 시작</small></h3>'
+          + '<h3 class="dw-now">' + dwFirst.startAge + '세 <em>' + dwFirst.gz + '</em><i class="dw-hj">' + gzHanja(dwFirst.stem, dwFirst.branch) + '</i> 대운 <small>' + dwFirst.startYear + '년 시작</small></h3>'
           + '<p class="dw-now-sub">첫 대운이 시작되기 전이에요. 이 시기는 월주의 기운으로 봐요.</p>';
       }
       html += '<p class="dw-meta">' + dw.reason + ' · 대운수 ' + dw.daeunsu + '세 (출생~' + dw.jieqi.name + ' ' + dw.days.toFixed(1) + '일 ÷ 3 = ' + dw.exactYears.toFixed(1) + '년)</p>';
@@ -1540,9 +1566,9 @@
       + "</div>";
 
     html += '<div class="pay-grid">'
-      + '<article class="card pay-mini pay-mini-wide' + (topic === "daewoon" ? " is-focus" : "") + '" id="pay-daewoon" data-pay-card="daewoon1000"><div class="pay-mini-head"><span class="pay-mini-badge">대운 리포트</span><h3>내 10년 대운</h3></div><p class="pay-mini-desc">지금 대운 · 다음 전환 나이<br>10년마다 바뀌는 대운 타임라인</p><p class="pay-mini-price">1,000<span>원</span><small> · 한 번 결제</small></p><button type="button" class="cta-buy' + payBtnClass + '" data-product="daewoon1000"' + payBtnAttr + '>' + payLabel("1,000원") + '</button><p class="pay-notice pay-notice-mini">' + PAY_NOTICE_TEXT + '</p></article>'
-      + (isMinor ? "" : '<article class="card pay-mini' + (topic === "love" ? " is-focus" : "") + '" id="pay-love" data-pay-card="love1000"><h3>연애·결혼 리포트</h3><p class="pay-mini-desc">연애 패턴 · 이상형<br>만남 경로 · 결혼 시기 항목</p><p class="pay-mini-price">1,000<span>원</span><small> · 한 번 결제</small></p><button type="button" class="cta-buy' + payBtnClass + '" data-product="love1000"' + payBtnAttr + '>' + payLabel("1,000원") + '</button><p class="pay-notice pay-notice-mini">' + PAY_NOTICE_TEXT + '</p></article>'
-      + '<article class="card pay-mini" id="pay-couple" data-pay-card="couple1000"><h3>2인 궁합 리포트</h3><p class="pay-mini-desc">두 사람 오행·일주 합충<br>궁합 점수</p><p class="pay-mini-sub">결제 후 상대 생년월일(양력/음력)만 넣으면 바로</p><p class="pay-mini-price">1,000<span>원</span><small> · 한 번 결제</small></p><button type="button" class="cta-buy' + payBtnClass + '" data-product="couple1000"' + payBtnAttr + '>' + payLabel("1,000원") + '</button><p class="pay-notice pay-notice-mini">' + PAY_NOTICE_TEXT + '</p></article>')
+      + '<article class="card pay-mini pay-mini-wide' + (topic === "daewoon" ? " is-focus" : "") + '" id="pay-daewoon" data-pay-card="daewoon1000"><div class="pay-mini-head"><span class="pay-mini-badge">대운 리포트</span><h3>내 10년 대운</h3></div><p class="pay-mini-desc">지금 대운 · 다음 전환 나이<br>10년마다 바뀌는 대운 타임라인</p><p class="pay-mini-price">1,000<span>원</span><small> · 한 번 결제</small></p><button type="button" class="cta-buy' + payBtnClass + '" data-product="daewoon1000"' + payBtnAttr + '>' + payLabel("1,000원") + '</button><p class="pay-notice pay-notice-mini">' + PAY_NOTICE_MINI + '</p></article>'
+      + (isMinor ? "" : '<article class="card pay-mini' + (topic === "love" ? " is-focus" : "") + '" id="pay-love" data-pay-card="love1000"><h3>연애·결혼 리포트</h3><p class="pay-mini-desc">연애 패턴 · 이상형<br>만남 경로 · 결혼 시기 항목</p><p class="pay-mini-price">1,000<span>원</span><small> · 한 번 결제</small></p><button type="button" class="cta-buy' + payBtnClass + '" data-product="love1000"' + payBtnAttr + '>' + payLabel("1,000원") + '</button><p class="pay-notice pay-notice-mini">' + PAY_NOTICE_MINI + '</p></article>'
+      + '<article class="card pay-mini" id="pay-couple" data-pay-card="couple1000"><h3>2인 궁합 리포트</h3><p class="pay-mini-desc">두 사람 오행·일주 합충<br>궁합 점수</p><p class="pay-mini-sub">결제 후 상대 생년월일(양력/음력)만 넣으면 바로</p><p class="pay-mini-price">1,000<span>원</span><small> · 한 번 결제</small></p><button type="button" class="cta-buy' + payBtnClass + '" data-product="couple1000"' + payBtnAttr + '>' + payLabel("1,000원") + '</button><p class="pay-notice pay-notice-mini">' + PAY_NOTICE_MINI + '</p></article>')
       + "</div>";
 
     html += "</section>";

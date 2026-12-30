@@ -1052,7 +1052,7 @@
   }
   function heroCard(o) {
     var f = o.f;
-    var chips = '<span class="chip">일주 ' + f.dayGZ + '</span>'
+    var chips = '<span class="chip">일주 ' + f.dayGZ + '(' + f.dayGZH + ')</span>'
       + '<span class="chip">일간 ' + DAY[f.dayStem].name + '(' + DAY[f.dayStem].hanja + ')</span>'
       + '<span class="chip">월지 ' + TEN_GODS[f.monthTG] + '</span>'
       + '<span class="chip">일지 ' + TEN_GODS[f.dayTG] + '</span>'
@@ -1062,7 +1062,7 @@
       + '<p class="rp-hero-eyebrow">' + o.eyebrow + '</p>'
       + '<h1 class="rp-hero-title">' + o.title + '</h1>'
       + '<p class="rp-hero-sub">' + o.sub + '</p>'
-      + '<p class="rp-hero-who">' + fmtSolar(f) + ' (' + (f.gender === 'm' ? '남성' : '여성') + ') · ' + f.dayGZ + '일주 · ' + (f.hourGZ ? '시주 ' + f.hourGZ : '시간 모름') + '</p>'
+      + '<p class="rp-hero-who">' + fmtSolar(f) + ' (' + (f.gender === 'm' ? '남성' : '여성') + ') · ' + f.dayGZ + '(' + f.dayGZH + ')일주 · ' + (f.hourGZ ? '시주 ' + f.hourGZ : '시간 모름') + '</p>'
       + '<div class="chips">' + chips + '</div>'
       + '</section>';
   }
@@ -1275,8 +1275,8 @@
 
     /* 07 — 한 줄 처방 */
     html += '<section class="rp-sec" id="rp-sec-7">';
-    html += secHead("07", "내 일주 기준 2027년 정리", f.dayGZ + "일주 · " + dm.name, 0);
-    html += '<div class="rp-rx"><span class="rp-rx-tag">' + f.dayGZ + '일주 2027년 정리</span><b>' + oneLineRx(f) + '</b></div>';
+    html += secHead("07", "내 일주 기준 2027년 정리", f.dayGZ + "(" + f.dayGZH + ")일주 · " + dm.name, 0);
+    html += '<div class="rp-rx"><span class="rp-rx-tag">' + f.dayGZ + '(' + f.dayGZH + ')일주 2027년 정리</span><b>' + oneLineRx(f) + '</b></div>';
     html += '<p class="rp-tiny">오행에서 가장 강한 건 ' + ELEMS[f.strongest] + ' ' + f.counts[f.strongest] + '개'
       + (f.missing.length ? ' · 비어 있는 건 ' + f.missing.map(function (e) { return ELEMS[e]; }).join('·') + ' 0개' : '')
       + ' — 이 조합을 한 문장으로 정리한 내용이에요.</p>';
@@ -1434,11 +1434,11 @@
 
     /* 05 — 한 줄 처방 */
     html += '<section class="rp-sec" id="rp-dw5">';
-    html += secHead("05", "내 일주 기준 대운 정리", f.dayGZ + "일주 · " + dm.name, 0);
+    html += secHead("05", "내 일주 기준 대운 정리", f.dayGZ + "(" + f.dayGZH + ")일주 · " + dm.name, 0);
     var rx = cur
       ? DW_TG[cur.branchTG].act + " " + dm.name + " 일간에게는 " + DW_TG[cur.stemTG].short + " 흐름이 먼저 보여요."
       : DW_TG[dw.list[0].branchTG].act;
-    html += '<div class="rp-rx"><span class="rp-rx-tag">' + f.dayGZ + '일주 · ' + (cur ? cur.gz + ' 대운' : '첫 대운') + ' 정리</span><b>' + rx + '</b></div>';
+    html += '<div class="rp-rx"><span class="rp-rx-tag">' + f.dayGZ + '(' + f.dayGZH + ')일주 · ' + (cur ? cur.gz + ' 대운' : '첫 대운') + ' 정리</span><b>' + rx + '</b></div>';
     html += '</section>';
 
     html += reportFoot();
@@ -1590,7 +1590,7 @@
 
     /* 08 — 마지막 한 줄 */
     html += '<section class="rp-sec" id="rp-l8">';
-    html += secHead("08", "마지막 한 줄", f.dayGZ + "일주 · " + dm.name, 0);
+    html += secHead("08", "마지막 한 줄", f.dayGZ + "(" + f.dayGZH + ")일주 · " + dm.name, 0);
     html += '<div class="rp-rx"><span class="rp-rx-tag">연애·결혼 정리</span><b>' + oneLineRx(f) + '</b></div>';
     html += '</section>';
 
@@ -1609,10 +1609,10 @@
       + '<h1 class="rp-hero-title">두 사람,<br>어디까지 맞을까?</h1>'
       + '<p class="rp-hero-sub">오행 상생·상극 · 일주 합·충 · 2027 관계 흐름 · 싸움 포인트와 사용설명서</p>'
       + '<div class="rp-pair">'
-      + '<div class="rp-pair-p"><span>A</span><b>' + fmtSolar(fA) + ' · ' + (fA.gender === 'm' ? '남성' : '여성') + '</b><small>' + fA.dayGZ + '일주 · ' + DAY[fA.dayStem].name + '</small></div>'
+      + '<div class="rp-pair-p"><span>A</span><b>' + fmtSolar(fA) + ' · ' + (fA.gender === 'm' ? '남성' : '여성') + '</b><small>' + fA.dayGZ + '(' + fA.dayGZH + ')일주 · ' + DAY[fA.dayStem].name + '</small></div>'
       + '<div class="rp-pair-x">×</div>'
       + '<div class="rp-pair-p"><span>B</span>' + (fB
-        ? '<b>' + fmtSolar(fB) + ' · ' + (fB.gender === 'm' ? '남성' : '여성') + '</b><small>' + fB.dayGZ + '일주 · ' + DAY[fB.dayStem].name + '</small>'
+        ? '<b>' + fmtSolar(fB) + ' · ' + (fB.gender === 'm' ? '남성' : '여성') + '</b><small>' + fB.dayGZ + '(' + fB.dayGZH + ')일주 · ' + DAY[fB.dayStem].name + '</small>'
         : '<b>생년월일 입력 전</b><small>아래 B 칸에 넣어 주세요</small>') + '</div>'
       + '</div></section>';
   }
@@ -1670,7 +1670,7 @@
       + '</section>';
   }
   function personMini(f, label) {
-    return '<div class="rp-mini"><span>' + label + '</span><b>' + f.dayGZ + '일주 · ' + DAY[f.dayStem].name + '</b>'
+    return '<div class="rp-mini"><span>' + label + '</span><b>' + f.dayGZ + '(' + f.dayGZH + ')일주 · ' + DAY[f.dayStem].name + '</b>'
       + '<p>월지 ' + TEN_GODS[f.monthTG] + ' · 일지 ' + TEN_GODS[f.dayTG] + ' · 2027 ' + TEN_GODS[f.y27StemTG] + '·' + TEN_GODS[f.y27BranchTG] + '</p>'
       + '<p class="rp-mini-elems">' + ELEMS.map(function (e, i) { return e + ' ' + f.counts[i]; }).join(' · ') + '</p></div>';
   }
