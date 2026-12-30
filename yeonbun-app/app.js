@@ -644,66 +644,67 @@
   };
 
   /* 2027 정미년 — 일간(10종)별 연애·재물·귀인·조심 */
+  /* 무료 풀이는 사주 용어 없이 쓴다. 용어와 계산은 '계산 근거'에 모은다 (2026-12-30) */
   var Y2027 = {
     0: {
-      love: "상관(표현)의 해예요. 좋아하는 마음을 숨기지 못하고 고백·표현이 잘 먹히는 해예요. 게다가 2027년은 천을귀인이 드는 해라 소개·모임에서 좋은 사람을 만날 확률이 높아요. 다만 상관은 말이 앞서니, 설렐수록 말을 반 박자 줄이면 관계가 오래가요.",
-      money: "상관생재(표현이 돈이 된다)의 해예요. 재능·콘텐츠·영업이 실제 수입으로 바뀌고, 재성(정재)이 함께 들어와 돈이 붙어요. 다만 벌이는 만큼 씀씀이도 커지니 큰 지출은 하루 묵혀서 결정하세요.",
-      noble: "천을귀인(丑·未) 중 未가 2027년에 들어와요 — 막힐 때 손을 내미는 귀인이 나타나는 해예요. 윗사람보다 동료·후배 중에서 귀인이 나와요.",
-      careful: "상관의 해는 ‘옳은 말’도 상처가 될 수 있어요. 직장 상사·가족과의 언쟁, 계약서의 작은 문구를 조심하세요."
+      love: "좋아하는 마음을 숨기지 못하는 해예요. 먼저 표현하는 쪽이 잘 통하고, 소개나 모임에도 나가 볼 만해요. 다만 말이 앞서기 쉬우니, 설렐수록 반 박자 천천히 말해 보세요.",
+      money: "말과 재능이 돈으로 이어지기 쉬운 해예요. 콘텐츠·영업처럼 나를 보여주는 일이 잘 맞아요. 버는 만큼 씀씀이도 커지니 큰 지출은 하루 묵혀서 결정하세요.",
+      noble: "막힐 때 손을 내미는 사람이 있는 해로 봐요. 윗사람보다 동료·후배 쪽을 눈여겨보세요.",
+      careful: "‘옳은 말’도 상처가 될 수 있어요. 직장 상사·가족과의 언쟁, 계약서의 작은 문구를 조심하세요."
     },
     1: {
-      love: "식신이 들어오는 해예요. 화려한 만남보다 꾸준함과 편안함이 매력으로 바뀌어요. 오래 알고 지내던 사람이나 소개로 이어지는 인연에서 결혼 이야기가 나와요.",
-      money: "식신생재 — 꾸준한 수입이 붙는 해예요. 편재가 함께 들어 부수입·투자 기회도 보이지만, 느긋함에 미루지 말고 기회가 보이면 그주 안에 움직이세요.",
-      noble: "귀인은 가까이 있는 사람이에요. 내가 도와준 사람이 결국 나를 도와주는 해라, 동료의 소소한 부탁 하나가 인연이 돼요.",
-      careful: "편재의 흥분 — 충동구매와 과한 약속금을 조심하세요. 배우자·연인 관련 지출은 함께 결정하세요."
+      love: "화려한 만남보다 꾸준함과 편안함이 매력이 되는 해예요. 오래 알고 지낸 사람이나 소개로 만난 사람과 결혼 이야기가 나올 수 있어요.",
+      money: "꾸준한 수입이 붙는 해로 봐요. 부수입 기회도 보일 수 있으니, 느긋하게 미루지 말고 조건을 먼저 확인해 보세요.",
+      noble: "귀인은 가까이 있는 사람이에요. 내가 도와준 사람이 나를 도와주는 해라, 동료의 소소한 부탁 하나가 인연이 돼요.",
+      careful: "들뜬 마음에 하는 충동구매와 무리한 돈 약속을 조심하세요. 배우자·연인 관련 지출은 함께 결정하세요."
     },
     2: {
-      love: "겁재·상관이 함께 들어오는 해예요. 경쟁과 표현이 넘쳐서 연애 이벤트가 많아져요. 상대를 뺏길 것 같은 불안에 서두르기보다, 내 속도로 다가가는 게 오히려 먹혀요.",
-      money: "겁재가 들어와 지출·동업·경쟁 이슈가 생겨요. 상관생재로 벌이는 크지만 새는 돈도 크니 통장을 나눠두세요.",
+      love: "사람 만날 일이 많아지고, 경쟁심도 함께 커지는 해예요. 뺏길 것 같은 불안에 서두르기보다 내 속도로 다가가는 편이 나아요.",
+      money: "벌이도 크지만 새는 돈도 큰 해예요. 동업이나 경쟁으로 나가는 돈이 생길 수 있으니 통장을 나눠 두세요.",
       noble: "귀인은 ‘경쟁자’예요. 라이벌이라고 봤던 사람이 기회를 물고 오는 해라, 정보가 모이는 모임에 나가면 도움이 돼요.",
-      careful: "겁재의 해 — 보증·동업·공동명의는 반드시 문서로 남기세요. 화가 올라올 땐 하루 묵혀서 말하세요."
+      careful: "보증·동업·공동명의는 반드시 문서로 남기세요. 화가 올라올 땐 하루 묵혀서 말하세요."
     },
     3: {
-      love: "비견이 들어와 ‘나’를 다시 세우는 해예요. 친구 같은 연애가 편해지고, 나를 있는 그대로 봐주는 사람에게 마음이 가요. 식신도 함께라 관계가 부드러워요.",
-      money: "식신생재 — 꾸준하고 안정적인 한 해예요. 비견이 있어 동업·공유 지출은 조심해야 해요.",
+      love: "‘나’를 다시 세우는 해예요. 친구 같은 연애가 편해지고, 나를 있는 그대로 봐주는 사람에게 마음이 가요.",
+      money: "꾸준하고 안정적인 해로 봐요. 다만 돈이 섞이기 쉬우니 동업·공유 지출은 조심하세요.",
       noble: "귀인은 나와 비슷한 사람이에요. 동기·친구·동료 중에 내 편이 생기고, 함께 시작한 일이 잘 풀려요.",
-      careful: "비견의 고집 — ‘내가 맞다’는 확신이 세질 때 한 번만 더 들어보세요."
+      careful: "‘내가 맞다’는 확신이 세질 때 한 번만 더 들어보세요."
     },
     4: {
-      love: "정인이 들어오는 해예요 — 소개·결혼 이야기가 공식적으로 오가요. 2027년은 천을귀인이 드는 해라 주변의 소개가 진짜 인연으로 이어질 확률이 높아요.",
-      money: "정인은 문서·자격·계약의 해예요 — 자격증·이직·계약이 유리해요. 겁재가 함께라 동업·투자 권유에는 신중하세요.",
-      noble: "천을귀인이 드는 해 — 어려울 때 윗사람과 조직이 도와줘요. 문서·시험·계약에서 특히 힘이 붙어요.",
-      careful: "겁재의 해 — 지인 권유 투자·보증·동업은 거절해도 기분 상할 일 없어요."
+      love: "소개나 결혼 이야기가 정식으로 오가기 쉬운 해예요. 주변에서 누군가를 소개해 준다면 가볍게라도 만나 보세요.",
+      money: "문서와 자격이 힘이 되는 해예요. 자격증·이직·계약을 준비하기 좋아요. 동업·투자 권유에는 신중하세요.",
+      noble: "어려울 때 윗사람과 조직이 도와주는 해로 봐요. 문서·시험·계약에서 도움을 청해 보세요.",
+      careful: "지인이 권하는 투자·보증·동업은 거절해도 괜찮아요."
     },
     5: {
-      love: "편인이 들어오는 해예요. 생각이 많아지고 마음의 문이 닫혀 보일 수 있어요. 다만 비견이 함께라 나와 결이 비슷한 사람과 천천히 가까워지는 해예요.",
-      money: "비견의 해 — 수입은 꾸준하지만 동업·공유 지출을 조심하세요. 편인은 공부·자격·부업이 돈이 되는 해예요.",
-      noble: "귀인은 배움의 자리예요. 강의·스터디·자격 과정에서 만난 사람이 도와줘요.",
-      careful: "편인의 해 — 생각이 꼬리를 물 때는 결정을 미루세요. 늦은 밤 과식과 수면 부족을 조심하세요."
+      love: "생각이 많아져 마음의 문이 닫혀 보일 수 있는 해예요. 나와 결이 비슷한 사람과 천천히 가까워지는 쪽이 맞아요.",
+      money: "수입은 꾸준하지만 동업·공유 지출을 조심할 해예요. 공부·자격·부업에 쓴 시간이 돈으로 이어지기 좋아요.",
+      noble: "귀인은 배움의 자리에 있어요. 강의·스터디·자격 과정에서 만난 사람이 도와줘요.",
+      careful: "생각이 꼬리를 물 때는 결정을 미루세요. 늦은 밤 과식과 수면 부족을 조심하세요."
     },
     6: {
-      love: "정관이 들어오는 해예요 — 경금에게 정관은 안정·결혼의 신호예요. 2027년은 천을귀인이 드는 해라 결혼·약속·공식 자리가 특히 잘 풀려요.",
-      money: "정관·정인의 해 — 승진·이직·계약 같은 공식적인 기회가 와요. 정인이 함께라 문서와 자격이 무기예요.",
-      noble: "천을귀인이 드는 해 — 나를 끌어올려 주는 윗사람이 나타나요.",
-      careful: "정관의 부담 — 책임을 다 지려다 지치지 않게, 나눌 수 있는 일은 나누세요."
+      love: "안정과 결혼에 마음이 가는 해예요. 가벼운 만남보다 결혼·약속·공식 자리가 어울려요.",
+      money: "승진·이직·계약 같은 공식적인 기회가 들어오기 좋은 해예요. 문서와 자격을 미리 챙겨 두세요.",
+      noble: "나를 끌어올려 주는 윗사람이 있는 해로 봐요.",
+      careful: "책임을 다 지려다 지치지 않게, 나눌 수 있는 일은 나누세요."
     },
     7: {
-      love: "편관이 들어오는 해예요 — 강하게 끌리는 인연이 생기지만, 상대의 조임과 기준이 부담이 될 수 있어요. 편인도 함께라 혼자 욱하고 쓰지 않게 균형을 지키세요.",
-      money: "편관의 해 — 변동과 압박이 있지만 실력이 증명되는 해예요. 이직·이동은 준비가 끝난 뒤에 움직이세요.",
-      noble: "귀인은 스승 같은 사람이에요. 직장 상사·멘토의 한마디가 돈이 돼요.",
-      careful: "편관·편인 조합 — 생각이 커지면 잠이 얕아져요. 감정은 하루 묵혀서 말하세요."
+      love: "강하게 끌리는 사람이 생길 수 있는 해예요. 상대의 기준이 부담스러우면 혼자 참지 말고 말로 풀어 보세요.",
+      money: "변동과 압박이 있지만 실력을 보여줄 수 있는 해예요. 이직·이동은 준비가 끝난 뒤에 움직이세요.",
+      noble: "귀인은 스승 같은 사람이에요. 직장 상사·멘토의 한마디를 흘려듣지 마세요.",
+      careful: "생각이 커지면 잠이 얕아져요. 감정은 하루 묵혀서 말하세요."
     },
     8: {
-      love: "정재·정관이 함께 드는 해예요 — 임수에게 안정적인 인연·결혼운이 가장 좋은 해예요. 진지한 만남, 상견례·약속 이야기가 나올 수 있어요.",
-      money: "정재의 해 — 꾸준히 쌓이는 재물운이에요. 정관도 함께라 직장·승진운이 안정적이에요.",
+      love: "안정적인 관계와 결혼운이 좋은 해로 봐요. 진지한 만남이나 상견례·약속 이야기가 나올 수 있어요.",
+      money: "크게 벌기보다 꾸준히 쌓는 해예요. 직장·승진운도 안정적으로 봐요.",
       noble: "귀인은 조직과 윗사람이에요. 회사·공적인 자리에서 도와주는 사람이 나타나요.",
-      careful: "정관의 무게 — 책임을 혼자 지려 하지 말고, 결혼·계약 조건은 문서로 확인하세요."
+      careful: "책임을 혼자 지려 하지 말고, 결혼·계약 조건은 문서로 확인하세요."
     },
     9: {
-      love: "편재·편관이 드는 해예요 — 이동·변화 속에서 뜻밖의 인연을 만나는 해예요. 감정 기복을 조절하면 변동이 좋은 방향으로 흘러요.",
-      money: "편재의 해 — 돈의 흐름이 커지고 기회가 여럿 보여요. 편관도 함께라 선택이 급해지지 않게 비교한 뒤 움직이세요.",
+      love: "이동과 변화 속에서 뜻밖의 사람을 만나기 쉬운 해예요. 감정 기복이 커질 때는 한 박자 쉬어 가세요.",
+      money: "돈의 흐름이 커지고 기회가 여럿 보이는 해예요. 급하게 고르지 말고 비교한 뒤 움직이세요.",
       noble: "귀인은 먼 곳에서 와요. 다른 지역·다른 업계 사람이 귀인이 돼요.",
-      careful: "편관의 변동 — 이사·이직·계약 변동이 생기면 서두르지 말고 조건을 세 번 확인하세요."
+      careful: "이사·이직·계약 변동이 생기면 서두르지 말고 조건을 세 번 확인하세요."
     }
   };
 
@@ -764,6 +765,17 @@
       };
     });
   }
+  var QUARTER_LINE = {
+    bi: "내 힘과 사람 관계가 커지는 때예요. 혼자 끌고 가기보다 내 편을 곁에 두세요.",
+    sik: "표현과 재능이 살아나는 때예요. 미뤄 둔 일을 꺼내 보여주기 좋아요.",
+    jae: "돈과 약속이 움직이는 때예요. 들어오고 나가는 돈을 챙기세요.",
+    gwan: "책임과 공식적인 일이 늘어나는 때예요. 하나씩 순서대로 끝내세요.",
+    in: "배우고 정리하기 좋은 때예요. 공부·문서·휴식에 시간을 쓰세요."
+  };
+  /* 바뀌는 달 — 태어난 날 지지와 충이 되는 달. 유료 리포트의 '변동' 달과 같은 기준이라 누구나 딱 한 달이다 */
+  function changeMonth2027(dayBranch) {
+    return CAL_2027.filter(function (mo) { return mo.branch === mod(dayBranch + 6, 12); })[0];
+  }
   /* 분기별 흐름 한 줄 — 월지 십성(본기) 그룹이 많은 순으로 요약 */
   function quarterFlow2027(dayStem) {
     var months = months2027(dayStem);
@@ -774,19 +786,12 @@
     return quarters.map(function (q) {
       var ms = q.idx.map(function (i) { return months[i]; });
       var branchNames = ms.map(function (x) { return TEN_GODS[x.branchTG]; }).join("·");
-      var meanings = [];
-      ms.forEach(function (x) {
-        var g = tgGroup(x.branchTG);
-        var word = { bi: "내 힘·관계", sik: "표현·재능", jae: "돈·약속", gwan: "책임·공식", in: "배움·정리" }[g];
-        if (meanings.indexOf(word) === -1) meanings.push(word);
-      });
+      /* 분기마다 토(축·진·미·술) 달이 하나씩 끼어 있어 그 주제는 늘 겹친다 → 분기만의 주제만 문장으로 쓴다 */
+      var own = ms.filter(function (x) { return x.branch % 3 !== 1; })[0];
       return {
         label: q.label,
         months: ms,
-        line: (function () {
-          var tails = ["흐름이 먼저 움직이는 구간이에요.", "쪽에 무게가 실리는 구간이에요.", "흐름을 챙기면 좋은 구간이에요.", "쪽으로 방향이 잡히는 구간이에요."];
-          return meanings.join(" · ") + " " + tails[quarters.indexOf(q)];
-        })(),
+        line: QUARTER_LINE[tgGroup(own.branchTG)],
         basis: ms.map(function (x) { return x.m + "월 " + x.gz + "월"; }).join(" · ")
           + " · 월지 십성 " + branchNames
       };
@@ -1010,11 +1015,16 @@
   function clearSavedResult() {
     try { if (window.localStorage) window.localStorage.removeItem(SAVED_KEY); } catch (e) {}
   }
+  /* 저장한 결과가 있으면 입력칸은 접어 두고 '다른 생일로 보기'로 연다 */
+  function foldForm(on) {
+    $("saju-form").hidden = on;
+    if ($("btn-saved-other")) $("btn-saved-other").hidden = !on;
+  }
   function refreshSavedBox() {
     var box = $("saved-result-box");
     if (!box) return;
     var saved = loadSavedResult();
-    if (!saved) { box.hidden = true; return; }
+    if (!saved) { box.hidden = true; foldForm(false); return; }
     var inp = saved.input;
     var meta = $("saved-result-meta");
     if (meta) {
@@ -1027,6 +1037,8 @@
   }
   function bindSavedBox() {
     var openBtn = $("btn-saved-open"), delBtn = $("btn-saved-delete");
+    if (loadSavedResult()) foldForm(true);
+    if ($("btn-saved-other")) $("btn-saved-other").addEventListener("click", function () { foldForm(false); $("sel-year").focus(); });
     if (openBtn) openBtn.addEventListener("click", function () {
       var saved = loadSavedResult();
       if (!saved) { refreshSavedBox(); return; }
@@ -1035,6 +1047,7 @@
       applyInput(saved.input);
       renderResult(saved.input, res);
       showResult(true);
+      pushResultState();
     });
     if (delBtn) delBtn.addEventListener("click", function () {
       clearSavedResult();
@@ -1144,8 +1157,11 @@
       if (location.search && history.replaceState) { try { history.replaceState(null, "", location.pathname); } catch (err) {} }
       renderResult(input, res);
       showResult(true);
+      pushResultState();
     });
-    $("btn-back").addEventListener("click", function () { showResult(false); });
+    $("btn-back").addEventListener("click", function () {
+      if (atResultState()) history.back(); else showResult(false);
+    });
   }
 
   function readForm() {
@@ -1192,7 +1208,54 @@
   function showResult(on) {
     $("screen-input").hidden = on;
     $("screen-result").hidden = !on;
+    if (!on) foldForm(false);
     window.scrollTo(0, 0);
+  }
+  /* 휴대폰 뒤로 가기: 결과 → 입력 화면(입력값 유지). 결과를 방문 기록 한 칸으로 넣는다 */
+  var RESULT_STATE = { cb: "result" };
+  function atResultState() { return !!(history.state && history.state.cb === "result"); }
+  function pushResultState() {
+    if (!history.pushState || atResultState()) return;
+    try { history.pushState(RESULT_STATE, "", location.pathname); } catch (e) {}
+  }
+  /* 결과 위에 열린 창(공유·결제 안내·리포트)이 있으면 그것부터 닫는다 */
+  function closeTopLayer() {
+    var share = $("share-sheet"), pay = $("pay-sheet"), rp = $("rp-screen");
+    if (share && !share.hidden) { $("share-sheet-close").click(); return true; }
+    if (pay && !pay.hidden) { closeSheet(); return true; }
+    if (rp && !rp.hidden) { window.YeonbunReports.closeReport(); return true; }
+    return false;
+  }
+  function bindHistory() {
+    /* 새로고침하면 입력 화면부터 다시 시작하므로 남은 표시를 지운다 */
+    if (atResultState()) { try { history.replaceState(null, "", location.href); } catch (e) {} }
+    window.addEventListener("popstate", function () {
+      if (atResultState()) { if (CURRENT && $("screen-result").hidden) showResult(true); return; }
+      if ($("screen-result").hidden) return;
+      if (closeTopLayer()) { pushResultState(); return; }
+      showResult(false);
+    });
+    /* 페이지 안 이동(#)은 방문 기록을 늘리지 않고 스크롤만 한다 */
+    document.addEventListener("click", function (e) {
+      var a = e.target.closest ? e.target.closest('a[href^="#"]') : null;
+      var t = a && a.getAttribute("href").length > 1 ? document.getElementById(a.getAttribute("href").slice(1)) : null;
+      if (!t || e.defaultPrevented) return;
+      e.preventDefault();
+      t.scrollIntoView({ block: "start" });
+    });
+  }
+  /* 글자를 크게 쓰거나 화면이 낮아 사업자 정보 바가 화면을 많이 가리면 고정을 풀어 맨 아래로 내린다 */
+  function fitBizBar() {
+    var bar = document.querySelector(".biz-bar");
+    if (!bar) return;
+    document.body.classList.toggle("biz-static", bar.offsetHeight > window.innerHeight * 0.15);
+  }
+  function bindBizBar() {
+    var bar = document.querySelector(".biz-bar");
+    if (!bar) return;
+    fitBizBar();
+    window.addEventListener("resize", fitBizBar);
+    if (window.ResizeObserver) new ResizeObserver(fitBizBar).observe(bar);
   }
 
   /* ============================================================
@@ -1357,6 +1420,7 @@
     if (boundaryNote) html += '<p class="boundary-note">⚠ ' + boundaryNote + "</p>";
     var zod = zodiacOf(res);
     if (zod) html += '<div class="zod-card"><div class="zod-pic">' + zod.svg + '</div><div><p class="zod-name">' + zod.name + '</p><p class="zod-role">2027년 ' + zod.role + '</p><p class="zod-text">' + zod.text + '</p></div></div>';
+    var chg = changeMonth2027(P.day.branch);
     html += '<h2 class="year-conclusion-title">2027년 한 줄 결론</h2>';
     html += '<p class="year-conclusion">' + yearConclusion + '</p>';
     html += '<details class="basis-more"><summary>계산 근거 보기</summary><p class="year-basis">세운과 일간 · 세운 천간 정화 = ' + TEN_GODS[an.yearTG_stem] + '(' + TG_MEANING[an.yearTG_stem] + ') · 세운 지지 미토 = ' + TEN_GODS[an.yearTG_branch] + '(' + TG_MEANING[an.yearTG_branch] + ') · 일간 ' + dm.name + '</p>';
@@ -1364,17 +1428,35 @@
       + '<span class="chip">2027 세운 ' + TEN_GODS[an.yearTG_stem] + '·' + TEN_GODS[an.yearTG_branch] + '</span>'
       + '<span class="chip">일간 ' + dm.name + "(" + dm.hanja + ")</span>"
       + cheonulChip
-      + "</div>" + '<ul class="q-basis">' + quarters.map(function (q) { return '<li><b>' + q.label + '</b> ' + q.basis + '</li>'; }).join("") + "</ul></details>";
+      + "</div>" + '<ul class="q-basis">' + quarters.map(function (q) { return '<li><b>' + q.label + '</b> ' + q.basis + '</li>'; }).join("") + '<li><b>바뀌는 달</b> 일지 ' + BRANCHES[P.day.branch] + '와 충이 되는 ' + chg.name + '(' + chg.range + ')</li></ul></details>';
+    html += '<div class="change-month"><p class="cm-label">내 흐름이 바뀌는 달</p><p class="cm-month">' + chg.m + '월 <small>' + chg.range + '쯤</small></p>'
+      + '<p class="cm-text">변화가 많은 달로 봐요. 큰 결정은 서두르지 말고 한 번 더 확인하세요.</p></div>';
     html += '<div class="quarter-block"><h3>2027년 분기별 흐름 미리보기</h3>'
       + quarters.map(function (q) {
           return '<div class="quarter-row"><b>' + q.label + '</b><div><p>' + ageText(q.line) + '</p></div></div>';
         }).join("")
-      + '<a class="month-cta" href="#pay-card"><span>1~12월, 달마다 어떤지 보기</span><b>1,000원 ↓</b></a></div>';
+      + '<a class="month-cta" href="#pay-card"><span>나머지 달은 어떨까? 1~12월 보기</span><b>1,000원 ↓</b></a></div>';
     html += '<div class="hero-actions"><button type="button" class="hero-share" id="btn-share-hero">이 결과 공유하기 <span aria-hidden="true">↗</span></button>'
       + '<button type="button" class="hero-share" id="btn-save-result">내 결과 저장하기</button>'
       + '<button type="button" class="hero-share" id="btn-save-card-top">결과 카드 저장</button></div>';
     html += '<p class="save-note">저장은 로그인 없이 이 기기에만 돼요. 다음에 들어오면 첫 화면에서 다시 볼 수 있어요.</p>';
     html += "</section>";
+
+    /* ===== 천 원 리포트 바로가기 — 결과 카드 바로 아래에 둔다 ===== */
+    var reportCount = isMinor ? 2 : 4;
+    function anchorCls(key) {
+      /* 재물·사업 / 이직·커리어를 골라도 2027 신년운세 카드를 강조한다 (기존 curious만 체크하던 누락 수정) */
+      var on = topic === key || (key === "curious" && (topic === "money" || topic === "career"));
+      return "pay-anchor-btn" + (on ? " is-focus" : "");
+    }
+    html += '<nav class="pay-anchor" aria-label="천 원 리포트 바로가기">'
+      + '<p class="pay-anchor-t">궁금한 것부터 보기 <small>천 원 리포트 ' + reportCount + '종</small></p>'
+      + '<div class="pay-anchor-row">'
+      + '<a class="' + anchorCls("curious") + '" href="#pay-card">신년운세 · 1,000원 ↓</a>'
+      + '<a class="' + anchorCls("daewoon") + '" href="#pay-daewoon">10년 대운 · 1,000원 ↓</a>'
+      + (isMinor ? "" : '<a class="' + anchorCls("love") + '" href="#pay-love">연애·결혼 · 1,000원 ↓</a>'
+        + '<a class="pay-anchor-btn" href="#pay-couple">2인 궁합 · 1,000원 ↓</a>')
+      + "</div></nav>";
 
     /* 계산 근거(만세력) — 아래 접이식 영역으로 이동 */
     var basisHeroHtml = '<div class="basis-hero" aria-label="만세력 계산 근거">';
@@ -1456,28 +1538,28 @@
 
     /* ===== 2027년 항목별 정리 (고른 주제를 먼저) ===== */
     html += '<section class="sec" aria-label="2027 정미년 항목">';
-    html += '<h2 class="sec-title">2027년 항목별 정리 <span class="sec-sub">정미(丁未)년 · 천간 정화 = ' + TEN_GODS[an.yearTG_stem] + ' · 지지 미토 = ' + TEN_GODS[an.yearTG_branch] + '</span></h2>';
+    html += '<h2 class="sec-title">2027년 항목별 정리 <span class="sec-sub">내 생년월일로 본 2027년</span></h2>';
     if (topic && TOPIC_LABEL[topic]) {
       html += '<p class="topic-note">고른 주제: <b>' + TOPIC_LABEL[topic] + '</b> — 2027년 항목에서 이 주제를 먼저 보여줘요.</p>';
     }
     var luckCards = {};
     if (isMinor) {
       luckCards.love = '<article class="card luck-card" data-luck="love"><div class="luck-icon" aria-hidden="true">📚</div><h3>학업·진로운</h3>'
-        + "<p>2027년은 " + dm.name + "에게 " + TEN_GODS[an.yearTG_stem] + "·" + TEN_GODS[an.yearTG_branch] + " 기운이 들어오는 해예요. 공부 리듬을 잡고 진로를 천천히 정하기 좋은 흐름이에요. 무리해서 속도를 내기보다, 꾸준히 쌓는 쪽이 결과가 좋아요.</p>"
-        + '<p class="luck-foot">' + (an.cheonul2027 ? "2027 미(未)년은 천을귀인이 드는 해예요. " : "") + "월별 흐름은 신년운세 리포트(1,000원)에 정리돼 있어요.</p></article>";
+        + "<p>공부 리듬을 잡고 진로를 천천히 정하기 좋은 흐름이에요. 무리해서 속도를 내기보다, 꾸준히 쌓는 쪽이 결과가 좋아요.</p>"
+        + '<p class="luck-foot">' + (an.cheonul2027 ? "도와주는 사람이 붙는 해로 봐요. " : "") + "월별 흐름은 신년운세 리포트(1,000원)에 정리돼 있어요.</p></article>";
     } else if (isSenior) {
       luckCards.love = '<article class="card luck-card" data-luck="love"><div class="luck-icon" aria-hidden="true">🌿</div><h3>건강·생활·가족운</h3>'
         + "<p>" + ageText(y27text.love) + "</p>"
-        + '<p class="luck-foot">' + (an.cheonul2027 ? "2027 미(未)년은 천을귀인이 드는 해예요. " : "") + "월별 흐름은 신년운세 리포트(1,000원)에 정리돼 있어요.</p></article>";
+        + '<p class="luck-foot">' + (an.cheonul2027 ? "도와주는 사람이 붙는 해로 봐요. " : "") + "월별 흐름은 신년운세 리포트(1,000원)에 정리돼 있어요.</p></article>";
     } else {
       luckCards.love = '<article class="card luck-card" data-luck="love"><div class="luck-icon" aria-hidden="true">💘</div><h3>연애·결혼운</h3>'
         + "<p>" + y27text.love + "</p>"
-        + '<p class="luck-foot">' + (an.cheonul2027 ? "2027 미(未)년은 천을귀인이 드는 해예요. " : "") + "월별 흐름은 신년운세 리포트(1,000원)에 정리돼 있어요.</p></article>";
+        + '<p class="luck-foot">' + (an.cheonul2027 ? "도와주는 사람이 붙는 해로 봐요. " : "") + "월별 흐름은 신년운세 리포트(1,000원)에 정리돼 있어요.</p></article>";
     }
     luckCards.money = '<article class="card luck-card" data-luck="money"><div class="luck-icon" aria-hidden="true">💰</div><h3>'
       + (isMinor ? "생활 리듬·용돈" : isSenior ? "생활비·가족 지출" : "재물·커리어운") + '</h3>'
       + "<p>" + ageText(y27text.money) + "</p>"
-      + '<p class="luck-foot">2027년 십성: 천간 정화 = ' + TEN_GODS[an.yearTG_stem] + " · 지지 미토 = " + TEN_GODS[an.yearTG_branch] + "</p></article>";
+      + "</article>";
     luckCards.noble = '<article class="card luck-card" data-luck="noble"><div class="luck-icon" aria-hidden="true">🍀</div><h3>귀인운 · 조심할 점</h3>'
       + "<p>" + ageText(y27text.noble) + "</p>"
       + '<p class="luck-foot warn">⚠ ' + ageText(y27text.careful) + "</p></article>";
@@ -1489,25 +1571,13 @@
     else if (topic === "daewoon") luckOrder = ["love", "money", "noble", "today"];
     html += '<div class="luck-grid">'
       + luckOrder.map(function (k, i) {
-          return i === 0 && topic ? luckCards[k].replace('class="card luck-card"', 'class="card luck-card is-focus"') : luckCards[k];
+          /* 첫 항목(고른 주제)만 펼치고 나머지는 눌러서 본다 */
+          var open = i === 0;
+          return luckCards[k].replace('<article class="card luck-card"', '<details class="card luck-card' + (open && topic ? " is-focus" : "") + '"' + (open ? " open" : ""))
+            .replace('<div class="luck-icon"', '<summary><span class="luck-icon"').replace("</div><h3>", "</span><h3>").replace("</h3>", "</h3></summary>")
+            .replace("</article>", "</details>");
         }).join("")
       + "</div></section>";
-
-    /* ===== 천 원 리포트 바로가기 — 긴 스크롤 끝까지 안 가도 상품이 보이게 ===== */
-    var reportCount = isMinor ? 2 : 4;
-    function anchorCls(key) {
-      /* 재물·사업 / 이직·커리어를 골라도 2027 신년운세 카드를 강조한다 (기존 curious만 체크하던 누락 수정) */
-      var on = topic === key || (key === "curious" && (topic === "money" || topic === "career"));
-      return "pay-anchor-btn" + (on ? " is-focus" : "");
-    }
-    html += '<nav class="pay-anchor" aria-label="천 원 리포트 바로가기">'
-      + '<p class="pay-anchor-t">복채 천 원 리포트 ' + reportCount + '종, 바로 보기</p>'
-      + '<div class="pay-anchor-row">'
-      + '<a class="' + anchorCls("curious") + '" href="#pay-card">신년운세 · 1,000원 ↓</a>'
-      + '<a class="' + anchorCls("daewoon") + '" href="#pay-daewoon">10년 대운 · 1,000원 ↓</a>'
-      + (isMinor ? "" : '<a class="' + anchorCls("love") + '" href="#pay-love">연애·결혼 · 1,000원 ↓</a>'
-        + '<a class="pay-anchor-btn" href="#pay-couple">2인 궁합 · 1,000원 ↓</a>')
-      + "</div></nav>";
 
     /* ===== 계산 근거 (접이식) — 만세력·일주·구조 설명은 아래로 ===== */
     html += '<details class="basis-details"><summary>계산 근거 · 만세력과 사주 구조 보기</summary>'
@@ -1519,8 +1589,7 @@
       var dwCur = dw.currentIndex >= 0 ? dw.list[dw.currentIndex] : null;
       var dwNext = dw.next;
       html += '<section class="sec" aria-label="내 10년 대운">';
-      html += '<h2 class="sec-title">내 10년 대운 <span class="sec-sub">순행·역행 · 대운수 실제 계산</span></h2>';
-      html += '<article class="card dw-free">';
+      html += '<details class="card dw-free dw-fold"' + (topic === "daewoon" ? " open" : "") + '><summary><h2>내 10년 대운</h2><span>10년마다 바뀌는 큰 흐름</span></summary>';
       if (dw.ended) {
         var dwLast = dw.list[dw.list.length - 1];
         html += '<p class="dw-eyebrow">대운 계산 범위 이후 · ' + dw.ageNow + '세</p>'
@@ -1529,17 +1598,18 @@
       } else if (dwCur) {
         html += '<p class="dw-eyebrow">지금 나의 대운 · ' + dw.ageNow + '세</p>'
           + '<h3 class="dw-now">' + dwCur.startAge + '세 <em>' + dwCur.gz + '</em><i class="dw-hj">' + gzHanja(dwCur.stem, dwCur.branch) + '</i> 대운 <small>' + dwCur.startYear + '~' + dwCur.endYear + '년</small></h3>'
-          + '<p class="dw-now-sub">천간 ' + STEMS[dwCur.stem] + ' = ' + TEN_GODS[dwCur.stemTG] + ' · 지지 ' + BRANCHES[dwCur.branch] + ' = ' + TEN_GODS[dwCur.branchTG] + ' — ' + TG_GROUP_LINE[tgGroup(dwCur.branchTG)] + '</p>'
+          + '<p class="dw-now-sub">' + TG_GROUP_LINE[tgGroup(dwCur.branchTG)] + '</p>'
           + (dwNext ? '<p class="dw-next">다음 전환 · <b>' + dwNext.startYear + '년 ' + dwNext.startAge + '세</b> ' + dwNext.gz + '(' + gzHanja(dwNext.stem, dwNext.branch) + ') 대운</p>' : '');
       } else {
         var dwFirst = dw.list[0];
         html += '<p class="dw-eyebrow">첫 대운 전 · ' + dw.ageNow + '세</p>'
           + '<h3 class="dw-now">' + dwFirst.startAge + '세 <em>' + dwFirst.gz + '</em><i class="dw-hj">' + gzHanja(dwFirst.stem, dwFirst.branch) + '</i> 대운 <small>' + dwFirst.startYear + '년 시작</small></h3>'
-          + '<p class="dw-now-sub">첫 대운이 시작되기 전이에요. 이 시기는 월주의 기운으로 봐요.</p>';
+          + '<p class="dw-now-sub">첫 대운이 시작되기 전이에요. 이 시기는 태어난 달의 기운으로 봐요.</p>';
       }
-      html += '<p class="dw-meta">' + dw.reason + ' · 대운수 ' + dw.daeunsu + '세 (출생~' + dw.jieqi.name + ' ' + dw.days.toFixed(1) + '일 ÷ 3 = ' + dw.exactYears.toFixed(1) + '년)</p>';
-      html += '<p class="dw-age-note">※ 대운 나이 (올해 연도 기준 · 만나이 ±1) — 해(year) 기준</p>';
-      html += '</article></section>';
+      html += '<details class="basis-more"><summary>계산 근거 보기</summary><p class="dw-meta">'
+        + (dwCur && !dw.ended ? '천간 ' + STEMS[dwCur.stem] + ' = ' + TEN_GODS[dwCur.stemTG] + ' · 지지 ' + BRANCHES[dwCur.branch] + ' = ' + TEN_GODS[dwCur.branchTG] + ' · ' : '') + dw.reason + ' · 대운수 ' + dw.daeunsu + '세 (출생~' + dw.jieqi.name + ' ' + dw.days.toFixed(1) + '일 ÷ 3 = ' + dw.exactYears.toFixed(1) + '년)</p>';
+      html += '<p class="dw-age-note">※ 대운 나이 (올해 연도 기준 · 만나이 ±1) — 해(year) 기준</p></details>';
+      html += '</details></section>';
     }
 
     /* ===== 천원복채 — 1,000원 리포트 4종 ===== */
@@ -1553,12 +1623,13 @@
       + '<ul class="locked-list">'
       + '<li><span class="locked-no">1</span><div><p class="locked-title">' + (isMinor ? "2027년 학업 리듬과 진로 흐름" : isSenior ? "2027년 생활·가족 관계 흐름" : topic === "money" ? "2027년 재물 흐름과 돈이 움직이는 시기" : topic === "career" ? "2027년 커리어 흐름과 결정 시기" : topic === "daewoon" ? "2027년과 지금 대운이 겹치는 지점" : "2027년 관계 패턴과 인연 시기") + '</p><p class="locked-text">일간 ' + dm.name + ' · 월지 ' + TEN_GODS[an.monthTG] + ' 구조를 기준으로 정리해요.</p></div><span class="lock-tag">리포트 포함</span></li>'
       + '<li><span class="locked-no">2</span><div><p class="locked-title">2027년 월별 흐름 (인연·변동·결정 시기)</p><p class="locked-text">1월부터 12월까지 월별 십성과 흐름을 표로 정리해요.</p></div><span class="lock-tag">리포트 포함</span></li>'
+      + '</ul><details class="locked-more"><summary>나머지 5개 항목 보기</summary><ul class="locked-list">'
       + '<li><span class="locked-no">3</span><div><p class="locked-title">' + (topic === "money" ? "2027년에 겹치는 십성과 재물 패턴" : topic === "career" ? "2027년에 겹치는 십성과 일 패턴" : "2027년에 겹치는 십성과 관계 패턴") + '</p><p class="locked-text">2027년 정미년 십성이 내 사주와 겹치는 지점을 항목별로 정리해요.</p></div><span class="lock-tag">리포트 포함</span></li>'
       + '<li class="locked-extra"><span class="locked-no">4</span><div><p class="locked-title">인연·귀인 기운이 강한 달 2개</p></div><span class="lock-tag">리포트 포함</span></li>'
       + '<li class="locked-extra"><span class="locked-no">5</span><div><p class="locked-title">주의가 필요한 달 2개와 피하는 법</p></div><span class="lock-tag">리포트 포함</span></li>'
       + '<li class="locked-extra"><span class="locked-no">6</span><div><p class="locked-title">재물·커리어 항목 — 돈과 일의 월별 흐름</p></div><span class="lock-tag">리포트 포함</span></li>'
       + '<li class="locked-extra"><span class="locked-no">7</span><div><p class="locked-title">내 일주 기준 2027년 정리</p></div><span class="lock-tag">리포트 포함</span></li>'
-      + "</ul>"
+      + "</ul></details>"
       + '<p class="pay-teaser">리포트 구성: 월별 흐름·관계·재물 등 7개 항목 · 1~12월 월별 표 포함</p>'
       + '<button type="button" class="cta-gold' + payBtnClass + '" id="btn-buy-1000" data-product="full1000"' + payBtnAttr + '>' + payLabel("1,000원", true) + "</button>"
       + '<p class="pay-notice">' + PAY_NOTICE_TEXT + '</p>'
@@ -1960,7 +2031,7 @@
   /* 새로고침·모바일 복귀 뒤: 결제 때 쓴 사주를 되살리고 결과를 처리한다 */
   function restoreAndHandle(p, res) {
     var r = calc(p.input);
-    if (r.ok) { applyInput(p.input); renderResult(p.input, r); showResult(true); }
+    if (r.ok) { applyInput(p.input); renderResult(p.input, r); showResult(true); pushResultState(); }
     handlePayResult(p.productKey, p.input, res);
   }
   function resumePayment() {
@@ -2157,6 +2228,8 @@
 
   function init() {
     renderBizInfo();
+    bindBizBar();
+    bindHistory();
     bindForm();
     bindSavedBox();
     if (window.YeonbunPayment && window.YeonbunPayment.status) {
