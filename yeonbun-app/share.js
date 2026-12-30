@@ -49,7 +49,7 @@
   }
 
   function baseUrl() { return location.origin + location.pathname; }
-  function coverUrl() { return location.origin + location.pathname + "share-cover.png"; }
+  function coverUrl() { return location.origin + location.pathname + "share-cover-2027.jpg"; }
 
   function normInput(x) {
     return {
