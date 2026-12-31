@@ -201,7 +201,7 @@
           return {
             ok: false,
             state: "failed",
-            message: response.message || response.code,
+            message: /취소|cancel/i.test(response.message || response.code) ? "결제를 취소했어요. 청구된 금액은 없어요." : (response.message || response.code),
             code: response.code,
             product: product,
             paymentId: paymentId

@@ -7,18 +7,19 @@
 <meta name="color-scheme" content="light only">
 <meta name="description" content="복채 천 원, 천원복채. 생년월일만 넣으면 2027년 흐름부터 무료로 확인해요. 분기별 흐름 미리보기와 1~12월 월별 신년운세를 만세력(절입·60갑자)으로 계산해 정리해 드려요.">
 <title>천원복채 — 2027 정미년 신년운세 · 내 10년 대운</title>
-<meta property="og:title" content="천원복채 | 2027년 내 흐름, 무료로 보기">
-<meta property="og:description" content="생년월일만 넣으면 2027년 흐름부터 무료로 확인해요. 복채 천 원 신년운세 리포트.">
-<meta property="og:image" content="https://akitech.kr/yeonbun-app/share-cover-2027.jpg">
+<meta property="og:title" content="2027년 내 복주머니, 뭐가 들었을까?">
+<meta property="og:description" content="생일만 넣으면 무료로 톡 열려요 · 천원복채">
+<meta property="og:image" content="https://akitech.kr/bok/cover.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://akitech.kr/yeonbun-app/">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="pouch.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css?v=20261230e">
 <link rel="stylesheet" href="paid-reports.css?v=20261230c">
 <link rel="preload" href="bagel-subset.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="theme.css?v=20261230e">
+<link rel="stylesheet" href="theme.css?v=20261231h">
 </head>
 <body>
 <div id="app" class="app">
@@ -28,15 +29,14 @@
        ============================================================ -->
   <section id="screen-input" class="screen screen-input" aria-label="사주 입력">
     <header class="brand">
-      <div class="brand-mark">천원 <span>복채</span></div>
-      <div class="brand-sub">2027 신년운세 · 복채 천 원</div>
+      <div class="brand-mark"><i data-ico="pouch"></i>천원 <span>복채</span></div>
     </header>
 
     <main class="hero">
       <div class="hero-head">
         <div class="hero-txt">
-          <h1 class="hero-title">2027년, 내 흐름<br><em>바뀌는 달</em>은 언제?</h1>
-          <p class="hero-sub">생년월일만 넣으면 바로 · 무료</p>
+          <h1 class="hero-title"><em>2027년</em> 내 복주머니,<br>뭐가 들었을까?</h1>
+          <p class="hero-sub">생일만 넣으면 톡! 무료로 열려요</p>
         </div>
         <figure class="hero-zodiac" id="hero-zodiac" aria-live="polite"><div class="hz-pic" id="hz-pic" aria-hidden="true"></div><figcaption id="hz-name">양의 해</figcaption></figure>
       </div>
@@ -93,42 +93,34 @@
             <button type="button" class="topic-btn" data-topic="daewoon" aria-pressed="false">대운</button>
             <button type="button" class="topic-btn" data-topic="curious" aria-pressed="false">그냥 궁금</button>
           </div>
-          <p class="hint">고른 주제를 결과에서 먼저 보여줘요. 안 골라도 돼요.</p>
+          <p class="hint">고른 주제의 복주머니를 먼저 골라 둬요. 안 골라도 돼요.</p>
         </div>
         </details>
 
         <button type="submit" id="btn-submit" class="cta-primary">
-          <span>2027년 흐름 무료로 보기</span><span class="cta-arrow" aria-hidden="true">→</span>
+          <span>내 복주머니 열기</span><span class="cta-arrow" aria-hidden="true">→</span>
         </button>
-        <p class="form-note">무료 · 가입 없음 · 서버 전송 없음</p>
+        <p class="form-note">무료 · 가입 없음 · 3초</p>
       </form>
 
       <!-- 첫 화면 상품 4종 요약 (판매 상품·가격을 입력 전에도 바로 확인) -->
       <section class="home-products" aria-label="복채 천 원 리포트 4종">
-        <h2 class="home-products-t">복채 천 원 리포트 <span>4종 · 각 1,000원</span></h2>
-        <ul class="home-products-list">
-          <li><b>2027 정미년 신년운세</b><span>1,000원</span><small>1~12월 월별 흐름 · 관계·재물 등 7개 항목</small></li>
-          <li><b>내 10년 대운</b><span>1,000원</span><small>지금 대운과 다음 전환 · 10년 대운 타임라인</small></li>
-          <li><b>연애·결혼 리포트</b><span>1,000원</span><small>연애 패턴 · 이상형 · 만남 경로 · 결혼 시기 항목</small></li>
-          <li><b>2인 궁합 리포트</b><span>1,000원</span><small>두 사람 오행·일주 합충 · 궁합 점수 · 결제 후 상대 생년월일만 넣으면 바로</small></li>
-        </ul>
-        <p class="home-products-note">생년월일만 넣으면 2027년 흐름은 무료로 먼저 볼 수 있어요.</p>
+        <h2 class="home-products-t">복주머니 고르기</h2>
+        <div class="rep-grid">
+          <button type="button" class="rep is-free" data-home-topic="free"><i data-ico="pouchCoins"></i><b>나는 어떤 사람</b><em>무료</em></button>
+          <button type="button" class="rep" data-home-topic="year"><i data-ico="p_year"></i><b>신년운세</b></button>
+          <button type="button" class="rep" data-home-topic="money"><i data-ico="p_money"></i><b>재물운</b></button>
+          <button type="button" class="rep" data-home-topic="love"><i data-ico="p_love"></i><b>결혼운</b></button>
+          <button type="button" class="rep" data-home-topic="couple"><i data-ico="p_couple"></i><b>궁합</b></button>
+          <button type="button" class="rep" data-home-topic="daewoon"><i data-ico="p_daewoon"></i><b>10년 운</b></button>
+        </div>
+        <p class="won-line"><i data-ico="coin"></i><span>무료로 먼저 보고, 더 궁금하면 <b>천 냥(1,000원)</b></span></p>
       </section>
-
-      <ul class="trust-list">
-        <li><b>2027년 먼저</b> 한 줄 결론, 바뀌는 달, 분기별 흐름이 무료예요</li>
-        <li><b>월별 리포트 천 원</b> 1~12월 월운 십성 표 전체는 신년운세 리포트에 있어요</li>
-        <li><b>계산 근거 표시</b> 세운·월운 십성과 만세력을 함께 보여줘요</li>
-        <li><b>메뉴도 있어요</b> 대운·연애·궁합 리포트도 각각 천 원이에요</li>
-      </ul>
     </main>
 
     <footer class="foot" id="foot-input">
-      <p class="disclaimer">이 서비스는 <b>참고·오락 목적</b>의 운세 콘텐츠예요. 과학적으로 검증된 사실이 아니며 특정 결과를 보장하지 않아요.</p>
-      <p>입력한 생년월일은 브라우저 안에서만 계산되고 서버에 저장되지 않아요.</p>
-      <p>문의 · <a href="mailto:akmal.akitech@gmail.com">akmal.akitech@gmail.com</a></p>
-      <p class="foot-links"><a href="store-pack/terms-of-service.html">이용약관</a> · <a href="store-pack/privacy-policy.html">개인정보처리방침</a> · <a href="store-pack/refund-policy.html">환불규정</a></p>
-      <div class="biz-info" data-biz-info></div>
+      <p class="foot-ico disclaimer"><i data-ico="info"></i><span><b>참고·오락용</b> 운세예요. 과학적으로 검증된 사실이 아니며 결과를 보장하지 않아요.</span></p>
+      <p class="foot-ico"><i data-ico="lock"></i><span>생년월일은 이 브라우저에서만 계산하고 서버에 저장하지 않아요.</span></p>
     </footer>
   </section>
 
@@ -139,17 +131,14 @@
     <header class="result-top">
       <button id="btn-back" class="btn-ghost" type="button">← 다시 입력</button>
       <span class="brand-mini">천원복채</span>
-      <span class="badge-free">무료 결과</span>
+      <span class="badge-free">무료</span>
     </header>
 
     <div id="result-body" class="result-body"></div>
 
     <footer class="foot" id="foot-result" style="margin-left:18px;margin-right:18px;">
-      <p class="disclaimer">이 결과는 자평진전·적천수·궁통보감·삼명통회 등 <b>전통 명리학 이론</b>을 바탕으로 한 <b>참고·오락 목적</b>의 콘텐츠예요. 과학적으로 검증된 사실이 아니며, 결혼·연애·재물 등 특정 결과를 보장하지 않아요. 중요한 결정은 직접 판단해 주세요.</p>
-      <p>입력한 생년월일은 브라우저 안에서만 계산되고 서버에 저장되지 않아요.</p>
-      <p>문의 · <a href="mailto:akmal.akitech@gmail.com">akmal.akitech@gmail.com</a> · 인스타그램 @cheonwon.saju</p>
-      <p class="foot-links"><a href="store-pack/terms-of-service.html">이용약관</a> · <a href="store-pack/privacy-policy.html">개인정보처리방침</a> · <a href="store-pack/refund-policy.html">환불규정</a></p>
-      <div class="biz-info" data-biz-info></div>
+      <p class="foot-ico disclaimer"><i data-ico="info"></i><span>전통 명리학을 바탕으로 한 <b>참고·오락용</b> 운세예요. 과학적으로 검증된 사실이 아니며 결과를 보장하지 않아요. 중요한 결정은 직접 판단해 주세요.</span></p>
+      <p class="foot-ico"><i data-ico="lock"></i><span>생년월일은 이 브라우저에서만 계산하고 서버에 저장하지 않아요.</span></p>
     </footer>
   </section>
 </div>
@@ -184,9 +173,11 @@
 
 <script src="config.js?v=20261230c"></script>
 <script src="zodiac.js?v=20261230c"></script>
-<script src="payment.js?v=20261230c"></script>
-<script src="app.js?v=20261230e"></script>
-<script src="paid-reports.js?v=20261230c"></script>
-<script src="share.js?v=20261230d"></script>
+<script src="icons.js?v=20261231c"></script>
+<script src="payment.js?v=20261231c"></script>
+<script src="self.js?v=20261231h"></script>
+<script src="app.js?v=20261231h"></script>
+<script src="paid-reports.js?v=20261231c"></script>
+<script src="share.js?v=20261231h"></script>
 </body>
 </html>

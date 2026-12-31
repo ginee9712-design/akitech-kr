@@ -532,9 +532,9 @@
   }
   function dohwaOf(b) {
     if (inArr(SAMHAP[0], b)) return 9; // 신자진 → 유
-    if (inArr(SAMHAP[1], b)) return 3; // 해묘미 → 묘
-    if (inArr(SAMHAP[2], b)) return 6; // 인오술 → 오
-    return 0;                          // 사유축 → 자
+    if (inArr(SAMHAP[1], b)) return 0; // 해묘미 → 자
+    if (inArr(SAMHAP[2], b)) return 3; // 인오술 → 묘
+    return 6;                          // 사유축 → 오
   }
   function isHyeong(a, b) {
     if (a === b) return false;
